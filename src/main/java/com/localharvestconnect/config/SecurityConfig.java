@@ -9,13 +9,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
 /**
- * Spring Security configuration.
- * Defines role-based access rules, login page, logout, and password encoding.
- *
- * Role mapping mirrors the HTML navigate() routing:
- *   ADMIN  → /admin/**
- *   FARMER → /farmer/**
- *   BUYER  → /marketplace/**
+ * Spring Security configuration for Local Harvest Connect.
+ * Defines access rules and stops the redirect loop for JSP resources.
  */
 @Configuration
 @EnableWebSecurity
@@ -25,20 +20,24 @@ public class SecurityConfig {
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
             .authorizeHttpRequests(auth -> auth
-                // Public pages (no login required)
-                .requestMatchers("/login", "/register", "/static/**", "/h2-console/**").permitAll()
-                // Role-based access
+                // 1. PUBLIC ACCESS: Stop redirect loops by permitting these paths explicitly
+                .requestMatchers("/login", "/register", "/h2-console/**").permitAll()
+                // Permit internal JSP view folder and static assets (CSS, images)
+                .requestMatchers("/WEB-INF/views/**", "/static/**", "/css/**", "/js/**").permitAll()
+                
+                // 2. ROLE-BASED AUTHORIZATION
                 .requestMatchers("/admin/**").hasRole("ADMIN")
                 .requestMatchers("/farmer/**").hasRole("FARMER")
                 .requestMatchers("/marketplace/**", "/orders/**").hasAnyRole("BUYER", "FARMER")
-                // Dashboard accessible to all logged-in users
+                
+                // 3. SECURE EVERYTHING ELSE
                 .requestMatchers("/dashboard").authenticated()
                 .anyRequest().authenticated()
             )
             .formLogin(form -> form
-                .loginPage("/login")
-                .loginProcessingUrl("/login")
-                .defaultSuccessUrl("/dashboard", true)
+                .loginPage("/login")               // GET /login from your AuthController
+                .loginProcessingUrl("/login")      // POST /login processed by Spring Security
+                .defaultSuccessUrl("/dashboard", true) // Redirect to dashboard logic after success
                 .failureUrl("/login?error=true")
                 .permitAll()
             )
@@ -49,18 +48,21 @@ public class SecurityConfig {
                 .deleteCookies("JSESSIONID")
                 .permitAll()
             )
-            // Allow H2 console (dev only — remove for production)
+            // 4. DEV SETTINGS: Allow H2 Console and frame options
             .csrf(csrf -> csrf
                 .ignoringRequestMatchers("/h2-console/**")
             )
             .headers(headers -> headers
-                .frameOptions(frame -> frame.sameOrigin())  // H2 console needs frames
+                .frameOptions(frame -> frame.sameOrigin())
             );
 
         return http.build();
     }
 
-    /** BCrypt password encoder — used by UserEJB when saving passwords */
+    /** 
+     * BCrypt password encoder for securing user credentials.
+     * Ensure your UserService uses this when registering new users.
+     */
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
