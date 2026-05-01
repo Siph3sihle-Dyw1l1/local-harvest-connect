@@ -8,7 +8,7 @@
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <title>Local Harvest Connect — Incoming Orders</title>
-  <link rel="stylesheet" href="${pageContext.request.contextPath}/static/css/style.css"/>
+  <link rel="stylesheet" href="<c:url value='/static/css/style.css'/>">
 </head>
 <body>
 
