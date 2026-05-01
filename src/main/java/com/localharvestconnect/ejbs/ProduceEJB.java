@@ -1,0 +1,109 @@
+package com.localharvestconnect.ejbs;
+
+import com.localharvestconnect.models.Produce;
+import com.localharvestconnect.models.User;
+import com.localharvestconnect.repositories.ProduceRepository;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * ProduceEJB — Enterprise Bean for produce listing transactions.
+ *
+ * Manages the full produce lifecycle: create, update stock,
+ * soft-delete, and trigger AI price suggestions.
+ * @Transactional ensures multi-step operations (e.g. save + trigger AI)
+ * are atomic — either both succeed or both rollback.
+ */
+@Component
+@Transactional
+public class ProduceEJB {
+
+    private final ProduceRepository produceRepository;
+
+    public ProduceEJB(ProduceRepository produceRepository) {
+        this.produceRepository = produceRepository;
+    }
+
+    /**
+     * Farmer adds a new produce listing — INSERT into produce table.
+     * Returns the saved entity (with generated id).
+     */
+    public Produce createListing(User farmer, String cropName, String category,
+                                  String grade, Integer weightKg, Integer qty,
+                                  BigDecimal price, BigDecimal aiPrice,
+                                  String photoUrl, String location) {
+        Produce p = new Produce();
+        p.setFarmer(farmer);
+        p.setCropName(cropName);
+        p.setCategory(category);
+        p.setGrade(grade);
+        p.setWeightKg(weightKg);
+        p.setQuantityAvailable(qty);
+        p.setPricePerKg(price);
+        p.setAiSuggestedPrice(aiPrice);
+        p.setPhotoUrl(photoUrl);
+        p.setLocation(location);
+        p.setActive(true);
+        return produceRepository.save(p);
+    }
+
+    /**
+     * Farmer edits a listing — UPDATE produce record.
+     */
+    public Produce updateListing(Long produceId, String cropName, String category,
+                                  Integer qty, BigDecimal price) {
+        Produce p = produceRepository.findById(produceId)
+                .orElseThrow(() -> new IllegalArgumentException("Listing not found: " + produceId));
+        p.setCropName(cropName);
+        p.setCategory(category);
+        p.setQuantityAvailable(qty);
+        p.setPricePerKg(price);
+        return produceRepository.save(p);
+    }
+
+    /**
+     * Soft-delete a listing — UPDATE isActive = false.
+     * Also removes from marketplace immediately (mirrors deleteListing JS logic).
+     */
+    public void deleteListing(Long produceId) {
+        Produce p = produceRepository.findById(produceId)
+                .orElseThrow(() -> new IllegalArgumentException("Listing not found: " + produceId));
+        p.setActive(false);
+        produceRepository.save(p);
+    }
+
+    /**
+     * Decrement stock when an order is placed — called by OrderEJB atomically.
+     */
+    public void decrementStock(Long produceId, int quantitySold) {
+        Produce p = produceRepository.findById(produceId)
+                .orElseThrow(() -> new IllegalArgumentException("Listing not found: " + produceId));
+        int newQty = p.getQuantityAvailable() - quantitySold;
+        if (newQty < 0) throw new IllegalStateException("Insufficient stock for: " + p.getCropName());
+        p.setQuantityAvailable(newQty);
+        if (newQty == 0) p.setActive(false);
+        produceRepository.save(p);
+    }
+
+    /** READ — all active listings for marketplace */
+    @Transactional(readOnly = true)
+    public List<Produce> getAllActive() {
+        return produceRepository.findAllActive();
+    }
+
+    /** READ — farmer's own listings */
+    @Transactional(readOnly = true)
+    public List<Produce> getByFarmer(User farmer) {
+        return produceRepository.findByFarmer(farmer);
+    }
+
+    /** READ — find single listing by id */
+    @Transactional(readOnly = true)
+    public Optional<Produce> findById(Long id) {
+        return produceRepository.findById(id);
+    }
+}

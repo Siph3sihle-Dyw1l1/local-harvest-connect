@@ -1,4 +1,4 @@
-package com.localharvestconnect.LocalHarvestConnect;
+package com.localharvestconnect;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

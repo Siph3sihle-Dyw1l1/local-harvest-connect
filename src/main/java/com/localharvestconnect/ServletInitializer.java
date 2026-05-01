@@ -1,4 +1,4 @@
-package com.localharvestconnect.LocalHarvestConnect;
+package com.localharvestconnect;
 
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.boot.web.servlet.support.SpringBootServletInitializer;
