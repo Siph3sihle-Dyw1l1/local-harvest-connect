@@ -6,7 +6,6 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <!-- Reverting to 3.2.4 for maximum compatibility with the project architecture -->
         <version>3.2.4</version>
         <relativePath/> 
     </parent>
@@ -21,6 +20,14 @@
     <properties>
         <java.version>21</java.version>
     </properties>
+
+    <repositories>
+        <repository>
+            <id>deepnetts-repo</id>
+            <!-- Ensure there are no hidden spaces here -->
+            <url>https://maven.deepnetts.com</url>
+        </repository>
+    </repositories>
 
     <dependencies>
         <!-- Core Spring Boot Starters -->
@@ -37,14 +44,14 @@
             <artifactId>spring-boot-starter-web</artifactId>
         </dependency>
 
-        <!-- JSP Rendering Engine Support -->
+        <!-- JSP Rendering Engine Support (Tomcat) -->
         <dependency>
             <groupId>org.apache.tomcat.embed</groupId>
             <artifactId>tomcat-embed-jasper</artifactId>
             <scope>provided</scope>
         </dependency>
 
-        <!-- JSTL for logic in JSP pages -->
+        <!-- JSTL for logic in JSP pages (API + GlassFish Implementation) -->
         <dependency>
             <groupId>jakarta.servlet.jsp.jstl</groupId>
             <artifactId>jakarta.servlet.jsp.jstl-api</artifactId>
@@ -58,7 +65,7 @@
         <dependency>
             <groupId>com.deepnetts</groupId>
             <artifactId>deepnetts-core</artifactId>
-            <version>1.13</version>
+            <version>1.12</version>
         </dependency>
 
         <!-- Databases -->
@@ -104,6 +111,7 @@
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
                 <configuration>
+                    <mainClass>com.localharvestconnect.LocalHarvestConnectApplication</mainClass>
                     <excludes>
                         <exclude>
                             <groupId>org.projectlombok</groupId>
@@ -114,5 +122,4 @@
             </plugin>
         </plugins>
     </build>
-
 </project>
