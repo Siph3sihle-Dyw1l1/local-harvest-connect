@@ -15,19 +15,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.math.BigDecimal;
 import java.util.List;
 
-/**
- * FarmerController — handles all farmer-side pages.
- *
- * URL mapping:
- *   GET  /farmer/listings         → farmer_listings.jsp  (My Listings tab)
- *   GET  /farmer/orders           → farmer_orders.jsp    (Incoming Orders tab)
- *   GET  /farmer/analytics        → farmer_analytics.jsp (Analytics tab)
- *   POST /farmer/listings/add     → add new listing
- *   POST /farmer/listings/edit    → update listing
- *   POST /farmer/listings/delete  → delete listing
- *   POST /farmer/orders/approve   → approve incoming order
- *   POST /farmer/orders/reject    → reject incoming order
- */
 @Controller
 @RequestMapping("/farmer")
 public class FarmerController {
@@ -48,103 +35,147 @@ public class FarmerController {
         return userService.findByUsername(auth.getName());
     }
 
-    /** GET /farmer/listings — My Listings tab */
+    /** GET /farmer/listings */
     @GetMapping("/listings")
     public String listingsPage(Authentication auth, Model model) {
         User farmer = currentUser(auth);
         List<Produce> listings = produceService.getByFarmer(farmer);
+        long activeCount   = listings.stream().filter(Produce::isActive).count();
+        long pendingOrders = orderService.countPendingForFarmer(farmer);
+        BigDecimal estRevenue = listings.stream()
+            .filter(Produce::isActive)
+            .map(p -> p.getPricePerKg().multiply(
+                    BigDecimal.valueOf(p.getQuantityAvailable() != null ? p.getQuantityAvailable() : 0)))
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-        model.addAttribute("farmer",   farmer);
-        model.addAttribute("listings", listings);
-        model.addAttribute("activeCount",  listings.stream().filter(Produce::isActive).count());
-        model.addAttribute("totalViews",   0L);   // extend Produce entity with views if needed
-        model.addAttribute("pendingOrders", orderService.countPendingForFarmer(farmer));
-        model.addAttribute("estRevenue",
-            listings.stream()
-                    .filter(Produce::isActive)
-                    .map(p -> p.getPricePerKg().multiply(BigDecimal.valueOf(p.getQuantityAvailable())))
-                    .reduce(BigDecimal.ZERO, BigDecimal::add));
-
-        return "farmer_listings";  // → WEB-INF/views/farmer_listings.jsp
+        model.addAttribute("farmer",        farmer);
+        model.addAttribute("listings",      listings);
+        model.addAttribute("activeCount",   activeCount);
+        model.addAttribute("pendingOrders", pendingOrders);
+        model.addAttribute("estRevenue",    estRevenue);
+        model.addAttribute("totalViews",    0L);
+        return "farmer_listings";
     }
 
-    /** POST /farmer/listings/add — INSERT new listing */
+    /** POST /farmer/listings/add */
     @PostMapping("/listings/add")
     public String addListing(
             @RequestParam String cropName,
-            @RequestParam String category,
+            @RequestParam(required = false, defaultValue = "Vegetables") String category,
             @RequestParam(required = false, defaultValue = "B") String grade,
-            @RequestParam(defaultValue = "100") Integer qty,
+            @RequestParam(required = false) Integer qty,
             @RequestParam BigDecimal price,
             @RequestParam(required = false) String location,
             @RequestParam(required = false) MultipartFile photo,
             Authentication auth,
             RedirectAttributes redirect) {
+        // ── Page-level validation (Assessment 4: empty, numeric, range) ──────
+        if (cropName == null || cropName.isBlank()) {
+            redirect.addFlashAttribute("errorMsg", "Crop name is required.");
+            return "redirect:/farmer/listings";
+        }
+        if (price == null || price.compareTo(BigDecimal.ZERO) <= 0) {
+            redirect.addFlashAttribute("errorMsg", "Price must be greater than R0.00.");
+            return "redirect:/farmer/listings";
+        }
+        if (qty != null && qty < 0) {
+            redirect.addFlashAttribute("errorMsg", "Quantity cannot be negative.");
+            return "redirect:/farmer/listings";
+        }
+        if (cropName.length() > 100) {
+            redirect.addFlashAttribute("errorMsg", "Crop name must be 100 characters or less.");
+            return "redirect:/farmer/listings";
+        }
         try {
             User farmer = currentUser(auth);
-            produceService.createListing(farmer, cropName, category, grade, qty, price, photo, location);
-            redirect.addFlashAttribute("successMsg", cropName + " listed successfully!");
+            produceService.createListing(farmer, cropName, category, grade,
+                    qty != null ? qty : 0, price, photo, location);
+            redirect.addFlashAttribute("successMsg", "\"" + cropName + "\" listed successfully!");
         } catch (Exception e) {
             redirect.addFlashAttribute("errorMsg", "Failed to add listing: " + e.getMessage());
         }
         return "redirect:/farmer/listings";
     }
 
-    /** POST /farmer/listings/edit — UPDATE listing */
+    /** POST /farmer/listings/edit */
     @PostMapping("/listings/edit")
     public String editListing(
             @RequestParam Long id,
             @RequestParam String cropName,
-            @RequestParam String category,
+            @RequestParam(required = false, defaultValue = "Vegetables") String category,
             @RequestParam Integer qty,
             @RequestParam BigDecimal price,
             RedirectAttributes redirect) {
+        // ── Page-level validation ──────────────────────────────────────────────
+        if (cropName == null || cropName.isBlank()) {
+            redirect.addFlashAttribute("errorMsg", "Crop name is required.");
+            return "redirect:/farmer/listings";
+        }
+        if (price == null || price.compareTo(BigDecimal.ZERO) <= 0) {
+            redirect.addFlashAttribute("errorMsg", "Price must be greater than R0.00.");
+            return "redirect:/farmer/listings";
+        }
+        if (qty == null || qty < 0) {
+            redirect.addFlashAttribute("errorMsg", "Quantity must be 0 or more.");
+            return "redirect:/farmer/listings";
+        }
         try {
             produceService.updateListing(id, cropName, category, qty, price);
-            redirect.addFlashAttribute("successMsg", "Listing updated.");
+            redirect.addFlashAttribute("successMsg", "\"" + cropName + "\" updated successfully.");
         } catch (Exception e) {
             redirect.addFlashAttribute("errorMsg", "Update failed: " + e.getMessage());
         }
         return "redirect:/farmer/listings";
     }
 
-    /** POST /farmer/listings/delete — soft DELETE listing */
+    /** POST /farmer/listings/delete */
     @PostMapping("/listings/delete")
-    public String deleteListing(@RequestParam Long id, RedirectAttributes redirect) {
+    public String deleteListing(@RequestParam Long id,
+                                Authentication auth,
+                                RedirectAttributes redirect) {
         try {
+            // Verify this listing belongs to the current farmer
+            User farmer = currentUser(auth);
+            Produce p = produceService.findById(id);
+            if (!p.getFarmer().getId().equals(farmer.getId())) {
+                redirect.addFlashAttribute("errorMsg", "You can only delete your own listings.");
+                return "redirect:/farmer/listings";
+            }
             produceService.deleteListing(id);
-            redirect.addFlashAttribute("successMsg", "Listing removed.");
+            redirect.addFlashAttribute("successMsg", "Listing removed successfully.");
         } catch (Exception e) {
             redirect.addFlashAttribute("errorMsg", "Delete failed: " + e.getMessage());
         }
         return "redirect:/farmer/listings";
     }
 
-    /** GET /farmer/orders — Incoming Orders tab */
+    /** GET /farmer/orders */
     @GetMapping("/orders")
     public String ordersPage(Authentication auth, Model model) {
         User farmer = currentUser(auth);
-        model.addAttribute("farmer", farmer);
-        model.addAttribute("orders", orderService.getFarmerOrders(farmer));
+        model.addAttribute("farmer",       farmer);
+        model.addAttribute("orders",       orderService.getFarmerOrders(farmer));
         model.addAttribute("pendingCount", orderService.countPendingForFarmer(farmer));
-        return "farmer_orders";  // → WEB-INF/views/farmer_orders.jsp
+        return "farmer_orders";
     }
 
-    /** POST /farmer/orders/approve — UPDATE order status = APPROVED */
+    /** POST /farmer/orders/approve */
     @PostMapping("/orders/approve")
-    public String approveOrder(@RequestParam Long orderId, RedirectAttributes redirect) {
+    public String approveOrder(@RequestParam Long orderId,
+                               RedirectAttributes redirect) {
         try {
             orderService.approveOrder(orderId);
-            redirect.addFlashAttribute("successMsg", "Order approved.");
+            redirect.addFlashAttribute("successMsg", "Order approved successfully.");
         } catch (Exception e) {
             redirect.addFlashAttribute("errorMsg", "Approval failed: " + e.getMessage());
         }
         return "redirect:/farmer/orders";
     }
 
-    /** POST /farmer/orders/reject — UPDATE order status = REJECTED */
+    /** POST /farmer/orders/reject */
     @PostMapping("/orders/reject")
-    public String rejectOrder(@RequestParam Long orderId, RedirectAttributes redirect) {
+    public String rejectOrder(@RequestParam Long orderId,
+                              RedirectAttributes redirect) {
         try {
             orderService.rejectOrder(orderId);
             redirect.addFlashAttribute("successMsg", "Order rejected.");
@@ -154,14 +185,25 @@ public class FarmerController {
         return "redirect:/farmer/orders";
     }
 
-    /** GET /farmer/analytics — Analytics tab */
+    /** GET /farmer/analytics */
     @GetMapping("/analytics")
     public String analyticsPage(Authentication auth, Model model) {
         User farmer = currentUser(auth);
         List<Produce> listings = produceService.getByFarmer(farmer);
-        model.addAttribute("farmer",   farmer);
-        model.addAttribute("listings", listings);
-        model.addAttribute("orders",   orderService.getFarmerOrders(farmer));
-        return "farmer_analytics";  // → WEB-INF/views/farmer_analytics.jsp
+        long activeCount   = listings.stream().filter(Produce::isActive).count();
+        long pendingOrders = orderService.countPendingForFarmer(farmer);
+        BigDecimal estRevenue = listings.stream()
+            .filter(Produce::isActive)
+            .map(p -> p.getPricePerKg().multiply(
+                    BigDecimal.valueOf(p.getQuantityAvailable() != null ? p.getQuantityAvailable() : 0)))
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        model.addAttribute("farmer",        farmer);
+        model.addAttribute("listings",      listings);
+        model.addAttribute("orders",        orderService.getFarmerOrders(farmer));
+        model.addAttribute("activeCount",   activeCount);
+        model.addAttribute("pendingOrders", pendingOrders);
+        model.addAttribute("estRevenue",    estRevenue);
+        return "farmer_analytics";
     }
 }

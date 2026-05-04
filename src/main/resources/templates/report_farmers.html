@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Local Harvest Connect — Farmer Performance Report</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<div style="background:var(--primary);color:#fff;padding:9px 32px;display:flex;align-items:center;justify-content:space-between">
+  <span style="font-size:14px;font-weight:700">👨‍🌾 Farmer Performance Report</span>
+  <div style="display:flex;gap:12px;align-items:center">
+    <a th:href="@{/admin/reports}" style="color:#fff;font-size:12px;text-decoration:none">← Reports</a>
+    <a th:href="@{/logout}" style="color:#fff;font-size:12px;text-decoration:none">Logout</a>
+  </div>
+</div>
+
+<div style="padding:20px 32px;background:#f8fafc;border-bottom:1px solid var(--border)">
+  <form method="get" th:action="@{/admin/reports/farmers}" style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap">
+    <div>
+      <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">Verification Status</label>
+      <select name="verifiedOnly" class="select-input" style="height:38px;min-width:160px">
+        <option value="true"  th:selected="${verifiedOnly}">Verified Only</option>
+        <option value="false" th:selected="${!verifiedOnly}">All Farmers</option>
+      </select>
+    </div>
+    <div>
+      <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">Province</label>
+      <select name="province" class="select-input" style="height:38px;min-width:160px">
+        <option value="ALL"          th:selected="${provinceFilter == 'ALL'}">All Provinces</option>
+        <option value="Limpopo"      th:selected="${provinceFilter == 'Limpopo'}">Limpopo</option>
+        <option value="Gauteng"      th:selected="${provinceFilter == 'Gauteng'}">Gauteng</option>
+        <option value="Western Cape" th:selected="${provinceFilter == 'Western Cape'}">Western Cape</option>
+        <option value="KwaZulu-Natal"th:selected="${provinceFilter == 'KwaZulu-Natal'}">KwaZulu-Natal</option>
+        <option value="Free State"   th:selected="${provinceFilter == 'Free State'}">Free State</option>
+      </select>
+    </div>
+    <button type="submit" class="btn btn-primary" style="height:38px">Apply Filter</button>
+    <a th:href="@{/admin/reports/farmers}" class="btn btn-outline" style="height:38px;line-height:38px">Reset</a>
+    <a th:href="@{/admin/reports/farmers/export(format='csv')}"
+       class="btn btn-outline" style="height:38px;line-height:38px;margin-left:auto">⬇ CSV</a>
+    <a th:href="@{/admin/reports/farmers/export(format='pdf')}"
+       class="btn btn-outline" style="height:38px;line-height:38px">⬇ PDF</a>
+  </form>
+</div>
+
+<div style="padding:24px 32px">
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px">
+    <div class="stat-card"><div>
+      <div class="stat-label">Farmers in Report</div>
+      <div class="stat-val" th:text="${#lists.size(farmers)}">0</div>
+    </div></div>
+    <div class="stat-card"><div>
+      <div class="stat-label">Filter</div>
+      <div class="stat-val" style="font-size:14px" th:text="${verifiedOnly ? 'Verified Only' : 'All Farmers'}"></div>
+    </div></div>
+    <div class="stat-card"><div>
+      <div class="stat-label">Province</div>
+      <div class="stat-val" style="font-size:14px" th:text="${provinceFilter}">ALL</div>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">Farmer Directory &amp; Performance</div>
+      <div class="card-desc">Farmer details with verification status — filtered by province and verification status</div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Farmer ID</th><th>Full Name</th><th>Email</th><th>Phone</th>
+            <th>Province</th><th>GPS Location</th><th>Farm Size</th>
+            <th>Verification</th><th>Account Status</th><th>Registered</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:if="${#lists.isEmpty(farmers)}">
+            <td colspan="10" style="text-align:center;padding:48px;color:var(--muted-fg)">
+              No farmers found for the selected filters.
+            </td>
+          </tr>
+          <tr th:each="farmer : ${farmers}">
+            <td class="td-mono" th:text="'FRM-' + ${farmer.id}"></td>
+            <td style="font-weight:600" th:text="${farmer.fullName}"></td>
+            <td th:text="${farmer.email}"></td>
+            <td th:text="${farmer.phone}"></td>
+            <td th:text="${farmer.province}"></td>
+            <td th:text="${farmer.gpsLocation}"></td>
+            <td th:text="${farmer.organisationSize}"></td>
+            <td>
+              <span th:if="${farmer.verified}" class="status-badge status-approved">✓ Verified</span>
+              <span th:if="${!farmer.verified}" class="status-badge status-pending">⏳ Pending</span>
+            </td>
+            <td>
+              <span th:if="${farmer.active}" class="status-badge status-active">Active</span>
+              <span th:if="${!farmer.active}" class="status-badge status-rejected">Inactive</span>
+            </td>
+            <td th:text="${#temporals.format(farmer.registeredDate,'dd MMM yyyy')}"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body></html>

@@ -1,36 +1,33 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
-    
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
         <version>3.2.4</version>
-        <relativePath/> 
+        <relativePath/>
     </parent>
-
     <groupId>com.localharvestconnect</groupId>
     <artifactId>LocalHarvestConnect</artifactId>
     <version>0.0.1-SNAPSHOT</version>
     <packaging>war</packaging>
     <name>LocalHarvestConnect</name>
     <description>AI-Powered Agricultural Marketplace</description>
-
     <properties>
         <java.version>21</java.version>
     </properties>
-
+    <!--  Deep Netts custom Maven repository  -->
     <repositories>
         <repository>
             <id>deepnetts-repo</id>
-            <!-- Ensure there are no hidden spaces here -->
             <url>https://maven.deepnetts.com</url>
         </repository>
     </repositories>
-
     <dependencies>
-        <!-- Core Spring Boot Starters -->
+        <!--  ── Core Spring Boot ─────────────────────────────────────────────  -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-data-jpa</artifactId>
@@ -39,36 +36,23 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-security</artifactId>
         </dependency>
+        <!--  ── Thymeleaf (HTML templates) ─────────────────────────────────  -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-web</artifactId>
+            <artifactId>spring-boot-starter-thymeleaf</artifactId>
         </dependency>
-
-        <!-- JSP Rendering Engine Support (Tomcat) -->
+        <!--  Thymeleaf + Spring Security dialect (sec:authorize tags)  -->
         <dependency>
-            <groupId>org.apache.tomcat.embed</groupId>
-            <artifactId>tomcat-embed-jasper</artifactId>
-            <scope>provided</scope>
+            <groupId>org.thymeleaf.extras</groupId>
+            <artifactId>thymeleaf-extras-springsecurity6</artifactId>
         </dependency>
-
-        <!-- JSTL for logic in JSP pages (API + GlassFish Implementation) -->
-        <dependency>
-            <groupId>jakarta.servlet.jsp.jstl</groupId>
-            <artifactId>jakarta.servlet.jsp.jstl-api</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.glassfish.web</groupId>
-            <artifactId>jakarta.servlet.jsp.jstl</artifactId>
-        </dependency>
-
-        <!-- Deep Netts AI Pricing Library -->
+        <!--  ── Deep Netts AI Pricing ───────────────────────────────────────  -->
         <dependency>
             <groupId>com.deepnetts</groupId>
             <artifactId>deepnetts-core</artifactId>
             <version>1.12</version>
         </dependency>
-
-        <!-- Databases -->
+        <!--  ── Databases ───────────────────────────────────────────────────  -->
         <dependency>
             <groupId>com.h2database</groupId>
             <artifactId>h2</artifactId>
@@ -79,20 +63,19 @@
             <artifactId>postgresql</artifactId>
             <scope>runtime</scope>
         </dependency>
-
-        <!-- Utilities -->
+        <!--  ── Utilities ───────────────────────────────────────────────────  -->
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
             <optional>true</optional>
         </dependency>
+        <!--  WAR deployment on external Tomcat  -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-tomcat</artifactId>
             <scope>provided</scope>
         </dependency>
-
-        <!-- Testing -->
+        <!--  ── Testing ─────────────────────────────────────────────────────  -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
@@ -103,14 +86,7 @@
             <artifactId>spring-security-test</artifactId>
             <scope>test</scope>
         </dependency>
-
-        <!-- Spring Security JSP Taglib Support -->
-        <dependency>
-            <groupId>org.springframework.security</groupId>
-            <artifactId>spring-security-taglibs</artifactId>
-        </dependency>
     </dependencies>
-
     <build>
         <plugins>
             <plugin>

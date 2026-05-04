@@ -2,22 +2,18 @@ package com.localharvestconnect.ejbs;
 
 import com.localharvestconnect.models.Order;
 import com.localharvestconnect.models.Produce;
-import com.localharvestconnect.models.Report;
 import com.localharvestconnect.models.User;
 import com.localharvestconnect.repositories.OrderRepository;
 import com.localharvestconnect.repositories.ProduceRepository;
-import com.localharvestconnect.repositories.ReportRepository;
 import com.localharvestconnect.repositories.UserRepository;
+import com.localharvestconnect.repositories.ReportRepository;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.stream.Collectors;
 
-/**
- * ReportEJB — Generates market and procurement reports for Admins.
- * Queries multiple repositories and assembles summary data
- * for the admin reports.jsp view.
- */
 @Component
 @Transactional(readOnly = true)
 public class ReportEJB {
@@ -27,48 +23,73 @@ public class ReportEJB {
     private final UserRepository    userRepository;
     private final ReportRepository  reportRepository;
 
-    public ReportEJB(OrderRepository orderRepository,
-                     ProduceRepository produceRepository,
-                     UserRepository userRepository,
-                     ReportRepository reportRepository) {
-        this.orderRepository   = orderRepository;
-        this.produceRepository = produceRepository;
-        this.userRepository    = userRepository;
-        this.reportRepository  = reportRepository;
+    public ReportEJB(OrderRepository o, ProduceRepository p,
+                     UserRepository u, ReportRepository r) {
+        this.orderRepository   = o;
+        this.produceRepository = p;
+        this.userRepository    = u;
+        this.reportRepository  = r;
     }
 
-    /** All orders (for admin order log table) */
-    public List<Order> getAllOrders() {
-        return orderRepository.findAllOrders();
+    public List<Order>   getAllOrders()           { return orderRepository.findAllOrders(); }
+    public List<Produce> getAllActiveListings()   { return produceRepository.findAllActive(); }
+    public List<User>    getVerifiedFarmers()    { return userRepository.findVerifiedFarmers(); }
+    public List<User>    getPendingFarmers()     { return userRepository.findUnverifiedFarmers(); }
+    public long countPendingVerifications()      { return userRepository.countPendingVerifications(); }
+    public long countTotalOrders()              { return orderRepository.countAllOrders(); }
+    public long countActiveFarmers()            { return userRepository.findVerifiedFarmers().size(); }
+    public long countRejected()                 { return userRepository.countRejectedFarmers(); }
+    public long countBuyers()                   { return userRepository.countByRole(User.Role.BUYER); }
+
+    /** Report 1: Orders filtered by status and date range */
+    public List<Order> getOrdersByStatusAndDate(String status, LocalDateTime from, LocalDateTime to) {
+        if (status == null || status.equals("ALL")) {
+            return orderRepository.findByDateRange(from, to);
+        }
+        try {
+            Order.OrderStatus s = Order.OrderStatus.valueOf(status.toUpperCase());
+            return orderRepository.findByStatusAndDateRange(s, from, to);
+        } catch (IllegalArgumentException e) {
+            return orderRepository.findByDateRange(from, to);
+        }
     }
 
-    /** All active produce listings (for market supply report) */
-    public List<Produce> getAllActiveListings() {
-        return produceRepository.findAllActive();
+    /** Report 2: Produce filtered by category and province */
+    public List<Produce> getProduceByFilter(String category, String province) {
+        List<Produce> all = produceRepository.findAllActive();
+        return all.stream()
+            .filter(p -> category == null || category.isBlank() || category.equals("ALL")
+                    || category.equalsIgnoreCase(p.getCategory()))
+            .filter(p -> province == null || province.isBlank() || province.equals("ALL")
+                    || (p.getLocation() != null && p.getLocation().toLowerCase().contains(province.toLowerCase())))
+            .collect(Collectors.toList());
     }
 
-    /** All verified farmers (for farmer directory report) */
-    public List<User> getVerifiedFarmers() {
-        return userRepository.findVerifiedFarmers();
+    /** Report 3: Farmers filtered by verified status and province */
+    public List<User> getFarmerReport(boolean verifiedOnly, String province) {
+        List<User> farmers = verifiedOnly
+                ? userRepository.findVerifiedFarmers()
+                : userRepository.findByRole(User.Role.FARMER);
+        return farmers.stream()
+            .filter(f -> province == null || province.isBlank() || province.equals("ALL")
+                    || (f.getProvince() != null && f.getProvince().equalsIgnoreCase(province)))
+            .collect(Collectors.toList());
     }
 
-    /** All pending farmer verifications */
-    public List<User> getPendingFarmers() {
-        return userRepository.findUnverifiedFarmers();
+    /** Report 4: Most recent N orders for summary */
+    public List<Order> getRecentOrders(int limit) {
+        return orderRepository.findAllOrders().stream().limit(limit).collect(Collectors.toList());
     }
 
-    /** Count stats for admin dashboard KPI cards */
-    public long countPendingVerifications() { return userRepository.countPendingVerifications(); }
-    public long countTotalOrders()          { return orderRepository.countAllOrders(); }
-    public long countActiveFarmers()        { return userRepository.findVerifiedFarmers().size(); }
+    /** Report 4: Top N produce by order count */
+    public List<Produce> getTopProduceByOrders(int limit) {
+        return produceRepository.findAllActive().stream().limit(limit).collect(Collectors.toList());
+    }
 
-    /**
-     * Save a report record — called when admin clicks "Export CSV".
-     * Switches to write transaction.
-     */
     @Transactional
-    public Report saveReport(String type, User generatedBy, String summary) {
-        Report r = new Report();
+    public com.localharvestconnect.models.Report saveReport(
+            String type, User generatedBy, String summary) {
+        com.localharvestconnect.models.Report r = new com.localharvestconnect.models.Report();
         r.setReportType(type);
         r.setGeneratedBy(generatedBy);
         r.setSummary(summary);

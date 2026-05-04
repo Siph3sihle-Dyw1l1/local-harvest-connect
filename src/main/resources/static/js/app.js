@@ -4,30 +4,12 @@
     let orders = [];        // buyer's cart / pending orders
     let farmerOrders = [];  // incoming orders visible to the farmer
 
-    let listings = [
-      { id: 'LST001', name: 'Organic Tomatoes', cat: 'Vegetables', qty: 500, price: 25.00, aiPrice: 23.50, status: 'active', views: 145, orders: 12 },
-      { id: 'LST002', name: 'Fresh Spinach', cat: 'Leafy Greens', qty: 200, price: 18.00, aiPrice: 19.25, status: 'active', views: 89, orders: 6 },
-      { id: 'LST003', name: 'Sweet Corn', cat: 'Grains', qty: 1000, price: 12.00, aiPrice: 11.80, status: 'pending', views: 34, orders: 0 },
-      { id: 'LST004', name: 'Red Onions', cat: 'Vegetables', qty: 0, price: 15.00, aiPrice: 14.50, status: 'soldout', views: 210, orders: 25 },
-      { id: 'LST005', name: 'Butternut Squash', cat: 'Vegetables', qty: 300, price: 22.00, aiPrice: 21.75, status: 'active', views: 67, orders: 8 },
-    ];
+    let listings = [];  // populated from DB via Thymeleaf injection
 
-    let farmers = [
-      { id: 'VER001', name: 'Sipho Ndlovu', idNum: '8505125XXXXXX', location: 'Pretoria East, Gauteng', gps: '-25.7461, 28.2538', size: '45 hectares', docs: ['National ID', 'Land Deed', 'Farm Registration'], status: 'pending', submitted: '2026-03-25' },
-      { id: 'VER002', name: 'Maria van der Berg', idNum: '7203215XXXXXX', location: 'Stellenbosch, Western Cape', gps: '-33.9346, 18.8606', size: '120 hectares', docs: ['National ID', 'Farm Registration'], status: 'pending', submitted: '2026-03-24' },
-      { id: 'VER003', name: 'Thabo Mokoena', idNum: '9108075XXXXXX', location: 'Bloemfontein, Free State', gps: '-29.0852, 26.1596', size: '78 hectares', docs: ['National ID', 'Land Deed', 'Water Rights'], status: 'pending', submitted: '2026-03-23' },
-      { id: 'VER004', name: 'John Patel', idNum: '8807125XXXXXX', location: 'Durban North, KwaZulu-Natal', gps: '-29.7928, 31.0278', size: '32 hectares', docs: ['National ID', 'Farm Registration'], status: 'approved', submitted: '2026-03-20' },
-      { id: 'VER005', name: 'Grace Mthembu', idNum: '9512185XXXXXX', location: 'Nelspruit, Mpumalanga', gps: '-25.4653, 30.9785', size: '55 hectares', docs: ['National ID'], status: 'rejected', submitted: '2026-03-18' },
-    ];
+    let farmers = [];  // populated from DB via Thymeleaf injection
 
     // ==================== UPDATED DATA WITH IMAGES ====================
-    let marketProducts = [
-      { id: 'PRD001', name: 'Organic Tomatoes',  cat: 'Vegetables',   farmer: 'Sipho Ndlovu',       location: 'Polokwane',    price: 25.00, qty: '500 kg',  rating: 4.8, img: 'https://images.unsplash.com/photo-1471194402529-8e0f5a675de6?w=400&fit=crop&auto=format' },
-      { id: 'PRD002', name: 'Fresh Spinach',      cat: 'Leafy Greens', farmer: 'Maria van der Berg', location: 'Mankweng',     price: 18.00, qty: '200 kg',  rating: 4.9, img: 'https://images.unsplash.com/photo-1576045057995-568f588f82fb?w=400&fit=crop&auto=format' },
-      { id: 'PRD003', name: 'Sweet Corn',         cat: 'Grains',       farmer: 'Thabo Mokoena',      location: 'Seshego',      price: 12.00, qty: '1000 kg', rating: 4.5, img: 'https://images.unsplash.com/photo-1551754655-cd27e38d2076?w=400&fit=crop&auto=format' },
-      { id: 'PRD004', name: 'Butternut Squash',   cat: 'Vegetables',   farmer: 'John Patel',         location: 'Turfloop',     price: 22.00, qty: '300 kg',  rating: 4.7, img: 'https://images.unsplash.com/photo-1570586437263-ab629fccc818?w=400&fit=crop&auto=format' },
-      { id: 'PRD005', name: 'Red Cabbage',        cat: 'Vegetables',   farmer: 'Grace Mthembu',      location: 'Lebowakgomo',  price: 14.50, qty: '150 kg',  rating: 4.6, img: 'https://images.unsplash.com/photo-1603048719539-9ecb4aa395e3?w=400&fit=crop&auto=format' }
-    ];
+    let marketProducts = [];  // populated from DB via Thymeleaf injection
 
     // ==================== EDIT/DELETE STATE ====================
     let editListingIdx = -1;

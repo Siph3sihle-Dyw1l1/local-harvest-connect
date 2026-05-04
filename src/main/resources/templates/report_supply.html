@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Local Harvest Connect — Market Supply Report</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<div style="background:var(--primary);color:#fff;padding:9px 32px;display:flex;align-items:center;justify-content:space-between">
+  <span style="font-size:14px;font-weight:700">🌽 Market Supply Report</span>
+  <div style="display:flex;gap:12px;align-items:center">
+    <a th:href="@{/admin/reports}" style="color:#fff;font-size:12px;text-decoration:none">← Reports</a>
+    <a th:href="@{/logout}" style="color:#fff;font-size:12px;text-decoration:none">Logout</a>
+  </div>
+</div>
+
+<!-- Filter form -->
+<div style="padding:20px 32px;background:#f8fafc;border-bottom:1px solid var(--border)">
+  <form method="get" th:action="@{/admin/reports/supply}" style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap">
+    <div>
+      <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">Category</label>
+      <select name="category" class="select-input" style="height:38px;min-width:160px">
+        <option value="ALL"         th:selected="${categoryFilter == 'ALL'}">All Categories</option>
+        <option value="Vegetables"  th:selected="${categoryFilter == 'Vegetables'}">Vegetables</option>
+        <option value="Leafy Greens"th:selected="${categoryFilter == 'Leafy Greens'}">Leafy Greens</option>
+        <option value="Grains"      th:selected="${categoryFilter == 'Grains'}">Grains</option>
+        <option value="Legumes"     th:selected="${categoryFilter == 'Legumes'}">Legumes</option>
+        <option value="Root Veg"    th:selected="${categoryFilter == 'Root Veg'}">Root Vegetables</option>
+      </select>
+    </div>
+    <div>
+      <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">Province</label>
+      <select name="province" class="select-input" style="height:38px;min-width:160px">
+        <option value="ALL"          th:selected="${provinceFilter == 'ALL'}">All Provinces</option>
+        <option value="Limpopo"      th:selected="${provinceFilter == 'Limpopo'}">Limpopo</option>
+        <option value="Gauteng"      th:selected="${provinceFilter == 'Gauteng'}">Gauteng</option>
+        <option value="Western Cape" th:selected="${provinceFilter == 'Western Cape'}">Western Cape</option>
+        <option value="KwaZulu-Natal"th:selected="${provinceFilter == 'KwaZulu-Natal'}">KwaZulu-Natal</option>
+        <option value="Free State"   th:selected="${provinceFilter == 'Free State'}">Free State</option>
+      </select>
+    </div>
+    <button type="submit" class="btn btn-primary" style="height:38px">Apply Filter</button>
+    <a th:href="@{/admin/reports/supply}" class="btn btn-outline" style="height:38px;line-height:38px">Reset</a>
+    <a th:href="@{/admin/reports/supply/export(format='csv')}"
+       class="btn btn-outline" style="height:38px;line-height:38px;margin-left:auto">⬇ CSV</a>
+    <a th:href="@{/admin/reports/supply/export(format='pdf')}"
+       class="btn btn-outline" style="height:38px;line-height:38px">⬇ PDF</a>
+  </form>
+</div>
+
+<div style="padding:24px 32px">
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px">
+    <div class="stat-card"><div>
+      <div class="stat-label">Listings Found</div>
+      <div class="stat-val" th:text="${#lists.size(listings)}">0</div>
+    </div></div>
+    <div class="stat-card"><div>
+      <div class="stat-label">Total Stock (kg)</div>
+      <div class="stat-val" th:text="${totalQty}">0</div>
+    </div></div>
+    <div class="stat-card"><div>
+      <div class="stat-label">Category</div>
+      <div class="stat-val" style="font-size:14px" th:text="${categoryFilter}">ALL</div>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">Active Market Supply</div>
+      <div class="card-desc">All active produce listings with farmer details — filtered by category and province</div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Listing ID</th><th>Crop Name</th><th>Category</th><th>Grade</th>
+            <th>Farmer</th><th>Province</th><th>Location</th>
+            <th>Qty Available (kg)</th><th>Price/kg (R)</th><th>AI Suggested (R)</th><th>Listed Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:if="${#lists.isEmpty(listings)}">
+            <td colspan="11" style="text-align:center;padding:48px;color:var(--muted-fg)">
+              No active listings match the selected filters.
+            </td>
+          </tr>
+          <tr th:each="p : ${listings}">
+            <td class="td-mono" th:text="'LST-' + ${p.id}"></td>
+            <td style="font-weight:600" th:text="${p.cropName}"></td>
+            <td th:text="${p.category}"></td>
+            <td th:text="${p.grade}"></td>
+            <td th:text="${p.farmer.fullName}"></td>
+            <td th:text="${p.farmer.province}"></td>
+            <td th:text="${p.location}"></td>
+            <td th:text="${p.quantityAvailable}"></td>
+            <td th:text="'R ' + ${#numbers.formatDecimal(p.pricePerKg,1,2)}"></td>
+            <td th:text="${p.aiSuggestedPrice != null ? 'R ' + #numbers.formatDecimal(p.aiSuggestedPrice,1,2) : '—'}"></td>
+            <td th:text="${#temporals.format(p.listedDate,'dd MMM yyyy')}"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body></html>

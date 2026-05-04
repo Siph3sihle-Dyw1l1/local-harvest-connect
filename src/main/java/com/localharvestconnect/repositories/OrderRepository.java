@@ -44,4 +44,15 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     /** Farmer: count pending orders (for badge) */
     @Query("SELECT COUNT(o) FROM Order o WHERE o.produce.farmer = :farmer AND o.status = 'PENDING'")
     long countPendingByFarmer(@Param("farmer") User farmer);
+    /** Report 1: Orders within a date range */
+    @Query("SELECT o FROM Order o WHERE o.orderDate BETWEEN :from AND :to ORDER BY o.orderDate DESC")
+    List<Order> findByDateRange(@Param("from") java.time.LocalDateTime from,
+                                @Param("to")   java.time.LocalDateTime to);
+
+    /** Report 1: Orders by status within a date range */
+    @Query("SELECT o FROM Order o WHERE o.status = :status AND o.orderDate BETWEEN :from AND :to ORDER BY o.orderDate DESC")
+    List<Order> findByStatusAndDateRange(@Param("status") Order.OrderStatus status,
+                                         @Param("from")   java.time.LocalDateTime from,
+                                         @Param("to")     java.time.LocalDateTime to);
+
 }

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Local Harvest Connect — Reports</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<div th:if="${successMsg}" style="position:fixed;top:16px;right:16px;background:#dcfce7;color:#16a34a;padding:10px 18px;border-radius:8px;z-index:9999" th:text="${successMsg}"></div>
+<div style="background:var(--primary);color:#fff;padding:9px 32px;display:flex;align-items:center;justify-content:space-between">
+  <span style="font-size:14px;font-weight:700">📊 Admin Reports</span>
+  <div style="display:flex;gap:12px;align-items:center">
+    <a th:href="@{/admin}" style="color:#fff;font-size:12px;text-decoration:none">← Admin Console</a>
+    <a th:href="@{/logout}" style="color:#fff;font-size:12px;text-decoration:none">Logout</a>
+  </div>
+</div>
+
+<div style="padding:24px 32px">
+  <!-- KPI cards -->
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px">
+    <div class="stat-card"><div><div class="stat-label">Pending Verifications</div><div class="stat-val text-amber" th:text="${pendingCount}">0</div></div></div>
+    <div class="stat-card"><div><div class="stat-label">Active Farmers</div><div class="stat-val" th:text="${activeFarmers}">0</div></div></div>
+    <div class="stat-card"><div><div class="stat-label">Total Orders</div><div class="stat-val" th:text="${totalOrders}">0</div></div></div>
+    <div class="stat-card"><div><div class="stat-label">Active Listings</div><div class="stat-val" th:text="${#lists.size(allListings)}">0</div></div></div>
+  </div>
+
+  <!-- Report cards -->
+  <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-bottom:24px">
+    <div class="card" style="padding:24px">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+        <div style="font-size:28px">📋</div>
+        <div>
+          <div class="card-title">Procurement Log Report</div>
+          <div class="card-desc">All orders with buyer + farmer details. Filter by status and date range.</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:16px">
+        <a th:href="@{/admin/reports/procurement}" class="btn btn-primary" style="flex:1;text-align:center">Open Report</a>
+        <a th:href="@{/admin/reports/procurement/export(format='csv')}" class="btn btn-outline">CSV</a>
+        <a th:href="@{/admin/reports/procurement/export(format='pdf')}" class="btn btn-outline">PDF</a>
+      </div>
+    </div>
+    <div class="card" style="padding:24px">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+        <div style="font-size:28px">🌽</div>
+        <div>
+          <div class="card-title">Market Supply Report</div>
+          <div class="card-desc">Active produce with farmer info. Filter by category and province.</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:16px">
+        <a th:href="@{/admin/reports/supply}" class="btn btn-primary" style="flex:1;text-align:center">Open Report</a>
+        <a th:href="@{/admin/reports/supply/export(format='csv')}" class="btn btn-outline">CSV</a>
+        <a th:href="@{/admin/reports/supply/export(format='pdf')}" class="btn btn-outline">PDF</a>
+      </div>
+    </div>
+    <div class="card" style="padding:24px">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+        <div style="font-size:28px">👨‍🌾</div>
+        <div>
+          <div class="card-title">Farmer Performance Report</div>
+          <div class="card-desc">Farmer directory with verification status. Filter by province.</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:16px">
+        <a th:href="@{/admin/reports/farmers}" class="btn btn-primary" style="flex:1;text-align:center">Open Report</a>
+        <a th:href="@{/admin/reports/farmers/export(format='csv')}" class="btn btn-outline">CSV</a>
+        <a th:href="@{/admin/reports/farmers/export(format='pdf')}" class="btn btn-outline">PDF</a>
+      </div>
+    </div>
+    <div class="card" style="padding:24px">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+        <div style="font-size:28px">📊</div>
+        <div>
+          <div class="card-title">Management Summary Report</div>
+          <div class="card-desc">Platform-wide overview for management. Always shows current live data.</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:16px">
+        <a th:href="@{/admin/reports/summary}" class="btn btn-primary" style="flex:1;text-align:center">Open Report</a>
+        <a th:href="@{/admin/reports/summary/export(format='pdf')}" class="btn btn-outline">PDF</a>
+      </div>
+    </div>
+  </div>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body></html>

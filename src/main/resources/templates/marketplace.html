@@ -1,23 +1,27 @@
-<%@ page contentType="text/html;charset=UTF-8" language="java" %>
-<%@ taglib prefix="c"   uri="jakarta.tags.core"     %>
-<%@ taglib prefix="fmt" uri="jakarta.tags.fmt"      %>
-<%@ taglib prefix="sec" uri="http://www.springframework.org/security/tags" %>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <title>Local Harvest Connect — Marketplace</title>
-  <link rel="stylesheet" href="<c:url value='/static/css/style.css'/>">
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
 </head>
 <body>
 
-<c:if test="${not empty successMsg}">
-  <div style="position:fixed;top:16px;right:16px;background:#dcfce7;color:#16a34a;padding:10px 18px;border-radius:8px;z-index:9999">${successMsg}</div>
-</c:if>
-<c:if test="${not empty errorMsg}">
-  <div style="position:fixed;top:16px;right:16px;background:#fee2e2;color:#dc2626;padding:10px 18px;border-radius:8px;z-index:9999">${errorMsg}</div>
-</c:if>
+<!-- Server-side filter form (posts to /marketplace with query params) -->
+<form method="get" th:action="@{/marketplace}" id="server-filter-form" style="display:none">
+  <input type="hidden" id="sf-search"   name="search"   value=""/>
+  <input type="hidden" id="sf-category" name="category" value=""/>
+  <input type="hidden" id="sf-min"      name="minPrice" value=""/>
+  <input type="hidden" id="sf-max"      name="maxPrice" value=""/>
+</form>
+<!-- Show filter error if any -->
+<div th:if="${filterError}"
+     style="margin:8px 32px;padding:10px 16px;background:#fee2e2;color:#dc2626;border-radius:8px;font-size:13px"
+     th:text="${filterError}"></div>
+<div th:if="${successMsg}" style="position:fixed;top:16px;right:16px;background:#dcfce7;color:#16a34a;padding:10px 18px;border-radius:8px;z-index:9999" th:text="${successMsg}"></div>
+<div th:if="${errorMsg}"   style="position:fixed;top:16px;right:16px;background:#fee2e2;color:#dc2626;padding:10px 18px;border-radius:8px;z-index:9999" th:text="${errorMsg}"></div>
 <div class="min-h-screen">
       <header class="primary-header">
         <div class="header-inner">
@@ -167,8 +171,157 @@
             Agricultural Platform v2.1.0</span></div>
       </footer>
     </div>
+<!-- Cart modal -->
+<div class="modal-overlay" id="modal-cart">
+  <div class="modal" style="max-width:600px">
+    <div class="modal-header">
+      <div class="modal-title">🛒 My Cart</div>
+      <button class="modal-close" onclick="closeModal('modal-cart')">&#x2715;</button>
+    </div>
+    <div class="modal-body" style="padding:0">
+      <div id="cart-items"></div>
+      <div style="padding:16px 24px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:13px;color:var(--muted-fg)">Total</span>
+        <span id="cart-total" style="font-size:20px;font-weight:700;color:var(--primary)">R 0.00</span>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-cart')">Continue Shopping</button>
+      <a th:href="@{/orders/cart}" class="btn btn-outline">View Full Cart</a>
+      <button class="btn btn-primary" onclick="checkoutCart()">Checkout</button>
+    </div>
   </div>
+</div>
+<!-- Buy Now form — posts to Spring MVC -->
+<form id="form-buy-now" method="post" th:action="@{/orders/place}" style="display:none">
+  <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+  <input type="hidden" id="bn-produce-id" name="produceId"/>
+  <input type="hidden" name="qty" value="1"/>
+</form>
+<script th:src="@{/js/app.js}"></script>
+<script th:inline="javascript">
+  // Inject server-side products into the JS marketProducts array
+  var serverProducts = /*[[${products}]]*/ [];
+  if (serverProducts && serverProducts.length > 0) {
+    marketProducts = serverProducts.map(function(p) {
+      return {
+        id: 'PRD' + p.id,
+        name: p.cropName,
+        cat: p.category || '',
+        farmer: (p.farmer && p.farmer.fullName) ? p.farmer.fullName : 'Unknown',
+        location: p.location || '',
+        price: parseFloat(p.pricePerKg) || 0,
+        qty: (p.quantityAvailable || 0) + ' kg',
+        rating: 4.5,
+        img: p.photoUrl || '',
+        produceId: p.id
+      };
+    });
+  }
 
-<script src="${pageContext.request.contextPath}/static/js/app.js"></script>
-</body>
-</html>
+  // Override buyNow to post to Spring MVC when a real produceId exists
+  function buyNow(productName, price, img, produceId) {
+    if (produceId) {
+      document.getElementById('bn-produce-id').value = produceId;
+      document.getElementById('form-buy-now').submit();
+    } else {
+      // JS-only cart fallback (demo mode)
+      var o = { id:'ORD'+Math.floor(Math.random()*9000+1000), name:productName,
+                price:price, img:img||'', status:'pending',
+                date:new Date().toLocaleDateString('en-ZA') };
+      orders.push(o); cartCount = orders.length; syncBadge(); renderCart();
+      showToast(productName + ' added to cart!', 'success');
+    }
+  }
+
+  // Override renderProducts to include produceId in Buy Now button
+  function renderProducts(list) {
+    var grid    = document.getElementById('products-grid');
+    var countEl = document.getElementById('product-count');
+    var prods   = list || marketProducts;
+    if (countEl) countEl.textContent = prods.length + ' Product' + (prods.length !== 1 ? 's' : '') + ' Available';
+    if (prods.length === 0) {
+      grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:60px;color:var(--muted-fg)"><svg width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" style="opacity:.3;display:block;margin:0 auto 12px"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.34-4.34"/></svg>No products match your filters.</div>';
+      return;
+    }
+    grid.innerHTML = prods.map(function(p) {
+      var pid = p.produceId ? p.produceId : 0;
+      return '<div class="product-card">' +
+        '<div style="width:100%;height:150px;background:#eee;border-radius:8px;margin-bottom:12px;overflow:hidden">' +
+        '<img src="' + p.img + '" style="width:100%;height:100%;object-fit:cover" alt="' + p.name + '" onerror="this.parentNode.style.background='#e2e8f0'"/></div>' +
+        '<div class="product-category">' + p.cat + '</div>' +
+        '<div class="product-name">' + p.name + '</div>' +
+        '<div class="product-farmer">🌱 ' + p.farmer + ' · ' + p.location + '</div>' +
+        '<div class="product-price">R ' + p.price.toFixed(2) + ' <span>/ kg</span></div>' +
+        '<div class="product-footer">' +
+        '<span style="font-size:12px;color:var(--muted-fg)">' + p.qty + ' available</span>' +
+        '<span style="font-size:13px">⭐ ' + p.rating + '</span></div>' +
+        '<button class="btn btn-primary btn-full" style="margin-top:12px;height:36px;font-size:13px" ' +
+        'onclick="buyNow('' + p.name.replace(/'/g,"\'") + '',' + p.price + ','' + p.img.replace(/'/g,"\'") + '',' + pid + ')">Buy Now</button>' +
+        '</div>';
+    }).join('');
+  }
+  renderProducts();
+</script>
+
+<!-- ── Thymeleaf → JS data bridge for marketplace ─────────────────────── -->
+<script th:inline="javascript">
+  var dbProducts = /*[[${products}]]*/ [];
+  if (dbProducts && dbProducts.length > 0) {
+    marketProducts = dbProducts.map(function(p) {
+      return {
+        id:        'PRD' + p.id,
+        produceId:  p.id,
+        name:       p.cropName      || '',
+        cat:        p.category      || '',
+        farmer:     (p.farmer && p.farmer.fullName) ? p.farmer.fullName : 'Unknown',
+        location:   p.location      || '',
+        price:      parseFloat(p.pricePerKg) || 0,
+        qty:        (p.quantityAvailable || 0) + ' kg',
+        rating:     4.5,
+        img:        p.photoUrl      || ''
+      };
+    });
+  }
+
+  // Restore server-applied filters into the UI controls
+  var appliedSearch   = /*[[${search}]]*/   null;
+  var appliedCategory = /*[[${category}]]*/ null;
+  var appliedMin      = /*[[${minPrice}]]*/ null;
+  var appliedMax      = /*[[${maxPrice}]]*/ null;
+
+  if (appliedSearch && document.getElementById('mkt-search'))
+      document.getElementById('mkt-search').value = appliedSearch;
+  if (appliedCategory && document.getElementById('mkt-cat'))
+      document.getElementById('mkt-cat').value = appliedCategory;
+  if (appliedMin && document.getElementById('mkt-min'))
+      document.getElementById('mkt-min').value = appliedMin;
+  if (appliedMax && document.getElementById('mkt-max'))
+      document.getElementById('mkt-max').value = appliedMax;
+
+  // Show cart count from server
+  var serverCartCount = /*[[${cartCount}]]*/ 0;
+  var badgeEl = document.querySelector('#page-marketplace .badge-dot');
+  if (badgeEl) badgeEl.textContent = serverCartCount;
+
+  // Override applyMarketFilters to POST to server for real DB filtering
+  function applyMarketFilters() {
+    var search   = document.getElementById('mkt-search')   ? document.getElementById('mkt-search').value   : '';
+    var category = document.getElementById('mkt-cat')      ? document.getElementById('mkt-cat').value      : '';
+    var min      = document.getElementById('mkt-min')      ? document.getElementById('mkt-min').value      : '';
+    var max      = document.getElementById('mkt-max')      ? document.getElementById('mkt-max').value      : '';
+    document.getElementById('sf-search').value   = search;
+    document.getElementById('sf-category').value = category;
+    document.getElementById('sf-min').value      = min;
+    document.getElementById('sf-max').value      = max;
+    document.getElementById('server-filter-form').submit();
+  }
+
+  function clearMarketFilters() {
+    window.location.href = '/marketplace';
+  }
+
+  // Render the products from DB
+  renderProducts();
+</script>
+</body></html>
