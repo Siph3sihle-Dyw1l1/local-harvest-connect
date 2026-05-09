@@ -3,18 +3,19 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
-  <title>Local Harvest Connect — First Time Setup</title>
+  <title>Local Harvest Connect - First Time Setup</title>
   <link rel="stylesheet" th:href="@{/css/style.css}"/>
+  <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}"/>
 </head>
 <body>
-<div th:if="${errorMsg}"   style="position:fixed;top:16px;right:16px;background:#fee2e2;color:#dc2626;padding:12px 20px;border-radius:8px;z-index:9999" th:text="${errorMsg}"></div>
+<div th:if="${errorMsg}" style="position:fixed;top:16px;right:16px;background:#fee2e2;color:#dc2626;padding:12px 20px;border-radius:8px;z-index:9999" th:text="${errorMsg}"></div>
 <div th:if="${successMsg}" style="position:fixed;top:16px;right:16px;background:#dcfce7;color:#16a34a;padding:12px 20px;border-radius:8px;z-index:9999" th:text="${successMsg}"></div>
 
 <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f1f5f9;padding:32px 16px">
   <div style="width:100%;max-width:460px">
     <div style="background:#fff;border-radius:16px;box-shadow:0 4px 24px rgba(0,0,0,.08);overflow:hidden">
       <div style="background:#166534;padding:20px 28px">
-        <div style="font-size:18px;font-weight:700;color:#fff">🌾 First Time Setup</div>
+        <div style="font-size:18px;font-weight:700;color:#fff">First Time Setup</div>
         <div style="font-size:13px;color:#bbf7d0;margin-top:2px">
           Create the first administrator account. This page is only available once.
         </div>
@@ -48,4 +49,5 @@
     </div>
   </div>
 </div>
-</body></html>
+</body>
+</html>

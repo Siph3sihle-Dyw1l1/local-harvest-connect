@@ -1,6 +1,6 @@
 # 🌾 Local Harvest Connect
 **AI-Powered Agricultural Marketplace**
-Group 4 | Assessment 3 | Spring Boot 3.x · Java 21 · JPA · JSP · Deep Netts · Supabase
+Group 4 | Assessment 3 | Spring Boot 3.x · Java 25 · JPA · JSP · Deep Netts · Supabase
 
 ---
 
@@ -72,4 +72,4 @@ src/main/webapp/
 
 
 
-*Local Harvest Connect | Group 4 | Spring Boot 3.x | Java 21 | Deep Netts AI | Supabase PostgreSQL*
+*Local Harvest Connect | Group 4 | Spring Boot 3.x | Java 25 | Deep Netts AI | Supabase PostgreSQL*

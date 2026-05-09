@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Local Harvest Connect</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+  <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}"/>
+</head>
+<body style="margin:0;background:linear-gradient(180deg,#f6fbf6 0%,#eef6ef 100%);color:#16311f">
+<div style="min-height:100vh;display:flex;flex-direction:column">
+  <header style="position:static;background:#163a29;color:#f2f8f2;box-shadow:none">
+    <div class="header-inner" style="max-width:1180px">
+      <div class="logo" style="font-size:18px;font-weight:700">
+        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 22V12"/>
+          <path d="M7 7.5C7 4.46 9.46 2 12.5 2c2.31 0 4.29 1.43 5.1 3.45"/>
+          <path d="M4 13c0-2.21 1.79-4 4-4h8a4 4 0 0 1 0 8h-1"/>
+        </svg>
+        <span>Local Harvest Connect</span>
+      </div>
+      <nav style="gap:16px">
+        <a th:href="@{/login}" style="opacity:1">Sign In</a>
+        <a th:href="@{/register}" style="opacity:1">Register</a>
+      </nav>
+    </div>
+  </header>
+
+  <main style="flex:1;padding:0">
+    <section style="max-width:1180px;margin:0 auto;padding:64px 24px 40px;display:grid;grid-template-columns:1.2fr .8fr;gap:32px;align-items:center">
+      <div>
+        <div style="display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:#dff3e4;color:#166534;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase">
+          AI-Powered Agricultural Marketplace
+        </div>
+        <h1 style="margin:18px 0 16px;font-size:clamp(2.4rem,5vw,4.5rem);line-height:1.05;letter-spacing:-.04em">
+          Connect local farmers with trusted buyers in one clear workflow.
+        </h1>
+        <p style="max-width:640px;font-size:18px;line-height:1.7;color:#4b6352;margin:0 0 28px">
+          Local Harvest Connect helps farmers list fresh produce, buyers place orders, and administrators manage verification and reporting from one shared platform.
+        </p>
+        <div style="display:flex;gap:14px;flex-wrap:wrap">
+          <a th:href="@{/register}" class="btn btn-primary" style="display:inline-flex;align-items:center;justify-content:center;padding:14px 22px;text-decoration:none;font-size:15px;font-weight:700">
+            Create an Account
+          </a>
+          <a th:href="@{/login}" style="display:inline-flex;align-items:center;justify-content:center;padding:14px 22px;border:1px solid #b8cbbd;border-radius:10px;background:#fff;color:#16311f;text-decoration:none;font-size:15px;font-weight:700">
+            Sign In
+          </a>
+        </div>
+      </div>
+
+      <div style="background:#163a29;border-radius:28px;padding:28px;box-shadow:0 24px 60px rgba(22,58,41,.18);color:#f2f8f2">
+        <div style="font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#bfe3c8;margin-bottom:18px">
+          Platform Highlights
+        </div>
+        <div style="display:grid;gap:14px">
+          <div style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:18px">
+            <div style="font-size:16px;font-weight:700;margin-bottom:6px">Farmer onboarding</div>
+            <div style="font-size:14px;line-height:1.6;color:#d6e8da">Farmer verification includes document uploads, GPS details, and controlled approval before listings go live.</div>
+          </div>
+          <div style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:18px">
+            <div style="font-size:16px;font-weight:700;margin-bottom:6px">Buyer marketplace</div>
+            <div style="font-size:14px;line-height:1.6;color:#d6e8da">Schools, businesses, and community buyers can browse produce, submit orders, and track order history.</div>
+          </div>
+          <div style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:18px">
+            <div style="font-size:16px;font-weight:700;margin-bottom:6px">Admin reporting</div>
+            <div style="font-size:14px;line-height:1.6;color:#d6e8da">Administrators can manage verification, review procurement activity, and export summary reports.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section style="max-width:1180px;margin:0 auto;padding:0 24px 64px">
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:18px">
+        <div style="background:#fff;border:1px solid #d6e5d9;border-radius:20px;padding:22px;box-shadow:0 12px 30px rgba(20,40,25,.05)">
+          <div style="font-size:14px;font-weight:700;color:#166534;margin-bottom:10px">For Farmers</div>
+          <p style="margin:0;color:#546b5a;line-height:1.7">Create listings, manage stock, respond to incoming orders, and review simple analytics from one dashboard.</p>
+        </div>
+        <div style="background:#fff;border:1px solid #d6e5d9;border-radius:20px;padding:22px;box-shadow:0 12px 30px rgba(20,40,25,.05)">
+          <div style="font-size:14px;font-weight:700;color:#166534;margin-bottom:10px">For Buyers</div>
+          <p style="margin:0;color:#546b5a;line-height:1.7">Browse available produce, place requests, and support local agricultural supply chains with transparent ordering.</p>
+        </div>
+        <div style="background:#fff;border:1px solid #d6e5d9;border-radius:20px;padding:22px;box-shadow:0 12px 30px rgba(20,40,25,.05)">
+          <div style="font-size:14px;font-weight:700;color:#166534;margin-bottom:10px">For Admins</div>
+          <p style="margin:0;color:#546b5a;line-height:1.7">Protect trust on the platform through role-based access, farmer approval, and operational reporting tools.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+</body>
+</html>

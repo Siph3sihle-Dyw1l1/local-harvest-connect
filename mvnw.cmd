@@ -29,17 +29,20 @@
 
 @IF "%__MVNW_ARG0_NAME__%"=="" (SET __MVNW_ARG0_NAME__=%~nx0)
 @SET __MVNW_CMD__=
+@SET __MVNW_JAVA_HOME__=
 @SET __MVNW_ERROR__=
 @SET __MVNW_PSMODULEP_SAVE=%PSModulePath%
 @SET PSModulePath=
 @FOR /F "usebackq tokens=1* delims==" %%A IN (`powershell -noprofile "& {$scriptDir='%~dp0'; $script='%__MVNW_ARG0_NAME__%'; icm -ScriptBlock ([Scriptblock]::Create((Get-Content -Raw '%~f0'))) -NoNewScope}"`) DO @(
-  IF "%%A"=="MVN_CMD" (set __MVNW_CMD__=%%B) ELSE IF "%%B"=="" (echo %%A) ELSE (echo %%A=%%B)
+  IF "%%A"=="MVN_CMD" (set __MVNW_CMD__=%%B) ELSE IF "%%A"=="JAVA_HOME" (set __MVNW_JAVA_HOME__=%%B) ELSE IF "%%B"=="" (echo %%A) ELSE (echo %%A=%%B)
 )
+@IF NOT "%__MVNW_JAVA_HOME__%"=="" (SET JAVA_HOME=%__MVNW_JAVA_HOME__%)
 @SET PSModulePath=%__MVNW_PSMODULEP_SAVE%
 @SET __MVNW_PSMODULEP_SAVE=
 @SET __MVNW_ARG0_NAME__=
 @SET MVNW_USERNAME=
 @SET MVNW_PASSWORD=
+@SET __MVNW_JAVA_HOME__=
 @IF NOT "%__MVNW_CMD__%"=="" ("%__MVNW_CMD__%" %*)
 @echo Cannot start maven from wrapper >&2 && exit /b 1
 @GOTO :EOF
@@ -48,6 +51,41 @@
 $ErrorActionPreference = "Stop"
 if ($env:MVNW_VERBOSE -eq "true") {
   $VerbosePreference = "Continue"
+}
+
+function Get-JavaMajorVersion([string]$javaHome) {
+  if (-not $javaHome) {
+    return $null
+  }
+
+  $releaseFile = Join-Path $javaHome "release"
+  if (-not (Test-Path $releaseFile)) {
+    return $null
+  }
+
+  $versionLine = Get-Content $releaseFile | Where-Object { $_ -like 'JAVA_VERSION=*' } | Select-Object -First 1
+  if (-not $versionLine) {
+    return $null
+  }
+
+  $version = ($versionLine -replace '^JAVA_VERSION="', '') -replace '"$', ''
+  $majorToken = $version.Split('.')[0]
+  $major = 0
+  if ([int]::TryParse($majorToken, [ref]$major)) {
+    return $major
+  }
+
+  return $null
+}
+
+$requiredJavaMajor = 25
+$fallbackJavaHome = "C:\Users\User\AppData\Local\Programs\Eclipse Adoptium\jdk-25.0.0.36-hotspot"
+$currentJavaMajor = Get-JavaMajorVersion $env:JAVA_HOME
+if (($currentJavaMajor -eq $null -or $currentJavaMajor -lt $requiredJavaMajor) -and (Test-Path (Join-Path $fallbackJavaHome "bin\java.exe"))) {
+  $env:JAVA_HOME = $fallbackJavaHome
+}
+if ($env:JAVA_HOME) {
+  Write-Output "JAVA_HOME=$($env:JAVA_HOME)"
 }
 
 # calculate distributionUrl, requires .mvn/wrapper/maven-wrapper.properties

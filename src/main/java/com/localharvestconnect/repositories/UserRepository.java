@@ -43,6 +43,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     /** Check if username already exists */
     boolean existsByUsername(String username);
+    boolean existsByEmailIgnoreCase(String email);
+    boolean existsByPhone(String phone);
 /** Count farmers that have been rejected/deactivated */
     @Query("SELECT COUNT(u) FROM User u WHERE u.role = 'FARMER' AND u.active = false")
     long countRejectedFarmers();

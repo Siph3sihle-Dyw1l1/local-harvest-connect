@@ -50,6 +50,17 @@ public class UserService implements UserDetailsService {
         return userEJB.registerUser(fullName, username, password, role, email, phone, province, orgSize);
     }
 
+    public User register(String fullName, String username, String password,
+                         User.Role role, String email, String phone,
+                         String province, String city, String gpsLocation,
+                         String idNumber, String orgSize,
+                         String idDocument, String landDeedDocument,
+                         String farmRegistrationDocument) {
+        return userEJB.registerUser(fullName, username, password, role, email, phone, province,
+                city, gpsLocation, idNumber, orgSize,
+                idDocument, landDeedDocument, farmRegistrationDocument);
+    }
+
     /** Admin: approve a farmer's identity */
     public User approveFarmer(Long farmerId) {
         return userEJB.verifyFarmer(farmerId);
