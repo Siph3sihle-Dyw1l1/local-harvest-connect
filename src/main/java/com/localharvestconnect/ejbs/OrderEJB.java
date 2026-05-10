@@ -9,7 +9,6 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -40,42 +39,16 @@ public class OrderEJB {
      * Buyer places an order — INSERT order + UPDATE stock atomically.
      * Mirrors the buyNow / checkoutCart flow from the frontend.
      */
-    public Order placeOrder(User buyer, Long produceId, Integer qty,
-                            Order.FulfillmentMethod fulfillmentMethod,
-                            String contactPhone, String deliveryAddress,
-                            String buyerNotes, LocalDate requestedDate) {
+    public Order placeOrder(User buyer, Long produceId, Integer qty) {
         Produce produce = produceRepository.findById(produceId)
                 .orElseThrow(() -> new IllegalArgumentException("Produce not found: " + produceId));
 
         if (!produce.isActive()) throw new IllegalStateException("Produce is no longer available.");
-        if (qty == null || qty <= 0) {
-            throw new IllegalArgumentException("Quantity must be at least 1 kg.");
-        }
         if (produce.getQuantityAvailable() < qty)
             throw new IllegalStateException("Insufficient stock. Available: " + produce.getQuantityAvailable());
-        if (fulfillmentMethod == null) {
-            throw new IllegalArgumentException("Please choose pickup or delivery.");
-        }
-        if (contactPhone == null || contactPhone.isBlank()) {
-            throw new IllegalArgumentException("Please provide a contact phone number.");
-        }
-        if (fulfillmentMethod == Order.FulfillmentMethod.DELIVERY
-                && (deliveryAddress == null || deliveryAddress.isBlank())) {
-            throw new IllegalArgumentException("Delivery address is required for delivery orders.");
-        }
 
         BigDecimal total = produce.getPricePerKg().multiply(BigDecimal.valueOf(qty));
-        Order order = new Order(
-                buyer,
-                produce,
-                qty,
-                total,
-                fulfillmentMethod,
-                contactPhone.trim(),
-                deliveryAddress != null ? deliveryAddress.trim() : null,
-                buyerNotes != null ? buyerNotes.trim() : null,
-                requestedDate
-        );
+        Order order = new Order(buyer, produce, qty, total);
         Order saved = orderRepository.save(order);
 
         // Decrement stock atomically in the same transaction
@@ -90,45 +63,8 @@ public class OrderEJB {
     public Order approveOrder(Long orderId) {
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new IllegalArgumentException("Order not found: " + orderId));
-        if (order.getStatus() != Order.OrderStatus.PENDING) {
-            throw new IllegalStateException("Only pending orders can be approved.");
-        }
         order.setStatus(Order.OrderStatus.APPROVED);
         order.setResponseDate(LocalDateTime.now());
-        return orderRepository.save(order);
-    }
-
-    public Order startPreparing(Long orderId) {
-        Order order = orderRepository.findById(orderId)
-                .orElseThrow(() -> new IllegalArgumentException("Order not found: " + orderId));
-        if (order.getStatus() != Order.OrderStatus.APPROVED) {
-            throw new IllegalStateException("Only approved orders can move to preparation.");
-        }
-        order.setStatus(Order.OrderStatus.PREPARING);
-        return orderRepository.save(order);
-    }
-
-    public Order markReady(Long orderId) {
-        Order order = orderRepository.findById(orderId)
-                .orElseThrow(() -> new IllegalArgumentException("Order not found: " + orderId));
-        if (order.getStatus() != Order.OrderStatus.PREPARING) {
-            throw new IllegalStateException("Only preparing orders can be marked ready.");
-        }
-        order.setStatus(Order.OrderStatus.READY);
-        return orderRepository.save(order);
-    }
-
-    public Order confirmFulfilled(Long orderId, User buyer) {
-        Order order = orderRepository.findById(orderId)
-                .orElseThrow(() -> new IllegalArgumentException("Order not found: " + orderId));
-        if (!order.getBuyer().getId().equals(buyer.getId())) {
-            throw new IllegalStateException("You can only confirm your own orders.");
-        }
-        if (order.getStatus() != Order.OrderStatus.READY) {
-            throw new IllegalStateException("Only ready orders can be confirmed as fulfilled.");
-        }
-        order.setStatus(Order.OrderStatus.FULFILLED);
-        order.setFulfillmentDate(LocalDateTime.now());
         return orderRepository.save(order);
     }
 
@@ -140,10 +76,6 @@ public class OrderEJB {
     public Order rejectOrder(Long orderId) {
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new IllegalArgumentException("Order not found: " + orderId));
-        if (order.getStatus() != Order.OrderStatus.PENDING
-                && order.getStatus() != Order.OrderStatus.APPROVED) {
-            throw new IllegalStateException("Only pending or approved orders can be rejected.");
-        }
         order.setStatus(Order.OrderStatus.REJECTED);
         order.setResponseDate(LocalDateTime.now());
 
@@ -160,38 +92,24 @@ public class OrderEJB {
      * Buyer removes an order from cart (only if still PENDING).
      * Mirrors removeOrder() from the frontend.
      */
-    public Order cancelOrder(Long orderId, User buyer) {
+    public void cancelOrder(Long orderId) {
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new IllegalArgumentException("Order not found: " + orderId));
-        if (!order.getBuyer().getId().equals(buyer.getId())) {
-            throw new IllegalStateException("You can only cancel your own orders.");
-        }
-        if (order.getStatus() != Order.OrderStatus.PENDING
-                && order.getStatus() != Order.OrderStatus.APPROVED) {
-            throw new IllegalStateException("Only pending or approved orders can be cancelled.");
-        }
+        if (order.getStatus() != Order.OrderStatus.PENDING)
+            throw new IllegalStateException("Can only cancel PENDING orders.");
 
         // Restore stock
         Produce p = order.getProduce();
         p.setQuantityAvailable(p.getQuantityAvailable() + order.getQuantityRequested());
-        p.setActive(true);
         produceRepository.save(p);
 
-        order.setStatus(Order.OrderStatus.CANCELLED);
-        order.setResponseDate(LocalDateTime.now());
-        return orderRepository.save(order);
+        orderRepository.delete(order);
     }
 
-    /** READ - buyer's active orders. */
+    /** READ — buyer's cart (all PENDING orders) */
     @Transactional(readOnly = true)
     public List<Order> getBuyerPendingOrders(User buyer) {
-        return orderRepository.findActiveBuyerOrders(buyer);
-    }
-
-    /** READ - all orders placed by a buyer. */
-    @Transactional(readOnly = true)
-    public List<Order> getBuyerOrders(User buyer) {
-        return orderRepository.findByBuyer(buyer);
+        return orderRepository.findByBuyerAndStatus(buyer, Order.OrderStatus.PENDING);
     }
 
     /** READ — farmer's incoming orders (all statuses) */

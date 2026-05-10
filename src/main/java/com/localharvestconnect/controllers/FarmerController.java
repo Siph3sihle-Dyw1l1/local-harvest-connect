@@ -185,30 +185,6 @@ public class FarmerController {
         return "redirect:/farmer/orders";
     }
 
-    @PostMapping("/orders/prepare")
-    public String prepareOrder(@RequestParam Long orderId,
-                               RedirectAttributes redirect) {
-        try {
-            orderService.startPreparing(orderId);
-            redirect.addFlashAttribute("successMsg", "Order moved to preparation.");
-        } catch (Exception e) {
-            redirect.addFlashAttribute("errorMsg", "Preparation update failed: " + e.getMessage());
-        }
-        return "redirect:/farmer/orders";
-    }
-
-    @PostMapping("/orders/ready")
-    public String markOrderReady(@RequestParam Long orderId,
-                                 RedirectAttributes redirect) {
-        try {
-            orderService.markReady(orderId);
-            redirect.addFlashAttribute("successMsg", "Order marked ready for pickup or delivery.");
-        } catch (Exception e) {
-            redirect.addFlashAttribute("errorMsg", "Ready update failed: " + e.getMessage());
-        }
-        return "redirect:/farmer/orders";
-    }
-
     /** GET /farmer/analytics */
     @GetMapping("/analytics")
     public String analyticsPage(Authentication auth, Model model) {

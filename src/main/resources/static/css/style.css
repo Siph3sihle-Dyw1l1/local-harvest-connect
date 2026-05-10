@@ -308,25 +308,6 @@
       box-shadow: 0 0 0 3px rgba(45, 106, 79, .12);
     }
 
-    .form-textarea {
-      width: 100%;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 12px 14px;
-      font-family: inherit;
-      font-size: 14px;
-      background: var(--card);
-      color: var(--fg);
-      transition: border-color .15s, box-shadow .15s;
-      outline: none;
-      resize: vertical;
-    }
-
-    .form-textarea:focus {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(45, 106, 79, .12);
-    }
-
     .form-link {
       font-size: 12px;
       color: var(--primary);
@@ -693,30 +674,6 @@
       background: var(--destructive-light);
       color: var(--destructive);
       border-color: #fca5a5;
-    }
-
-    .status-preparing {
-      background: #dbeafe;
-      color: #1d4ed8;
-      border-color: #93c5fd;
-    }
-
-    .status-ready {
-      background: #dcfce7;
-      color: #166534;
-      border-color: #86efac;
-    }
-
-    .status-fulfilled {
-      background: #d8f3dc;
-      color: #1b4332;
-      border-color: #74c69d;
-    }
-
-    .status-cancelled {
-      background: var(--muted);
-      color: var(--muted-fg);
-      border-color: var(--border);
     }
 
     .status-active {
@@ -1367,17 +1324,6 @@
 
       .modal-form-grid {
         grid-template-columns: 1fr;
-      }
-
-      .header-inner {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 12px;
-      }
-
-      .header-right {
-        width: 100%;
-        flex-wrap: wrap;
       }
     }
   

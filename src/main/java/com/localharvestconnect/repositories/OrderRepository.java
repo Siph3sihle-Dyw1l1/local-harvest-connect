@@ -25,9 +25,6 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     List<Order> findByBuyerAndStatus(@Param("buyer") User buyer,
                                      @Param("status") Order.OrderStatus status);
 
-    @Query("SELECT o FROM Order o WHERE o.buyer = :buyer AND o.status NOT IN ('FULFILLED','REJECTED','CANCELLED') ORDER BY o.orderDate DESC")
-    List<Order> findActiveBuyerOrders(@Param("buyer") User buyer);
-
     /** Farmer: all incoming orders for a specific farmer's produce */
     @Query("SELECT o FROM Order o WHERE o.produce.farmer = :farmer ORDER BY o.orderDate DESC")
     List<Order> findByProduceFarmer(@Param("farmer") User farmer);

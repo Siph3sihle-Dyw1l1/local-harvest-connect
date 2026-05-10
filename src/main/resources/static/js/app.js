@@ -4,12 +4,12 @@
     let orders = [];        // buyer's cart / pending orders
     let farmerOrders = [];  // incoming orders visible to the farmer
 
-    let listings = [];  // populated from DB via Thymeleaf injection
+    let listings = [];  // injected by Thymeleaf from DB
 
-    let farmers = [];  // populated from DB via Thymeleaf injection
+    let farmers = [];  // injected by Thymeleaf from DB
 
     // ==================== UPDATED DATA WITH IMAGES ====================
-    let marketProducts = [];  // populated from DB via Thymeleaf injection
+    let marketProducts = [];  // injected by Thymeleaf from DB
 
     // ==================== EDIT/DELETE STATE ====================
     let editListingIdx = -1;
@@ -406,7 +406,7 @@
       l.price = parseFloat(document.getElementById('edit-crop-price').value) || l.price;
       l.status = document.getElementById('edit-crop-status').value;
       closeModal('modal-edit-listing');
-      renderListings();
+
       showToast(l.name + ' updated successfully', 'success');
     }
 
@@ -420,10 +420,8 @@
 
       // Handle optional photo
       const fileInput = document.getElementById('listingPhoto');
-      let imgUrl = 'https://images.unsplash.com/photo-1542838132-92c53300491e?w=400&fit=crop'; // default fallback
-      if (fileInput && fileInput.files && fileInput.files[0]) {
-        imgUrl = URL.createObjectURL(fileInput.files[0]);
-      }
+      // Photo saved server-side — no client fallback URL
+      // File submitted to server via form — handled by ProduceService.java
 
       // Push to farmer listings
       listings.push({
@@ -440,12 +438,12 @@
         location: 'Your Farm',
         price, qty: qty + ' kg',
         rating: 5.0,
-        img: imgUrl,
-        fromListing: newId   // tag so deleteListing can find it
+        // img loaded from DB
+        fromListing: newId
       });
 
       closeModal('modal-add-listing');
-      renderListings();
+
       renderFarmerStats();
       showToast(name + ' added successfully', 'success');
     }
@@ -459,7 +457,7 @@
       // Synchronize: remove matching product from the Marketplace by name OR fromListing tag
       marketProducts = marketProducts.filter(p => p.name !== name && p.fromListing !== listing.id);
       closeModal('modal-delete');
-      renderListings();
+
       renderFarmerStats();
       showToast(name + ' deleted', 'success');
     }
@@ -502,7 +500,7 @@
 
     function approveFarmer(i) {
       farmers[i].status = 'approved';
-      renderFarmers();
+
       renderAdminStats();
       renderReports();
       updateAdminBadge();
@@ -510,7 +508,7 @@
     }
     function rejectFarmer(i) {
       farmers[i].status = 'rejected';
-      renderFarmers();
+
       renderAdminStats();
       renderReports();
       updateAdminBadge();
@@ -539,7 +537,7 @@
       f.size = (document.getElementById('ef-size').value || parseInt(f.size)) + ' hectares';
       f.status = document.getElementById('ef-status').value;
       closeModal('modal-edit-farmer');
-      renderFarmers();
+
       showToast(f.name + ' updated successfully', 'success');
     }
 
@@ -553,7 +551,7 @@
       const name = farmers[deleteFarmerIdx].name;
       farmers.splice(deleteFarmerIdx, 1);
       closeModal('modal-delete-farmer');
-      renderFarmers();
+
       showToast(name + ' removed', 'success');
     }
 
@@ -836,13 +834,11 @@
       const cb = document.getElementById('ch-bulk');    if (cb) cb.checked = false;
       minStarRating = 0;
       document.querySelectorAll('#star-filter .star-btn').forEach((b, i) => b.textContent = i < 4 ? '⭐' : '☆');
-      renderProducts();
+
     }
 
     // ==================== INIT ====================
-    renderListings();
-    renderFarmers();
-    renderProducts();
+
     renderFarmerStats();
     renderAdminStats();
     syncBadge();

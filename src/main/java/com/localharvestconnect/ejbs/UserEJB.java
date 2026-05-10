@@ -37,24 +37,8 @@ public class UserEJB {
     public User registerUser(String fullName, String username, String rawPassword,
                               User.Role role, String email, String phone,
                               String province, String orgSize) {
-        return registerUser(fullName, username, rawPassword, role, email, phone, province,
-                null, null, null, orgSize, null, null, null);
-    }
-
-    public User registerUser(String fullName, String username, String rawPassword,
-                             User.Role role, String email, String phone,
-                             String province, String city, String gpsLocation,
-                             String idNumber, String orgSize,
-                             String idDocument, String landDeedDocument,
-                             String farmRegistrationDocument) {
         if (userRepository.existsByUsername(username)) {
             throw new IllegalArgumentException("Username already taken: " + username);
-        }
-        if (email != null && !email.isBlank() && userRepository.existsByEmailIgnoreCase(email)) {
-            throw new IllegalArgumentException("Email already taken: " + email);
-        }
-        if (phone != null && !phone.isBlank() && userRepository.existsByPhone(phone)) {
-            throw new IllegalArgumentException("Phone number already taken: " + phone);
         }
         User user = new User();
         user.setFullName(fullName);
@@ -64,12 +48,6 @@ public class UserEJB {
         user.setEmail(email);
         user.setPhone(phone);
         user.setProvince(province);
-        user.setCity(city);
-        user.setGpsLocation(gpsLocation);
-        user.setIdNumber(idNumber);
-        user.setIdDocument(idDocument);
-        user.setLandDeedDocument(landDeedDocument);
-        user.setFarmRegistrationDocument(farmRegistrationDocument);
         user.setOrganisationSize(orgSize);
         // Farmers start unverified; buyers are auto-verified
         user.setVerified(role == User.Role.BUYER);

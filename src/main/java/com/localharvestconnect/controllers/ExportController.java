@@ -63,7 +63,7 @@ public class ExportController {
             }
         } else {
             // PDF: redirect back with print flag — browser handles print to PDF
-            response.sendRedirect("procurement?print=true");
+            response.sendRedirect("/admin/reports/procurement?print=true");
         }
     }
 
@@ -98,7 +98,7 @@ public class ExportController {
                         p.getListedDate().format(FMT));
             }
         } else {
-            response.sendRedirect("supply?print=true");
+            response.sendRedirect("/admin/reports/supply?print=true");
         }
     }
 
@@ -117,7 +117,7 @@ public class ExportController {
             response.setHeader("Content-Disposition",
                     "attachment; filename=\"farmer_report_" + today() + ".csv\"");
             PrintWriter w = response.getWriter();
-            w.println("Farmer ID,Full Name,Email,Phone,Province,Address,Organisation Size,Verified,Active,Registered");
+            w.println("Farmer ID,Full Name,Email,Phone,Province,GPS,Farm Size,Verified,Active,Registered");
             for (User f : farmers) {
                 w.printf("FRM-%d,\"%s\",\"%s\",\"%s\",\"%s\",\"%s\",\"%s\",%s,%s,%s%n",
                         f.getId(),
@@ -132,7 +132,7 @@ public class ExportController {
                         f.getRegisteredDate().format(FMT));
             }
         } else {
-            response.sendRedirect("farmers?print=true");
+            response.sendRedirect("/admin/reports/farmers?print=true");
         }
     }
 
@@ -155,7 +155,7 @@ public class ExportController {
             w.printf("Registered Buyers,%d%n",  reportService.countBuyers());
             w.printf("Report Date,%s%n",        today());
         } else {
-            response.sendRedirect("summary?print=true");
+            response.sendRedirect("/admin/reports/summary?print=true");
         }
     }
 

@@ -32,14 +32,9 @@ public class User {
     private String email;
     private String phone;
     private String province;
-    private String city;
     private String gpsLocation;
-    private String idNumber;
     private String idDocument;      // file path or reference
-    private String landDeedDocument;
-    private String farmRegistrationDocument;
     private String organisationSize;
-    private Double farmSizeHectares;
 
     @Column(nullable = false)
     private boolean isVerified = false;
@@ -77,22 +72,12 @@ public class User {
     public void setPhone(String v)           { this.phone = v; }
     public String getProvince()              { return province; }
     public void setProvince(String v)        { this.province = v; }
-    public String getCity()                  { return city; }
-    public void setCity(String v)            { this.city = v; }
     public String getGpsLocation()           { return gpsLocation; }
     public void setGpsLocation(String v)     { this.gpsLocation = v; }
-    public String getIdNumber()              { return idNumber; }
-    public void setIdNumber(String v)        { this.idNumber = v; }
     public String getIdDocument()            { return idDocument; }
     public void setIdDocument(String v)      { this.idDocument = v; }
-    public String getLandDeedDocument()      { return landDeedDocument; }
-    public void setLandDeedDocument(String v){ this.landDeedDocument = v; }
-    public String getFarmRegistrationDocument() { return farmRegistrationDocument; }
-    public void setFarmRegistrationDocument(String v) { this.farmRegistrationDocument = v; }
     public String getOrganisationSize()      { return organisationSize; }
     public void setOrganisationSize(String v){ this.organisationSize = v; }
-    public Double getFarmSizeHectares()      { return farmSizeHectares; }
-    public void setFarmSizeHectares(Double v){ this.farmSizeHectares = v; }
     public boolean isVerified()              { return isVerified; }
     public void setVerified(boolean v)       { this.isVerified = v; }
     public boolean isActive()                { return active; }
