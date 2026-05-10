@@ -1,119 +1,111 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
-  <title>Local Harvest Connect - Current Orders</title>
+  <title>Local Harvest Connect — My Cart</title>
   <link rel="stylesheet" th:href="@{/css/style.css}"/>
-  <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}"/>
 </head>
 <body>
-<div th:if="${successMsg}" style="position:fixed;top:16px;right:16px;background:#dcfce7;color:#16a34a;padding:10px 18px;border-radius:8px;z-index:9999" th:text="${successMsg}"></div>
-<div th:if="${errorMsg}" style="position:fixed;top:16px;right:16px;background:#fee2e2;color:#dc2626;padding:10px 18px;border-radius:8px;z-index:9999" th:text="${errorMsg}"></div>
-
-<div class="min-h-screen">
-  <header>
-    <div class="header-inner">
-      <div style="display:flex;align-items:center;gap:20px">
-        <div class="logo">Local Harvest Connect</div>
-        <nav>
-          <a th:href="@{/marketplace}">Marketplace</a>
-          <a th:href="@{/orders/cart}" class="active">Current Orders</a>
-          <a th:href="@{/orders/history}">Order History</a>
-        </nav>
-      </div>
-      <div class="header-right">
-        <div class="user-btn">
-          <div class="user-avatar" th:text="${buyer.fullName != null ? #strings.substring(buyer.fullName,0,1) : 'B'}">B</div>
-          <span th:text="${buyer.fullName}">Buyer</span>
-        </div>
-        <span class="badge" style="background:var(--primary-light);color:var(--primary);border-color:var(--border)" th:text="${cartCount} + ' active orders'">0 active orders</span>
-        <a th:href="@{/logout}" class="btn btn-outline" style="height:34px;font-size:12px;padding:0 12px;display:inline-flex;align-items:center;text-decoration:none">Logout</a>
-      </div>
-    </div>
-  </header>
-
-  <main>
-    <div class="main-inner">
-      <div class="page-heading">
-        <h1>Current Orders</h1>
-        <p>See open orders that are still being reviewed, prepared, or awaited for collection or delivery.</p>
-      </div>
-
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <div class="card-title">Active Order Queue</div>
-            <div class="card-desc">This now works like a normal ordering system: each order has a reference, delivery method, contact details, and progress stage.</div>
-          </div>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-            <tr>
-              <th>Reference</th>
-              <th>Product</th>
-              <th>Farmer</th>
-              <th>Method</th>
-              <th>Requested</th>
-              <th>Total</th>
-              <th>Status</th>
-              <th>Action</th>
-            </tr>
-            </thead>
-            <tbody>
-            <tr th:if="${#lists.isEmpty(cartItems)}">
-              <td colspan="8" style="text-align:center;padding:48px;color:var(--muted-fg)">
-                You do not have any active orders. <a th:href="@{/marketplace}" style="color:var(--primary)">Browse Marketplace</a>
-              </td>
-            </tr>
-            <tr th:each="item : ${cartItems}">
-              <td>
-                <div style="font-weight:700" th:text="${item.orderNumber}">LHC-00000000</div>
-                <div style="font-size:11px;color:var(--muted-fg)" th:text="${#temporals.format(item.orderDate,'dd MMM yyyy HH:mm')}">05 May 2026 10:00</div>
-              </td>
-              <td>
-                <div style="font-weight:600" th:text="${item.produce.cropName}">Crop</div>
-                <div style="font-size:12px;color:var(--muted-fg)" th:text="${item.quantityRequested} + ' kg'">1 kg</div>
-              </td>
-              <td>
-                <div th:text="${item.produce.farmer.fullName}">Farmer</div>
-                <div style="font-size:12px;color:var(--muted-fg)" th:text="${item.contactPhone}">0712345678</div>
-              </td>
-              <td>
-                <span class="badge" style="background:var(--muted);color:var(--fg);border-color:var(--border)" th:text="${item.fulfillmentMethod}">PICKUP</span>
-                <div style="font-size:11px;color:var(--muted-fg);margin-top:6px" th:if="${item.requestedDate != null}" th:text="'Requested: ' + ${#temporals.format(item.requestedDate,'dd MMM yyyy')}">Requested: 06 May 2026</div>
-              </td>
-              <td>
-                <div th:if="${item.fulfillmentMethod.toString() == 'DELIVERY'}" style="max-width:220px;white-space:normal" th:text="${item.deliveryAddress ?: 'Delivery details pending'}"></div>
-                <div th:if="${item.fulfillmentMethod.toString() == 'PICKUP'}" style="max-width:220px;white-space:normal" th:text="${item.produce.location ?: 'Pickup location to be confirmed'}"></div>
-                <div style="font-size:11px;color:var(--muted-fg);margin-top:6px;white-space:normal" th:if="${item.buyerNotes != null && !item.buyerNotes.isBlank()}" th:text="${item.buyerNotes}"></div>
-              </td>
-              <td th:text="'R ' + ${#numbers.formatDecimal(item.totalPrice,1,2)}"></td>
-              <td><span th:class="'status-badge status-' + ${item.status.toString().toLowerCase()}" th:text="${item.status}">PENDING</span></td>
-              <td style="min-width:210px">
-                <form th:if="${item.status.toString() == 'PENDING' || item.status.toString() == 'APPROVED'}" method="post" th:action="@{/orders/cancel}">
-                  <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
-                  <input type="hidden" name="orderId" th:value="${item.id}"/>
-                  <button type="submit" class="btn btn-outline">Cancel Order</button>
-                </form>
-                <span th:if="${item.status.toString() == 'PREPARING'}" class="badge" style="background:#dbeafe;color:#1d4ed8;border-color:#93c5fd">Farmer preparing order</span>
-                <span th:if="${item.status.toString() == 'READY'}" class="badge" style="background:var(--primary-light);color:var(--primary);border-color:var(--border)">Ready for handover</span>
-              </td>
-            </tr>
-            </tbody>
-          </table>
-        </div>
-        <div th:if="${not #lists.isEmpty(cartItems)}" style="padding:16px 20px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
-          <strong th:text="'Active total: R ' + ${#numbers.formatDecimal(total,1,2)}">Active total: R 0.00</strong>
-          <div style="display:flex;gap:10px;flex-wrap:wrap">
-            <a th:href="@{/marketplace}" class="btn btn-outline">Continue Shopping</a>
-            <a th:href="@{/orders/history}" class="btn btn-primary">View Full History</a>
-          </div>
-        </div>
-      </div>
-    </div>
-  </main>
+<div th:if="${successMsg}"
+     style="position:fixed;top:16px;right:16px;background:#dcfce7;color:#16a34a;padding:12px 20px;border-radius:8px;z-index:9999;box-shadow:0 4px 12px rgba(0,0,0,.12);max-width:380px;font-size:13px;font-weight:600"
+     th:text="${successMsg}"></div>
+<div th:if="${errorMsg}"
+     style="position:fixed;top:16px;right:16px;background:#fee2e2;color:#dc2626;padding:12px 20px;border-radius:8px;z-index:9999;box-shadow:0 4px 12px rgba(0,0,0,.12);max-width:380px;font-size:13px;font-weight:600"
+     th:text="${errorMsg}"></div>
+<div style="background:var(--primary);color:#fff;padding:9px 32px;display:flex;align-items:center;justify-content:space-between">
+  <div style="display:flex;align-items:center;gap:8px">
+    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/>
+      <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>
+    </svg>
+    <span style="font-size:14px;font-weight:700">My Cart</span>
+  </div>
+  <div style="display:flex;gap:16px;align-items:center">
+    <a th:href="@{/marketplace}" style="color:#fff;font-size:13px;text-decoration:none">&#8592; Back to Marketplace</a>
+    <form method="post" th:action="@{/logout}" style="display:inline">
+      <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+      <button type="submit" class="btn btn-outline" style="height:32px;font-size:12px;color:#fff;border-color:rgba(255,255,255,.4)">Logout</button>
+    </form>
+  </div>
 </div>
+<div style="padding:24px 32px;max-width:900px;margin:0 auto">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Cart Items</div>
+        <div class="card-desc">Items you have added to your cart — pending farmer approval</div>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Photo</th><th>Product</th><th>Farmer</th>
+            <th class="text-right">Qty (kg)</th>
+            <th class="text-right">Total (R)</th>
+            <th class="text-center">Status</th>
+            <th class="text-right">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:if="${#lists.isEmpty(cartItems)}">
+            <td colspan="7" style="text-align:center;padding:48px;color:var(--muted-fg)">
+              <svg width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"
+                   style="opacity:.3;display:block;margin:0 auto 10px">
+                <circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/>
+                <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>
+              </svg>
+              Your cart is empty.
+              <a th:href="@{/marketplace}" style="color:var(--primary);font-weight:600">Browse Marketplace</a>
+            </td>
+          </tr>
+          <tr th:each="item : ${cartItems}">
+            <td>
+              <img th:if="${item.produce.photoUrl != null}"
+                   th:src="${item.produce.photoUrl}"
+                   th:alt="${item.produce.cropName}"
+                   style="width:48px;height:48px;object-fit:cover;border-radius:6px;border:1px solid var(--border)"/>
+              <div th:if="${item.produce.photoUrl == null}"
+                   style="width:48px;height:48px;border-radius:6px;background:var(--muted);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--muted-fg)">
+                No photo
+              </div>
+            </td>
+            <td style="font-weight:600" th:text="${item.produce.cropName}"></td>
+            <td th:text="${item.produce.farmer.fullName}"></td>
+            <td class="text-right" th:text="${item.quantityRequested} + ' kg'"></td>
+            <td class="text-right" style="font-weight:600"
+                th:text="'R ' + ${#numbers.formatDecimal(item.totalPrice,1,2)}"></td>
+            <td class="td-center">
+              <span class="status-badge status-pending">&#x23F3; Pending</span>
+            </td>
+            <td class="td-right">
+              <form method="post" th:action="@{/orders/cancel}" style="display:inline">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                <input type="hidden" name="orderId" th:value="${item.id}"/>
+                <button type="submit" class="act-btn delete" title="Remove">
+                  <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path d="M10 11v6"/><path d="M14 11v6"/>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>
+                    <path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                  </svg>
+                </button>
+              </form>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div th:if="${not #lists.isEmpty(cartItems)}"
+         style="padding:16px 20px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
+      <span style="font-size:13px;color:var(--muted-fg)">Total</span>
+      <span style="font-size:20px;font-weight:700;color:var(--primary)"
+            th:text="'R ' + ${#numbers.formatDecimal(total,1,2)}"></span>
+    </div>
+  </div>
+</div>
+
+<script th:src="@{/js/app.js}"></script>
 </body>
 </html>

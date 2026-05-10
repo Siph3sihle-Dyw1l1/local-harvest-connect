@@ -1,198 +1,170 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
-  <title>Local Harvest Connect - Create Account</title>
+  <title>Local Harvest Connect — Create Account</title>
   <link rel="stylesheet" th:href="@{/css/style.css}"/>
-  <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}"/>
 </head>
 <body>
-<div th:if="${errorMsg}" style="position:fixed;top:16px;right:16px;background:#fee2e2;color:#dc2626;padding:12px 20px;border-radius:8px;z-index:9999;max-width:360px;box-shadow:0 4px 12px rgba(0,0,0,.1)" th:text="${errorMsg}"></div>
-<div th:if="${successMsg}" style="position:fixed;top:16px;right:16px;background:#dcfce7;color:#16a34a;padding:12px 20px;border-radius:8px;z-index:9999;max-width:360px;box-shadow:0 4px 12px rgba(0,0,0,.1)" th:text="${successMsg}"></div>
-
-<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--muted,#f1f5f9);padding:32px 16px">
-  <div style="width:100%;max-width:600px">
-    <div style="text-align:center;margin-bottom:24px">
-      <div style="display:inline-flex;align-items:center;gap:10px">
-        <svg width="32" height="32" fill="none" stroke="#166534" stroke-width="2" viewBox="0 0 24 24">
-          <path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/>
-          <path d="M12 22V12"/>
-          <polyline points="3.29 7 12 12 20.71 7"/>
-          <path d="m7.5 4.27 9 5.15"/>
-        </svg>
-        <span style="font-size:20px;font-weight:800;color:#166534">Local Harvest Connect</span>
-      </div>
-    </div>
-
-    <div style="background:#fff;border-radius:16px;box-shadow:0 4px 24px rgba(0,0,0,.08);overflow:hidden">
-      <div style="background:#166534;padding:20px 28px">
-        <div style="font-size:18px;font-weight:700;color:#fff">Create Account</div>
-        <div style="font-size:13px;color:#bbf7d0;margin-top:2px">Join Local Harvest Connect as a Farmer or Buyer</div>
-      </div>
-
-      <form method="post" th:action="@{/register}" enctype="multipart/form-data" style="padding:28px" id="register-form">
-        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
-
-        <div style="margin-bottom:20px">
-          <div style="font-size:13px;font-weight:600;margin-bottom:10px;color:#0f172a">I am registering as a:</div>
-          <div style="display:flex;gap:12px">
-            <label style="flex:1;display:flex;align-items:center;gap:10px;padding:12px 16px;border:2px solid #e2e8f0;border-radius:10px;cursor:pointer;transition:border-color .2s" id="label-farmer">
-              <input type="radio" name="role" value="FARMER" id="role-farmer" required
-                     onchange="updateRoleStyle()" style="accent-color:#166534"/>
-              <div>
-                <div style="font-weight:600;font-size:13px">Farmer</div>
-                <div style="font-size:11px;color:#64748b">List and sell produce</div>
-              </div>
-            </label>
-            <label style="flex:1;display:flex;align-items:center;gap:10px;padding:12px 16px;border:2px solid #e2e8f0;border-radius:10px;cursor:pointer;transition:border-color .2s" id="label-buyer">
-              <input type="radio" name="role" value="BUYER" id="role-buyer" required
-                     onchange="updateRoleStyle()" style="accent-color:#166534"/>
-              <div>
-                <div style="font-weight:600;font-size:13px">Buyer / School</div>
-                <div style="font-size:11px;color:#64748b">Browse and procure produce</div>
-              </div>
-            </label>
+<div th:if="${successMsg}"
+     style="position:fixed;top:16px;right:16px;background:#dcfce7;color:#16a34a;padding:12px 20px;border-radius:8px;z-index:9999;box-shadow:0 4px 12px rgba(0,0,0,.12);max-width:380px;font-size:13px;font-weight:600"
+     th:text="${successMsg}"></div>
+<div th:if="${errorMsg}"
+     style="position:fixed;top:16px;right:16px;background:#fee2e2;color:#dc2626;padding:12px 20px;border-radius:8px;z-index:9999;box-shadow:0 4px 12px rgba(0,0,0,.12);max-width:380px;font-size:13px;font-weight:600"
+     th:text="${errorMsg}"></div>
+<div id="page-register" class="page active">
+<div class="min-h-screen" style="background:var(--bg);">
+      <header>
+        <div class="header-inner">
+          <div class="logo">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+              <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
+              <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
+            </svg>
+            Local Harvest Connect
           </div>
         </div>
-
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px">
-          <div class="form-group">
-            <label class="form-label" for="fullName">Full Name *</label>
-            <input class="form-input" type="text" id="fullName" name="fullName"
-                   placeholder="e.g. Sipho Ndlovu" required maxlength="100"/>
+      </header>
+      <div class="register-wrap">
+        <div class="register-card">
+          <div class="login-title" style="margin-bottom:4px">Create Account</div>
+          <div class="login-sub">Join the Local Harvest Connect platform</div>
+          <div class="form-group" style="margin-top:20px">
+            <label class="form-label">Account Type</label>
+            <div class="radio-group">
+              <label class="radio-option"><input type="radio" name="actype" value="farmer" checked />
+                <label>Farmer</label></label>
+              <label class="radio-option"><input type="radio" name="actype" value="buyer" /> <label>Buyer
+                  (School/Restaurant)</label></label>
+            </div>
           </div>
-          <div class="form-group">
-            <label class="form-label" for="username">Username *</label>
-            <input class="form-input" type="text" id="username" name="username"
-                   placeholder="Choose a unique username" required minlength="3" maxlength="30"/>
+          <div class="register-grid">
+            <div class="form-group"><label class="form-label">First Name</label><input class="form-input"
+                placeholder="First name" /></div>
+            <div class="form-group"><label class="form-label">Last Name</label><input class="form-input"
+                placeholder="Last name" /></div>
+            <div class="form-group"><label class="form-label">Email</label><input type="email" class="form-input"
+                placeholder="Email address" /></div>
+            <div class="form-group"><label class="form-label">Phone</label><input class="form-input"
+                placeholder="+27 xx xxx xxxx" /></div>
+            <div class="form-group"><label class="form-label">Date of Birth</label><input type="date" class="form-input"
+                value="2000-01-01" /></div>
+            <div class="form-group"><label class="form-label">ID / Passport Number</label><input class="form-input"
+                placeholder="SA ID or passport" /></div>
+            <div class="form-group"><label class="form-label">Username</label><input class="form-input"
+                placeholder="Choose username" /></div>
+            <div class="form-group"><label class="form-label">Password</label><input type="password" class="form-input"
+                placeholder="Create password" /></div>
           </div>
-          <div class="form-group">
-            <label class="form-label" for="email">Email Address</label>
-            <input class="form-input" type="email" id="email" name="email"
-                   placeholder="your@email.co.za"/>
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="phone">Phone Number</label>
-            <input class="form-input" type="tel" id="phone" name="phone"
-                   placeholder="+27 71 234 5678" minlength="10" maxlength="15"/>
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="password">Password *</label>
-            <input class="form-input" type="password" id="password" name="password"
-                   placeholder="Minimum 6 characters" required minlength="6"/>
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="confirmPassword">Confirm Password *</label>
-            <input class="form-input" type="password" id="confirmPassword" name="confirmPassword"
-                   placeholder="Repeat your password" required minlength="6"/>
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="province">Province</label>
-            <select class="form-input select-input" id="province" name="province" style="height:44px">
-              <option value="Limpopo">Limpopo</option>
-              <option value="Gauteng">Gauteng</option>
+          <div class="form-group" style="margin-top:14px"><label class="form-label">Province</label>
+            <select class="form-input select-input" style="height:44px">
+              <option value="Gauteng" selected>Gauteng</option>
               <option value="Western Cape">Western Cape</option>
               <option value="KwaZulu-Natal">KwaZulu-Natal</option>
               <option value="Eastern Cape">Eastern Cape</option>
               <option value="Free State">Free State</option>
+              <option value="Limpopo">Limpopo</option>
               <option value="Mpumalanga">Mpumalanga</option>
               <option value="North West">North West</option>
               <option value="Northern Cape">Northern Cape</option>
             </select>
           </div>
-          <div class="form-group farmer-only" style="display:none">
-            <label class="form-label" for="gpsLocation">Address</label>
-            <input class="form-input" type="text" id="gpsLocation" name="gpsLocation" placeholder="e.g. 123 Farm Road, Polokwane"/>
-          </div>
-          <div class="form-group farmer-only" style="display:none">
-            <label class="form-label" for="idNumber">ID Number *</label>
-            <input class="form-input" type="text" id="idNumber" name="idNumber" placeholder="South African ID number"/>
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="organisationSize">Organisation Size</label>
-            <select class="form-input select-input" id="organisationSize" name="organisationSize" style="height:44px">
-              <option value="Small (under 10 ha)">Small (under 10 ha)</option>
-              <option value="Medium (10-50 ha)">Medium (10-50 ha)</option>
-              <option value="Large (50+ ha)">Large (50+ ha)</option>
-              <option value="School">School / Institution</option>
-              <option value="Restaurant / Business">Restaurant / Business</option>
-              <option value="NGO / Food Bank">NGO / Food Bank</option>
-              <option value="Hospital / Clinic">Hospital / Clinic</option>
+          <div class="form-group" style="margin-top:10px">
+            <label class="form-label">Farm / Organisation Size</label>
+            <select class="form-input select-input" style="height:44px">
+              <option value="small" selected>Small (under 10 ha)</option>
+              <option value="medium">Medium (10–50 ha)</option>
+              <option value="large">Large (50+ ha)</option>
+              <option value="school">School / Institution</option>
+              <option value="restaurant">Restaurant / Business</option>
             </select>
           </div>
-        </div>
-
-        <div class="farmer-only" style="display:none;margin-bottom:20px">
-          <div style="font-size:13px;font-weight:600;margin-bottom:10px;color:#0f172a">Farmer verification documents</div>
-          <div style="display:grid;grid-template-columns:1fr;gap:14px">
-            <div class="form-group">
-              <label class="form-label" for="idDocument">National ID Document (PDF) *</label>
-              <input class="form-input" type="file" id="idDocument" name="idDocument" accept=".pdf,application/pdf"/>
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="landDeedDocument">Land Deed Document (PDF) *</label>
-              <input class="form-input" type="file" id="landDeedDocument" name="landDeedDocument" accept=".pdf,application/pdf"/>
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="farmRegistrationDocument">Farm Registration Document (PDF) *</label>
-              <input class="form-input" type="file" id="farmRegistrationDocument" name="farmRegistrationDocument" accept=".pdf,application/pdf"/>
-            </div>
+          <div class="check-row" style="margin-top:14px;gap:10px">
+            <input type="checkbox" id="reg-terms" checked />
+            <label for="reg-terms" style="font-size:13px;color:var(--muted-fg)">I agree to the
+              <a href="#" class="form-link">Terms of Service</a> and
+              <a href="#" class="form-link">Privacy Policy</a></label>
+          </div>
+          <div class="check-row" style="margin-top:8px;gap:10px">
+            <input type="checkbox" id="reg-newsletter" />
+            <label for="reg-newsletter" style="font-size:13px;color:var(--muted-fg)">Send me market price updates and harvest alerts</label>
+          </div>
+          <button class="btn btn-primary btn-full" style="margin-top:20px" th:href="@{/login}"    href="/login">Create
+            Account</button>
+          <div style="text-align:center;margin-top:16px;font-size:13px;color:var(--muted-fg)">Already have an account?
+            <a href="#" class="form-link" style="font-weight:600" th:href="@{/login}"    href="/login">Sign in</a>
           </div>
         </div>
-
-        <div style="display:flex;align-items:flex-start;gap:10px;margin-bottom:20px">
-          <input type="checkbox" id="terms" required style="margin-top:3px;accent-color:#166534"/>
-          <label for="terms" style="font-size:13px;color:#64748b">
-            I agree to the <a href="#" style="color:#166534;font-weight:600">Terms of Service</a>
-            and <a href="#" style="color:#166534;font-weight:600">Privacy Policy</a>.
-            I understand that farmer accounts require admin verification before listing produce.
-          </label>
-        </div>
-
-        <button type="submit" class="btn btn-primary btn-full" style="height:46px;font-size:15px;font-weight:700">
-          Create Account
-        </button>
-
-        <p style="text-align:center;margin-top:16px;font-size:13px;color:#64748b">
-          Already have an account?
-          <a th:href="@{/login}" style="color:#166534;font-weight:600">Sign in here</a>
-        </p>
-      </form>
+      </div>
+      <footer>
+        <div class="footer-inner"><span>2026 Local Harvest Connect. All rights reserved.</span><span>Enterprise
+            Agricultural Platform v2.1.0</span></div>
+      </footer>
     </div>
   </div>
 </div>
 
-<script>
-  function updateRoleStyle() {
-    var farmer = document.getElementById('role-farmer').checked;
-    document.getElementById('label-farmer').style.borderColor = farmer ? '#166534' : '#e2e8f0';
-    document.getElementById('label-buyer').style.borderColor = farmer ? '#e2e8f0' : '#166534';
-    document.querySelectorAll('.farmer-only').forEach(function(el) {
-      el.style.display = farmer ? '' : 'none';
-    });
-    ['gpsLocation', 'idNumber', 'idDocument',
-     'landDeedDocument', 'farmRegistrationDocument'].forEach(function(id) {
-      var field = document.getElementById(id);
-      if (field) field.required = farmer;
-    });
-  }
+<!-- Spring MVC register form -->
+<form id="spring-reg-form" method="post" th:action="@{/register}" style="display:none">
+  <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+  <input type="hidden" id="sr-fullname"       name="fullName"/>
+  <input type="hidden" id="sr-username"        name="username"/>
+  <input type="hidden" id="sr-password"        name="password"/>
+  <input type="hidden" id="sr-confirmpassword" name="confirmPassword"/>
+  <input type="hidden" id="sr-role"            name="role"     value="BUYER"/>
+  <input type="hidden" id="sr-email"           name="email"/>
+  <input type="hidden" id="sr-phone"           name="phone"/>
+  <input type="hidden" id="sr-province"        name="province" value="Limpopo"/>
+  <input type="hidden" id="sr-orgsize"         name="organisationSize"/>
+</form>
 
-  document.getElementById('register-form').addEventListener('submit', function(e) {
-    var pw = document.getElementById('password').value;
-    var cpw = document.getElementById('confirmPassword').value;
-    var farmer = document.getElementById('role-farmer').checked;
-
-    if (pw !== cpw) {
-      e.preventDefault();
-      alert('Passwords do not match. Please try again.');
-      document.getElementById('confirmPassword').focus();
-      return;
-    }
-
-  });
-
-  updateRoleStyle();
-</script>
+<script th:src="@{/js/app.js}"></script>
 </body>
 </html>
+<script>
+// Fix Sign In link
+document.querySelectorAll('a').forEach(function(a){
+  if(a.textContent.toLowerCase().includes('sign in') || a.textContent.toLowerCase().includes('already')) {
+    a.href='/login'; a.removeAttribute('onclick');
+  }
+});
+
+// Wire Create Account button to Spring
+(function(){
+  var btns = document.querySelectorAll('#page-register button');
+  btns.forEach(function(btn){
+    if(btn.textContent.trim().toLowerCase().includes('create')){
+      btn.addEventListener('click', function(e){
+        e.preventDefault(); e.stopImmediatePropagation();
+        var els = document.querySelectorAll('#page-register input, #page-register select');
+        els.forEach(function(el){
+          var ph = (el.placeholder||'').toLowerCase();
+          var id = (el.id||'').toLowerCase();
+          if(el.type==='radio' && el.checked)                  document.getElementById('sr-role').value     = el.value;
+          if((ph.includes('first')||ph.includes('full'))&&!ph.includes('user')) document.getElementById('sr-fullname').value  = el.value;
+          if(ph.includes('user')||id.includes('user'))         document.getElementById('sr-username').value  = el.value;
+          if(el.type==='password'&&!ph.includes('confirm'))    document.getElementById('sr-password').value  = el.value;
+          if(el.type==='password'&& ph.includes('confirm'))    document.getElementById('sr-confirmpassword').value = el.value;
+          if(el.type==='email')                                document.getElementById('sr-email').value     = el.value;
+          if(ph.includes('phone')||ph.includes('+27'))         document.getElementById('sr-phone').value     = el.value;
+          if(el.tagName==='SELECT'&&(id.includes('prov')||ph.includes('prov'))) document.getElementById('sr-province').value  = el.value;
+          if(el.tagName==='SELECT'&&(id.includes('org') ||ph.includes('org')))  document.getElementById('sr-orgsize').value   = el.value;
+        });
+        // Validation
+        var pw  = document.getElementById('sr-password').value;
+        var cpw = document.getElementById('sr-confirmpassword').value;
+        var fn  = document.getElementById('sr-fullname').value;
+        var un  = document.getElementById('sr-username').value;
+        if(!fn.trim())         { showToast('Full name is required','error');  return; }
+        if(un.length < 3)      { showToast('Username must be at least 3 characters','error'); return; }
+        if(pw.length < 6)      { showToast('Password must be at least 6 characters','error'); return; }
+        if(pw !== cpw && cpw)  { showToast('Passwords do not match','error'); return; }
+        document.getElementById('spring-reg-form').submit();
+      }, true);
+    }
+  });
+})();
+</script>
