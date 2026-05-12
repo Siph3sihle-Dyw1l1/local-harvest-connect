@@ -1,3 +1,7 @@
+# Secrets & Environment Variables
+env.properties
+
+# Spring Boot Standard 
 HELP.md
 target/
 .mvn/wrapper/maven-wrapper.jar
@@ -31,3 +35,10 @@ build/
 
 ### VS Code ###
 .vscode/
+# Ignore Logs and Executables
+*.log
+*.exe
+cloudflared.exe
+
+# Ignore IntelliJ module files
+*.iml
