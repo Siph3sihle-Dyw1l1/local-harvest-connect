@@ -1,319 +1,271 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org"
-      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
     <head>
-        <meta charset="UTF-8"/>
-        <meta name="viewport" content="width=device-width, initial-scale=1"/>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>Local Harvest Connect — Incoming Orders</title>
-        <link rel="stylesheet" th:href="@{/css/style.css}"/>
-        <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link
+            href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap"
+            rel="stylesheet">
+
+        <link rel="stylesheet" th:href="@{/css/style.css}" />
     </head>
+
     <body>
-        <div th:if="${successMsg}"
-             style="position:fixed;top:16px;right:16px;background:#dcfce7;color:#16a34a;padding:12px 20px;border-radius:8px;z-index:9999;box-shadow:0 4px 12px rgba(0,0,0,.12);max-width:380px;font-size:13px;font-weight:600"
-             th:text="${successMsg}"></div>
-        <div th:if="${errorMsg}"
-             style="position:fixed;top:16px;right:16px;background:#fee2e2;color:#dc2626;padding:12px 20px;border-radius:8px;z-index:9999;box-shadow:0 4px 12px rgba(0,0,0,.12);max-width:380px;font-size:13px;font-weight:600"
-             th:text="${errorMsg}"></div>
-        <div id="page-farmer" class="page active">
-            <div class="min-h-screen">
-                <header class="primary-header">
-                    <div class="header-inner">
-                        <div style="display:flex;align-items:center;gap:20px">
-                            <div class="logo">
-                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2"
-                                     stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" style="width:22px;height:22px">
-                                <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
-                                <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
-                                </svg>
-                                Local Harvest Connect
-                            </div>
-                            <nav>
-                                <button class="active" onclick="switchFarmerTab('listings')">My Listings</button>
-                                <a href="#" th:href="@{/marketplace}" href="/marketplace">Marketplace</a>
-                                <button onclick="switchFarmerTab('orders')">Orders</button>
-                                <button onclick="switchFarmerTab('analytics')">Analytics</button>
-                            </nav>
+        <div th:if="${successMsg}" class="toast-success" th:text="${successMsg}"></div>
+        <div th:if="${errorMsg}" class="toast-error" th:text="${errorMsg}"></div>
+
+        <div class="min-h-screen">
+            <header class="primary-header">
+                <div class="header-inner">
+                    <div style="display:flex;align-items:center;gap:20px">
+                        <div class="logo">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2"
+                                 stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"
+                                 style="width:22px;height:22px">
+                            <path
+                                d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
+                            <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
+                            </svg>
+                            Local Harvest Connect
                         </div>
-                        <div class="header-right">
-                            <button class="btn-icon"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
-                                                          viewBox="0 0 24 24">
-                                <path d="M10.268 21a2 2 0 0 0 3.464 0" />
-                                <path
-                                    d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" />
-                                </svg></button>
-                            <div class="user-btn">
-                                <div class="user-avatar"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
-                                                              viewBox="0 0 24 24">
-                                    <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
-                                    <circle cx="12" cy="7" r="4" />
-                                    </svg></div><span>John Farmer</span>
-                            </div>
-                            <button class="btn btn-outline" style="height:34px;font-size:12px;padding:0 12px;gap:6px" th:href="@{/login}" href="/login">
-                                <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/>
+                        <nav>
+                            <button onclick="window.location.href = '/farmer/listings'">My Listings</button>
+                            <a th:href="@{/marketplace}">Marketplace</a>
+                            <button class="active">Orders</button>
+                            <button onclick="window.location.href = '/farmer/analytics'">Analytics</button>
+                        </nav>
+                    </div>
+                    <div class="header-right">
+                        <button class="btn-icon"><svg width="20" height="20" fill="none" stroke="currentColor"
+                                                      stroke-width="2" viewBox="0 0 24 24">
+                            <path d="M10.268 21a2 2 0 0 0 3.464 0" />
+                            <path
+                                d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" />
+                            </svg></button>
+                        <div class="user-btn">
+                            <div class="user-avatar"><svg width="14" height="14" fill="none" stroke="currentColor"
+                                                          stroke-width="2" viewBox="0 0 24 24">
+                                <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                                <circle cx="12" cy="7" r="4" />
+                                </svg></div>
+                            <span th:text="${#authentication.principal.fullName}">Farmer User</span>
+                        </div>
+                        <form method="post" th:action="@{/logout}" style="display:inline">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                            <button type="submit" class="btn btn-outline"
+                                    style="height:34px;font-size:12px;padding:0 12px;gap:6px">
+                                <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"
+                                     viewBox="0 0 24 24">
+                                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                                <polyline points="16 17 21 12 16 7" />
+                                <line x1="21" x2="9" y1="12" y2="12" />
                                 </svg>
                                 Logout
                             </button>
-                        </div>
+                        </form>
                     </div>
-                </header>
-                <main>
-                    <div style="background:var(--primary);color:#fff;padding:9px 32px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0">
-                        <span style="font-size:14px;font-weight:700">🌾 Farmer Dashboard — Listings, Orders &amp; Analytics</span>
-                        <span style="font-size:11px;opacity:.75">Local Harvest Connect · Farmer Portal</span>
-                    </div>
-                    <div class="main-inner">
-                        <div class="stats-grid">
-                            <div class="stat-card">
-                                <div>
-                                    <div class="stat-label">Active Listings</div>
-                                    <div class="stat-val" id="fstat-listings">0</div>
-                                </div>
-                                <div class="stat-icon stat-icon-green"><svg width="22" height="22" fill="none" stroke="currentColor"
-                                                                            stroke-width="2" viewBox="0 0 24 24">
-                                    <path
-                                        d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z" />
-                                    <path d="M12 22V12" />
-                                    <polyline points="3.29 7 12 12 20.71 7" />
-                                    <path d="m7.5 4.27 9 5.15" />
-                                    </svg></div>
-                            </div>
-                            <div class="stat-card">
-                                <div>
-                                    <div class="stat-label">Total Orders</div>
-                                    <div class="stat-val" id="fstat-orders">0</div>
-                                </div>
-                                <div class="stat-icon stat-icon-green"><svg width="22" height="22" fill="none" stroke="currentColor"
-                                                                            stroke-width="2" viewBox="0 0 24 24">
-                                    <circle cx="8" cy="21" r="1" />
-                                    <circle cx="19" cy="21" r="1" />
-                                    <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" />
-                                    </svg></div>
-                            </div>
-                            <div class="stat-card">
-                                <div>
-                                    <div class="stat-label">Est. Revenue (R)</div>
-                                    <div class="stat-val" id="fstat-revenue">R 0</div>
-                                </div>
-                                <div class="stat-icon stat-icon-green"><svg width="22" height="22" fill="none" stroke="currentColor"
-                                                                            stroke-width="2" viewBox="0 0 24 24">
-                                    <line x1="12" x2="12" y1="2" y2="22" />
-                                    <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
-                                    </svg></div>
-                            </div>
-                            <div class="stat-card">
-                                <div>
-                                    <div class="stat-label">Total Views</div>
-                                    <div class="stat-val" id="fstat-views">0</div>
-                                </div>
-                                <div class="stat-icon stat-icon-green"><svg width="22" height="22" fill="none" stroke="currentColor"
-                                                                            stroke-width="2" viewBox="0 0 24 24">
-                                    <path d="M16 7h6v6" />
-                                    <path d="m22 7-8.5 8.5-5-5L2 17" />
-                                    </svg></div>
-                            </div>
-                        </div>
+                </div>
+            </header>
 
-                        <div class="tabs-list tabs-list-3">
-                            <button class="tab-btn active" id="ftab-listings" onclick="switchFarmerTab('listings')">
-                                <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <main>
+                <div
+                    style="background:var(--primary);color:#fff;padding:9px 32px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0">
+                    <span style="font-size:14px;font-weight:700">🌾 Farmer Dashboard — Incoming Orders</span>
+                    <span style="font-size:11px;opacity:.75">Local Harvest Connect · Farmer Portal</span>
+                </div>
+                <div class="main-inner">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div>
+                                <div class="stat-label">Active Listings</div>
+                                <div class="stat-val" id="fstat-listings">0</div>
+                            </div>
+                            <div class="stat-icon stat-icon-green"><svg width="22" height="22" fill="none"
+                                                                        stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path
                                     d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z" />
-                                </svg>
-                                My Listings
-                            </button>
-                            <button class="tab-btn" id="ftab-orders" onclick="switchFarmerTab('orders')">
-                                <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path d="M12 22V12" />
+                                <polyline points="3.29 7 12 12 20.71 7" />
+                                <path d="m7.5 4.27 9 5.15" />
+                                </svg></div>
+                        </div>
+                        <div class="stat-card">
+                            <div>
+                                <div class="stat-label">Total Orders</div>
+                                <div class="stat-val" id="fstat-orders">0</div>
+                            </div>
+                            <div class="stat-icon stat-icon-green"><svg width="22" height="22" fill="none"
+                                                                        stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <circle cx="8" cy="21" r="1" />
                                 <circle cx="19" cy="21" r="1" />
-                                <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" />
-                                </svg>
-                                Orders
-                                <span id="farmer-orders-badge" class="tab-badge" style="display:none">0</span>
-                            </button>
-                            <button class="tab-btn" id="ftab-analytics" onclick="switchFarmerTab('analytics')">
-                                <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path
+                                    d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" />
+                                </svg></div>
+                        </div>
+                        <div class="stat-card">
+                            <div>
+                                <div class="stat-label">Est. Revenue (R)</div>
+                                <div class="stat-val" id="fstat-revenue">R 0</div>
+                            </div>
+                            <div class="stat-icon stat-icon-green"><svg width="22" height="22" fill="none"
+                                                                        stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <line x1="12" x2="12" y1="2" y2="22" />
+                                <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+                                </svg></div>
+                        </div>
+                        <div class="stat-card">
+                            <div>
+                                <div class="stat-label">Total Views</div>
+                                <div class="stat-val" id="fstat-views">0</div>
+                            </div>
+                            <div class="stat-icon stat-icon-green"><svg width="22" height="22" fill="none"
+                                                                        stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path d="M16 7h6v6" />
                                 <path d="m22 7-8.5 8.5-5-5L2 17" />
-                                </svg>
-                                Analytics
-                            </button>
+                                </svg></div>
                         </div>
+                    </div>
 
-                        <div id="fpanel-listings" class="tab-panel active">
-                            <div class="card">
-                                <div class="card-header">
-                                    <div>
-                                        <div class="card-title">My Produce Listings</div>
-                                        <div class="card-desc">Manage your active produce listings in the marketplace</div>
-                                    </div>
-                                    <button class="btn btn-primary" onclick="openAddListing()">
-                                        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                                        <path d="M5 12h14" />
-                                        <path d="M12 5v14" />
-                                        </svg>
-                                        Add New Listing
-                                    </button>
-                                </div>
-                                <div class="table-wrap">
-                                    <table>
-                                        <thead>
-                                            <tr>
-                                                <th>ID</th>
-                                                <th>Photo</th>
-                                                <th>Crop Name</th>
-                                                <th>Category</th>
-                                                <th class="text-right">Quantity</th>
-                                                <th class="text-right">Price/kg</th>
-                                                <th class="text-right">AI Suggested</th>
-                                                <th class="text-center">Status</th>
-                                                <th class="text-center">Views</th>
-                                                <th class="text-center">Orders</th>
-                                                <th class="text-right">Actions</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody id="listings-tbody"></tbody>
-                                    </table>
+                    <div class="tabs-list tabs-list-3">
+                        <button class="tab-btn" onclick="window.location.href = '/farmer/listings'">
+                            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
+                                 viewBox="0 0 24 24">
+                            <path
+                                d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z" />
+                            </svg>
+                            My Listings
+                        </button>
+                        <button class="tab-btn active">
+                            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
+                                 viewBox="0 0 24 24">
+                            <circle cx="8" cy="21" r="1" />
+                            <circle cx="19" cy="21" r="1" />
+                            <path
+                                d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" />
+                            </svg>
+                            Orders
+                        </button>
+                        <button class="tab-btn" onclick="window.location.href = '/farmer/analytics'">
+                            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
+                                 viewBox="0 0 24 24">
+                            <path d="M16 7h6v6" />
+                            <path d="m22 7-8.5 8.5-5-5L2 17" />
+                            </svg>
+                            Analytics
+                        </button>
+                    </div>
+
+                    <div id="fpanel-orders" class="tab-panel active">
+                        <div class="card">
+                            <div class="card-header">
+                                <div>
+                                    <div class="card-title">Incoming Orders</div>
+                                    <div class="card-desc">Orders placed by buyers for your produce — approve or reject each
+                                        one</div>
                                 </div>
                             </div>
-                        </div>
-
-                        <div id="fpanel-orders" class="tab-panel">
-                            <div class="card">
-                                <div class="card-header">
-                                    <div>
-                                        <div class="card-title">Incoming Orders</div>
-                                        <div class="card-desc">Orders placed by buyers for your produce — approve or reject each one</div>
-                                    </div>
-                                </div>
-                                <div class="table-wrap">
-                                    <table>
-                                        <thead>
-                                            <tr>
-                                                <th>Order ID</th>
-                                                <th>Image</th>
-                                                <th>Product</th>
-                                                <th>Buyer</th>
-                                                <th>Price/kg</th>
-                                                <th class="text-center">Status</th>
-                                                <th class="text-right">Actions</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody id="orders-tbody">
-                                            <tr>
-                                                <td colspan="7" style="text-align:center;padding:48px;color:var(--muted-fg)">
-                                                    No incoming orders yet. Orders placed by buyers will appear here.
-                                                </td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-                        </div>
-                        <div id="fpanel-analytics" class="tab-panel">
-                            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px" id="analytics-kpis"></div>
-                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
-                                <div class="card">
-                                    <div class="card-header"><div class="card-title">Revenue by Crop (R)</div></div>
-                                    <div style="padding:16px 20px" id="analytics-bar"></div>
-                                </div>
-                                <div class="card">
-                                    <div class="card-header"><div class="card-title">Listings by Status</div></div>
-                                    <div style="padding:16px 20px" id="analytics-status"></div>
-                                </div>
-                                <div class="card" style="grid-column:1/-1">
-                                    <div class="card-header"><div class="card-title">Incoming Orders Summary</div></div>
-                                    <div style="padding:16px 20px" id="analytics-orders-summary"></div>
-                                </div>
+                            <div class="table-wrap">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Order ID</th>
+                                            <th>Image</th>
+                                            <th>Product</th>
+                                            <th>Buyer</th>
+                                            <th>Price/kg</th>
+                                            <th class="text-center">Status</th>
+                                            <th class="text-right">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="orders-tbody">
+                                        <tr>
+                                            <td colspan="7" style="text-align:center;padding:48px;color:var(--muted-fg)">
+                                                No incoming orders yet. Orders placed by buyers will appear here.
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
                             </div>
                         </div>
                     </div>
-                </main>
-                <footer>
-                    <div class="footer-inner"><span>2026 Local Harvest Connect. All rights reserved.</span><span>Enterprise
-                            Agricultural Platform v2.1.0</span></div>
-                </footer>
-            </div>
+                </div>
+            </main>
+            <footer>
+                <div class="footer-inner">
+                    <span>2026 Local Harvest Connect. All rights reserved.</span>
+                    <span>Enterprise Agricultural Platform v2.1.0</span>
+                </div>
+            </footer>
         </div>
-    </div>
 
-    <form id="form-approve" method="post" th:action="@{/farmer/orders/approve}" style="display:none">
-        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
-        <input type="hidden" id="approve-order-id" name="orderId"/>
-    </form>
-    <form id="form-reject" method="post" th:action="@{/farmer/orders/reject}" style="display:none">
-        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
-        <input type="hidden" id="reject-order-id" name="orderId"/>
-    </form>
-    <form id="form-logout-farmer-orders" method="post" th:action="@{/logout}" style="display:none">
-        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
-    </form>
+        <form id="form-approve" method="post" th:action="@{/farmer/orders/approve}" style="display:none">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+            <input type="hidden" id="approve-order-id" name="orderId" />
+        </form>
+        <form id="form-reject" method="post" th:action="@{/farmer/orders/reject}" style="display:none">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+            <input type="hidden" id="reject-order-id" name="orderId" />
+        </form>
 
-    <script th:src="@{/js/app.js}"></script>
-</body>
+        <script th:src="@{/js/app.js}"></script>
+
+        <script th:inline="javascript">
+            // Inject Thymeleaf data into Javascript for rendering the orders
+            var dbOrders = /*[[${orders}]]*/[];
+            if (dbOrders && dbOrders.length > 0) {
+                farmerOrders = dbOrders.map(function (o) {
+                    return {
+                        id: 'ORD-' + o.id,
+                        name: o.produce ? o.produce.cropName : '',
+                        price: parseFloat(o.totalPrice) || 0,
+                        img: o.produce ? (o.produce.photoUrl || null) : null,
+                        date: o.orderDate ? o.orderDate.substring(0, 10) : '',
+                        status: o.status ? o.status.toLowerCase() : 'pending',
+                        buyer: o.buyer ? o.buyer.fullName : 'Unknown',
+                        dbId: o.id
+                    };
+                });
+            }
+
+            var el = function (id) {
+                return document.getElementById(id);
+            };
+            if (el('fstat-listings'))
+                el('fstat-listings').textContent = /*[[${activeCount}]]*/ 0;
+            if (el('fstat-orders'))
+                el('fstat-orders').textContent = /*[[${pendingOrders}]]*/ 0;
+
+            // Trigger charting functions from app.js
+            if (typeof renderOrders === 'function') {
+                renderOrders();
+            }
+
+            // Javascript Override functions for hidden form submission
+            function approveOrder(orderId) {
+                var o = farmerOrders.find(function (x) {
+                    return x.id === orderId;
+                });
+                if (!o)
+                    return;
+                document.getElementById('approve-order-id').value = o.dbId;
+                document.getElementById('form-approve').submit();
+            }
+
+            function rejectFarmerOrder(orderId) {
+                var o = farmerOrders.find(function (x) {
+                    return x.id === orderId;
+                });
+                if (!o)
+                    return;
+                document.getElementById('reject-order-id').value = o.dbId;
+                document.getElementById('form-reject').submit();
+            }
+        </script>
+    </body>
+
 </html>
-<script th:inline="javascript">
-// ── Inject DB data ──────────────────────────────────────────────────────────
-    listings = /*[[${listings}]]*/ [];
-    listings = listings.map(function (l) {
-        return {id: l.id, name: l.cropName, cat: l.category || '', qty: l.quantityAvailable || 0,
-            price: parseFloat(l.pricePerKg) || 0, aiPrice: parseFloat(l.aiSuggestedPrice) || 0,
-            status: l.active ? 'active' : 'soldout', views: 0, orders: 0, photoUrl: l.photoUrl || null};
-    });
-
-    var dbOrders = /*[[${orders}]]*/ [];
-    farmerOrders = dbOrders.map(function (o) {
-        return {
-            id: 'ORD-' + o.id,
-            name: o.produce ? o.produce.cropName : '',
-            price: parseFloat(o.totalPrice) || 0,
-            img: o.produce ? (o.produce.photoUrl || null) : null,
-            date: o.orderDate ? o.orderDate.substring(0, 10) : '',
-            status: o.status ? o.status.toLowerCase() : 'pending',
-            buyer: o.buyer ? o.buyer.fullName : 'Unknown',
-            dbId: o.id
-        };
-    });
-
-    var el = function (id) {
-        return document.getElementById(id);
-    };
-    if (el('fstat-listings'))
-        el('fstat-listings').textContent = /*[[${activeCount}]]*/ 0;
-    if (el('fstat-orders'))
-        el('fstat-orders').textContent = /*[[${pendingOrders}]]*/ 0;
-
-// Auto-switch to Orders tab
-    switchFarmerTab('orders');
-    renderFarmerStats();
-    renderOrders();
-</script>
-
-<script>
-    function approveOrder(orderId) {
-        var o = farmerOrders.find(function (x) {
-            return x.id === orderId;
-        });
-        if (!o)
-            return;
-        document.getElementById('approve-order-id').value = o.dbId;
-        document.getElementById('form-approve').submit();
-    }
-    function rejectFarmerOrder(orderId) {
-        var o = farmerOrders.find(function (x) {
-            return x.id === orderId;
-        });
-        if (!o)
-            return;
-        document.getElementById('reject-order-id').value = o.dbId;
-        document.getElementById('form-reject').submit();
-    }
-    document.querySelectorAll('a[onclick*="navigate"]').forEach(function (a) {
-        var m = a.getAttribute('onclick').match(/navigate\('(\w+)'\)/);
-        if (m) {
-            a.href = '/' + m[1];
-            a.removeAttribute('onclick');
-        }
-    });
-</script>

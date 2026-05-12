@@ -1,124 +1,151 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org"
-      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
     <head>
-        <meta charset="UTF-8"/>
-        <meta name="viewport" content="width=device-width, initial-scale=1"/>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>Local Harvest Connect — Management Summary Report</title>
-        <link rel="stylesheet" th:href="@{/css/style.css}"/>
-        <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link
+            href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap"
+            rel="stylesheet">
+
+        <link rel="stylesheet" th:href="@{/css/style.css}" />
     </head>
+
     <body>
-        <div th:if="${successMsg}" style="position:fixed;top:16px;right:16px;background:#dcfce7;color:#16a34a;padding:12px 20px;border-radius:8px;z-index:9999;box-shadow:0 4px 12px rgba(0,0,0,.12);max-width:380px;font-size:13px;font-weight:600" th:text="${successMsg}"></div>
-        <div th:if="${errorMsg}"   style="position:fixed;top:16px;right:16px;background:#fee2e2;color:#dc2626;padding:12px 20px;border-radius:8px;z-index:9999;box-shadow:0 4px 12px rgba(0,0,0,.12);max-width:380px;font-size:13px;font-weight:600" th:text="${errorMsg}"></div>
-        <div style="background:var(--primary);color:#fff;padding:10px 32px;display:flex;align-items:center;justify-content:space-between">
-            <span style="font-size:14px;font-weight:700">&#x1F4CA; Management Summary Report</span>
-            <div style="display:flex;gap:16px;align-items:center">
-                <a th:href="@{/admin/reports}" style="color:#fff;font-size:13px;text-decoration:none">&#8592; Reports</a>
-                <form method="post" th:action="@{/logout}" style="display:inline">
-                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
-                    <button type="submit" class="btn" style="height:30px;font-size:12px;color:#fff;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);border-radius:6px;cursor:pointer;padding:0 12px">Logout</button>
-                </form>
-            </div>
-        </div>
-        <div style="padding:24px 32px">
-            <!-- 6 KPI cards -->
-            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:24px">
-                <div class="card" style="padding:20px;text-align:center">
-                    <div style="font-size:36px;font-weight:800;color:var(--primary)" th:text="${totalFarmers}">0</div>
-                    <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--muted-fg);margin-top:4px">Verified Farmers</div>
-                </div>
-                <div class="card" style="padding:20px;text-align:center">
-                    <div style="font-size:36px;font-weight:800;color:#2563eb" th:text="${totalListings}">0</div>
-                    <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--muted-fg);margin-top:4px">Active Listings</div>
-                </div>
-                <div class="card" style="padding:20px;text-align:center">
-                    <div style="font-size:36px;font-weight:800;color:#7c3aed" th:text="${totalOrders}">0</div>
-                    <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--muted-fg);margin-top:4px">Total Orders</div>
-                </div>
-                <div class="card" style="padding:20px;text-align:center">
-                    <div style="font-size:36px;font-weight:800;color:#16a34a" th:text="${totalBuyers}">0</div>
-                    <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--muted-fg);margin-top:4px">Registered Buyers</div>
-                </div>
-                <div class="card" style="padding:20px;text-align:center">
-                    <div style="font-size:36px;font-weight:800;color:#d97706" th:text="${pendingFarmers}">0</div>
-                    <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--muted-fg);margin-top:4px">Pending Verifications</div>
-                </div>
-                <div class="card" style="padding:20px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px">
-                    <div style="font-size:11px;color:var(--muted-fg);font-weight:600">REPORT GENERATED</div>
-                    <div style="font-size:13px;font-weight:700" th:text="${#temporals.format(#temporals.createNow(),'dd MMM yyyy HH:mm')}"></div>
-                    <a th:href="@{/admin/reports/summary/export(format='pdf')}" class="btn btn-outline" style="margin-top:8px;height:30px;font-size:12px">&#x2193; Export PDF</a>
-                </div>
-            </div>
+        <div th:if="${successMsg}" class="toast-success" th:text="${successMsg}"></div>
+        <div th:if="${errorMsg}" class="toast-error" th:text="${errorMsg}"></div>
 
-            <!-- Recent Orders table -->
-            <div class="card" style="margin-bottom:20px">
-                <div class="card-header">
-                    <div><div class="card-title">Recent Orders (Latest 10)</div>
-                        <div class="card-desc">Most recent procurement orders across the platform</div></div>
+        <div class="min-h-screen">
+            <header>
+                <div class="header-inner">
+                    <div style="display:flex;align-items:center;gap:12px">
+                        <div class="logo">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2"
+                                 stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"
+                                 style="width:22px;height:22px">
+                            <path
+                                d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
+                            <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
+                            </svg>
+                            Local Harvest Connect
+                        </div>
+                        <span class="badge badge-admin">ADMIN</span>
+                    </div>
+                    <div class="header-right">
+                        <a th:href="@{/admin/reports}" class="btn btn-outline"
+                           style="height:34px;font-size:12px;padding:0 12px;text-decoration:none">← Back to Reports</a>
+                    </div>
                 </div>
-                <div class="table-wrap">
-                    <table>
-                        <thead>
-                            <tr><th>Order ID</th><th>Buyer</th><th>Product</th><th>Farmer</th>
-                                <th class="text-right">Total (R)</th><th class="text-center">Status</th><th>Date</th></tr>
-                        </thead>
-                        <tbody>
-                            <tr th:if="${#lists.isEmpty(recentOrders)}">
-                                <td colspan="7" style="text-align:center;padding:32px;color:var(--muted-fg)">No orders yet.</td>
-                            </tr>
-                            <tr th:each="o : ${recentOrders}">
-                                <td class="td-mono" th:text="'ORD-' + ${o.id}"></td>
-                                <td th:text="${o.buyer.fullName}"></td>
-                                <td th:text="${o.produce.cropName}"></td>
-                                <td th:text="${o.produce.farmer.fullName}"></td>
-                                <td class="text-right" style="font-weight:600"
-                                    th:text="'R ' + ${#numbers.formatDecimal(o.totalPrice,1,2)}"></td>
-                                <td class="td-center">
-                                    <span th:class="'status-badge status-' + ${o.status.toString().toLowerCase()}"
-                                          th:text="${o.status}"></span>
-                                </td>
-                                <td th:text="${#temporals.format(o.orderDate,'dd MMM yyyy')}"></td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
+            </header>
 
-            <!-- Top Produce table -->
-            <div class="card">
-                <div class="card-header">
-                    <div><div class="card-title">Top Active Produce Listings</div></div>
+            <main>
+                <div class="main-inner">
+                    <div class="page-heading" style="display:flex; justify-content:space-between; align-items:center;">
+                        <div>
+                            <h1>📊 Management Summary Report</h1>
+                            <p>Platform-wide overview of farmers, produce, and financial metrics</p>
+                        </div>
+                        <div style="display:flex;gap:8px;">
+                            <a th:href="@{/admin/reports/summary/export(format='pdf')}" class="btn btn-outline">↓ Export
+                                PDF</a>
+                            <a th:href="@{/admin/reports/summary/export(format='csv')}" class="btn btn-outline">↓ Export
+                                CSV</a>
+                        </div>
+                    </div>
+
+                    <div class="stats-grid" style="margin-bottom:24px">
+                        <div class="stat-card">
+                            <div>
+                                <div class="stat-label">Total Verified Farmers</div>
+                                <div class="stat-val" th:text="${totalFarmers != null ? totalFarmers : 0}">0</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div>
+                                <div class="stat-label">Active Market Listings</div>
+                                <div class="stat-val" th:text="${totalListings != null ? totalListings : 0}">0</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div>
+                                <div class="stat-label">Orders Pending Approval</div>
+                                <div class="stat-val text-amber" th:text="${pendingOrders != null ? pendingOrders : 0}">0
+                                </div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div>
+                                <div class="stat-label">Total Trade Value (Est.)</div>
+                                <div class="stat-val text-green"
+                                     th:text="${totalRevenue != null ? 'R ' + #numbers.formatDecimal(totalRevenue,1,2) : 'R 0.00'}">
+                                    R 0.00</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <div class="card-title">Top Performing Produce</div>
+                                <div class="card-desc">Highest quantity active listings currently available on the platform
+                                </div>
+                            </div>
+                        </div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Photo</th>
+                                        <th>Crop Name</th>
+                                        <th>Category</th>
+                                        <th>Farmer</th>
+                                        <th class="text-right">Price/kg</th>
+                                        <th class="text-right">Quantity Avail.</th>
+                                        <th>Location</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:if="${#lists.isEmpty(topProduce)}">
+                                        <td colspan="7" style="text-align:center;padding:48px;color:var(--muted-fg)">No
+                                            listings available on the platform yet.</td>
+                                    </tr>
+                                    <tr th:each="p : ${topProduce}">
+                                        <td>
+                                            <img th:if="${p.photoUrl != null}" th:src="${p.photoUrl}" th:alt="${p.cropName}"
+                                                 style="width:40px;height:40px;object-fit:cover;border-radius:6px;border:1px solid var(--border)" />
+                                            <div th:if="${p.photoUrl == null}"
+                                                 style="width:40px;height:40px;border-radius:6px;background:var(--muted);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--muted-fg)">
+                                                —</div>
+                                        </td>
+                                        <td style="font-weight:600" th:text="${p.cropName}"></td>
+                                        <td th:text="${p.category}"></td>
+                                        <td th:text="${p.farmer.fullName}"></td>
+                                        <td class="text-right" th:text="'R ' + ${#numbers.formatDecimal(p.pricePerKg,1,2)}">
+                                        </td>
+                                        <td class="text-right" style="font-weight:600"
+                                            th:text="${p.quantityAvailable} + ' kg'"></td>
+                                        <td th:text="${p.farmer.province}"></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
                 </div>
-                <div class="table-wrap">
-                    <table>
-                        <thead>
-                            <tr><th>Photo</th><th>Product</th><th>Category</th><th>Farmer</th>
-                                <th class="text-right">Price/kg</th><th class="text-right">Stock (kg)</th><th>Province</th></tr>
-                        </thead>
-                        <tbody>
-                            <tr th:if="${#lists.isEmpty(topProduce)}">
-                                <td colspan="7" style="text-align:center;padding:32px;color:var(--muted-fg)">No listings yet.</td>
-                            </tr>
-                            <tr th:each="p : ${topProduce}">
-                                <td>
-                                    <img th:if="${p.photoUrl != null}" th:src="${p.photoUrl}" th:alt="${p.cropName}"
-                                         style="width:40px;height:40px;object-fit:cover;border-radius:6px;border:1px solid var(--border)"/>
-                                    <span th:if="${p.photoUrl == null}" style="font-size:11px;color:var(--muted-fg)">—</span>
-                                </td>
-                                <td style="font-weight:600" th:text="${p.cropName}"></td>
-                                <td th:text="${p.category}"></td>
-                                <td th:text="${p.farmer.fullName}"></td>
-                                <td class="text-right" th:text="'R ' + ${#numbers.formatDecimal(p.pricePerKg,1,2)}"></td>
-                                <td class="text-right" th:text="${p.quantityAvailable} + ' kg'"></td>
-                                <td th:text="${p.farmer.province}"></td>
-                            </tr>
-                        </tbody>
-                    </table>
+            </main>
+
+            <footer>
+                <div class="footer-inner">
+                    <span>2026 Local Harvest Connect. All rights reserved.</span>
+                    <span>Enterprise Agricultural Platform v2.1.0 | Admin Console</span>
                 </div>
-            </div>
+            </footer>
         </div>
 
         <script th:src="@{/js/app.js}"></script>
     </body>
+
 </html>
