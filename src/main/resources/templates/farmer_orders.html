@@ -37,7 +37,7 @@
                             <button onclick="window.location.href = '/farmer/listings'">My Listings</button>
                             <a th:href="@{/marketplace}">Marketplace</a>
                             <button class="active">Orders</button>
-                            <button onclick="window.location.href = '/farmer/analytics'">Analytics</button>
+                            <button th:onclick="|window.location.href='@{/farmer/analytics}'|">Analytics</button>
                         </nav>
                     </div>
                     <div class="header-right">
@@ -53,7 +53,7 @@
                                 <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
                                 <circle cx="12" cy="7" r="4" />
                                 </svg></div>
-                            <span th:text="${#authentication.principal.fullName}">Farmer User</span>
+                            <span th:text="${farmer.fullName}">Farmer User</span>
                         </div>
                         <form method="post" th:action="@{/logout}" style="display:inline">
                             <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />

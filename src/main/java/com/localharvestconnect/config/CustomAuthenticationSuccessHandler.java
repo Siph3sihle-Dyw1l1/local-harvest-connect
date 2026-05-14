@@ -26,7 +26,7 @@ public class CustomAuthenticationSuccessHandler implements AuthenticationSuccess
         for (GrantedAuthority auth : authentication.getAuthorities()) {
             String role = auth.getAuthority();
             if (role.equals("ROLE_ADMIN") || role.equals("ADMIN")) {
-                redirectUrl = "/admin/dashboard";
+                redirectUrl = "/admin";
                 break;
             } else if (role.equals("ROLE_FARMER") || role.equals("FARMER")) {
                 redirectUrl = "/farmer/listings";

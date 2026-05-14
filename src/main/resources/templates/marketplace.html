@@ -57,9 +57,7 @@
                                 <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
                                 <circle cx="12" cy="7" r="4" />
                                 </svg></div>
-                            <span
-                                th:text="${#authentication.principal != 'anonymousUser' ? #authentication.principal.fullName : 'Guest Buyer'}">Buyer
-                                User</span>
+                            <span th:text="${#authentication.name != 'anonymousUser' ? #authentication.name : 'Guest Buyer'}">Buyer User</span>
                         </div>
                         <form method="post" th:action="@{/logout}" style="display:inline">
                             <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
@@ -269,8 +267,10 @@
         <script th:inline="javascript">
             // Inject all marketplace listings from Spring Boot
             var dbProduce = /*[[${produceList}]]*/[];
+
             if (dbProduce && dbProduce.length > 0) {
-                products = dbProduce.map(function (p) {
+                // FIXED: Mapped to marketProducts so app.js can actually see the data!
+                marketProducts = dbProduce.map(function (p) {
                     return {
                         id: p.id,
                         name: p.cropName,
@@ -291,9 +291,8 @@
                 renderProducts();
             }
 
-            // applyMarketFilters submits to server for real DB filtering (optional) or filters locally
             function applyMarketFilters() {
-                // Currently app.js handles local filtering via this method
+                // app.js handles local filtering via this method
                 if (typeof renderProducts === 'function') {
                     renderProducts();
                 }
@@ -303,6 +302,17 @@
                 window.location.href = '/marketplace';
             }
         </script>
-    </body>
 
+        <script>
+            // OVERRIDE: Forces the dummy JS checkout button to actually submit your Spring Boot form!
+            function checkoutCart() {
+                var checkoutForm = document.getElementById('form-checkout');
+                if (checkoutForm) {
+                    checkoutForm.submit();
+                } else {
+                    showToast('Error: Checkout form not found.', 'error');
+                }
+            }
+        </script>
+    </body>
 </html>

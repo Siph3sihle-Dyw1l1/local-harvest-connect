@@ -20,53 +20,57 @@ import java.util.List;
 public class FarmerController {
 
     private final ProduceService produceService;
-    private final OrderService   orderService;
-    private final UserService    userService;
+    private final OrderService orderService;
+    private final UserService userService;
 
     public FarmerController(ProduceService produceService,
-                            OrderService orderService,
-                            UserService userService) {
+            OrderService orderService,
+            UserService userService) {
         this.produceService = produceService;
-        this.orderService   = orderService;
-        this.userService    = userService;
+        this.orderService = orderService;
+        this.userService = userService;
     }
 
     private User currentUser(Authentication auth) {
         return userService.findByUsername(auth.getName());
     }
 
-    /** GET /farmer/listings */
+    /**
+     * GET /farmer/listings
+     */
     @GetMapping("/listings")
     public String listingsPage(Authentication auth, Model model) {
         User farmer = currentUser(auth);
         List<Produce> listings = produceService.getByFarmer(farmer);
-        long activeCount   = listings.stream().filter(Produce::isActive).count();
+        long activeCount = listings.stream().filter(Produce::isActive).count();
         long pendingOrders = orderService.countPendingForFarmer(farmer);
         BigDecimal estRevenue = listings.stream()
-            .filter(Produce::isActive)
-            .map(p -> p.getPricePerKg().multiply(
-                    BigDecimal.valueOf(p.getQuantityAvailable() != null ? p.getQuantityAvailable() : 0)))
-            .reduce(BigDecimal.ZERO, BigDecimal::add);
+                .filter(Produce::isActive)
+                .map(p -> p.getPricePerKg().multiply(
+                BigDecimal.valueOf(p.getQuantityAvailable() != null ? p.getQuantityAvailable() : 0)))
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-        model.addAttribute("farmer",        farmer);
-        model.addAttribute("listings",      listings);
-        model.addAttribute("activeCount",   activeCount);
+        model.addAttribute("farmer", farmer);
+        model.addAttribute("listings", listings);
+        model.addAttribute("activeCount", activeCount);
         model.addAttribute("pendingOrders", pendingOrders);
-        model.addAttribute("estRevenue",    estRevenue);
-        model.addAttribute("totalViews",    0L);
+        model.addAttribute("estRevenue", estRevenue);
+        model.addAttribute("totalViews", 0L);
         return "farmer_listings";
     }
 
-    /** POST /farmer/listings/add */
+    /**
+     * POST /farmer/listings/add
+     */
     @PostMapping("/listings/add")
     public String addListing(
             @RequestParam String cropName,
             @RequestParam(required = false, defaultValue = "Vegetables") String category,
             @RequestParam(required = false, defaultValue = "B") String grade,
-            @RequestParam(required = false) Integer qty,
+            @RequestParam(value = "quantity", required = false) Integer quantity, // FIX: Mapped to HTML 'quantity'
             @RequestParam BigDecimal price,
             @RequestParam(required = false) String location,
-            @RequestParam(required = false) MultipartFile photo,
+            @RequestParam(value = "image", required = false) MultipartFile image, // FIX: Mapped to HTML 'image'
             Authentication auth,
             RedirectAttributes redirect) {
         // ── Page-level validation (Assessment 4: empty, numeric, range) ──────
@@ -78,7 +82,7 @@ public class FarmerController {
             redirect.addFlashAttribute("errorMsg", "Price must be greater than R0.00.");
             return "redirect:/farmer/listings";
         }
-        if (qty != null && qty < 0) {
+        if (quantity != null && quantity < 0) {
             redirect.addFlashAttribute("errorMsg", "Quantity cannot be negative.");
             return "redirect:/farmer/listings";
         }
@@ -89,7 +93,7 @@ public class FarmerController {
         try {
             User farmer = currentUser(auth);
             produceService.createListing(farmer, cropName, category, grade,
-                    qty != null ? qty : 0, price, photo, location);
+                    quantity != null ? quantity : 0, price, image, location);
             redirect.addFlashAttribute("successMsg", "\"" + cropName + "\" listed successfully!");
         } catch (Exception e) {
             redirect.addFlashAttribute("errorMsg", "Failed to add listing: " + e.getMessage());
@@ -97,13 +101,15 @@ public class FarmerController {
         return "redirect:/farmer/listings";
     }
 
-    /** POST /farmer/listings/edit */
+    /**
+     * POST /farmer/listings/edit
+     */
     @PostMapping("/listings/edit")
     public String editListing(
             @RequestParam Long id,
             @RequestParam String cropName,
             @RequestParam(required = false, defaultValue = "Vegetables") String category,
-            @RequestParam Integer qty,
+            @RequestParam(value = "quantity") Integer quantity, // FIX: Mapped to HTML 'quantity'
             @RequestParam BigDecimal price,
             RedirectAttributes redirect) {
         // ── Page-level validation ──────────────────────────────────────────────
@@ -115,12 +121,12 @@ public class FarmerController {
             redirect.addFlashAttribute("errorMsg", "Price must be greater than R0.00.");
             return "redirect:/farmer/listings";
         }
-        if (qty == null || qty < 0) {
+        if (quantity == null || quantity < 0) {
             redirect.addFlashAttribute("errorMsg", "Quantity must be 0 or more.");
             return "redirect:/farmer/listings";
         }
         try {
-            produceService.updateListing(id, cropName, category, qty, price);
+            produceService.updateListing(id, cropName, category, quantity, price);
             redirect.addFlashAttribute("successMsg", "\"" + cropName + "\" updated successfully.");
         } catch (Exception e) {
             redirect.addFlashAttribute("errorMsg", "Update failed: " + e.getMessage());
@@ -128,11 +134,13 @@ public class FarmerController {
         return "redirect:/farmer/listings";
     }
 
-    /** POST /farmer/listings/delete */
+    /**
+     * POST /farmer/listings/delete
+     */
     @PostMapping("/listings/delete")
     public String deleteListing(@RequestParam Long id,
-                                Authentication auth,
-                                RedirectAttributes redirect) {
+            Authentication auth,
+            RedirectAttributes redirect) {
         try {
             // Verify this listing belongs to the current farmer
             User farmer = currentUser(auth);
@@ -149,20 +157,24 @@ public class FarmerController {
         return "redirect:/farmer/listings";
     }
 
-    /** GET /farmer/orders */
+    /**
+     * GET /farmer/orders
+     */
     @GetMapping("/orders")
     public String ordersPage(Authentication auth, Model model) {
         User farmer = currentUser(auth);
-        model.addAttribute("farmer",       farmer);
-        model.addAttribute("orders",       orderService.getFarmerOrders(farmer));
+        model.addAttribute("farmer", farmer);
+        model.addAttribute("orders", orderService.getFarmerOrders(farmer));
         model.addAttribute("pendingCount", orderService.countPendingForFarmer(farmer));
         return "farmer_orders";
     }
 
-    /** POST /farmer/orders/approve */
+    /**
+     * POST /farmer/orders/approve
+     */
     @PostMapping("/orders/approve")
     public String approveOrder(@RequestParam Long orderId,
-                               RedirectAttributes redirect) {
+            RedirectAttributes redirect) {
         try {
             orderService.approveOrder(orderId);
             redirect.addFlashAttribute("successMsg", "Order approved successfully.");
@@ -172,10 +184,12 @@ public class FarmerController {
         return "redirect:/farmer/orders";
     }
 
-    /** POST /farmer/orders/reject */
+    /**
+     * POST /farmer/orders/reject
+     */
     @PostMapping("/orders/reject")
     public String rejectOrder(@RequestParam Long orderId,
-                              RedirectAttributes redirect) {
+            RedirectAttributes redirect) {
         try {
             orderService.rejectOrder(orderId);
             redirect.addFlashAttribute("successMsg", "Order rejected.");
@@ -185,25 +199,27 @@ public class FarmerController {
         return "redirect:/farmer/orders";
     }
 
-    /** GET /farmer/analytics */
+    /**
+     * GET /farmer/analytics
+     */
     @GetMapping("/analytics")
     public String analyticsPage(Authentication auth, Model model) {
         User farmer = currentUser(auth);
         List<Produce> listings = produceService.getByFarmer(farmer);
-        long activeCount   = listings.stream().filter(Produce::isActive).count();
+        long activeCount = listings.stream().filter(Produce::isActive).count();
         long pendingOrders = orderService.countPendingForFarmer(farmer);
         BigDecimal estRevenue = listings.stream()
-            .filter(Produce::isActive)
-            .map(p -> p.getPricePerKg().multiply(
-                    BigDecimal.valueOf(p.getQuantityAvailable() != null ? p.getQuantityAvailable() : 0)))
-            .reduce(BigDecimal.ZERO, BigDecimal::add);
+                .filter(Produce::isActive)
+                .map(p -> p.getPricePerKg().multiply(
+                BigDecimal.valueOf(p.getQuantityAvailable() != null ? p.getQuantityAvailable() : 0)))
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-        model.addAttribute("farmer",        farmer);
-        model.addAttribute("listings",      listings);
-        model.addAttribute("orders",        orderService.getFarmerOrders(farmer));
-        model.addAttribute("activeCount",   activeCount);
+        model.addAttribute("farmer", farmer);
+        model.addAttribute("listings", listings);
+        model.addAttribute("orders", orderService.getFarmerOrders(farmer));
+        model.addAttribute("activeCount", activeCount);
         model.addAttribute("pendingOrders", pendingOrders);
-        model.addAttribute("estRevenue",    estRevenue);
+        model.addAttribute("estRevenue", estRevenue);
         return "farmer_analytics";
     }
 }

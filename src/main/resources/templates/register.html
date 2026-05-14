@@ -6,6 +6,10 @@
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>Local Harvest Connect — Create Account</title>
 
+        <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+        <meta http-equiv="Pragma" content="no-cache" />
+        <meta http-equiv="Expires" content="0" />
+
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link
@@ -154,6 +158,7 @@
             <input type="hidden" name="idDocument" id="hidden-idnum" />
             <input type="hidden" name="username" id="hidden-username" />
             <input type="hidden" name="password" id="hidden-password" />
+            <input type="hidden" name="confirmPassword" id="hidden-confirmpassword" />
             <input type="hidden" name="province" id="hidden-province" />
             <input type="hidden" name="organisationSize" id="hidden-orgsize" />
         </form>
@@ -199,6 +204,7 @@
                 document.getElementById('hidden-idnum').value = document.getElementById('reg-idnum').value.trim();
                 document.getElementById('hidden-username').value = un.trim();
                 document.getElementById('hidden-password').value = pw;
+                document.getElementById('hidden-confirmpassword').value = cpw;
                 document.getElementById('hidden-province').value = document.getElementById('reg-province').value;
                 document.getElementById('hidden-orgsize').value = document.getElementById('reg-orgsize').value;
 
