@@ -55,13 +55,19 @@ public class ProduceEJB {
      * Farmer edits a listing — UPDATE produce record.
      */
     public Produce updateListing(Long produceId, String cropName, String category,
-                                  Integer qty, BigDecimal price) {
+                                  String grade, Integer qty, BigDecimal price,
+                                  String photoUrl, String location) {
         Produce p = produceRepository.findById(produceId)
                 .orElseThrow(() -> new IllegalArgumentException("Listing not found: " + produceId));
         p.setCropName(cropName);
         p.setCategory(category);
+        p.setGrade(grade);
         p.setQuantityAvailable(qty);
         p.setPricePerKg(price);
+        p.setLocation(location);
+        if (photoUrl != null && !photoUrl.isBlank()) {
+            p.setPhotoUrl(photoUrl);
+        }
         return produceRepository.save(p);
     }
 

@@ -16,6 +16,8 @@
 </head>
 
 <body>
+    <div th:if="${successMsg}" class="toast-success" th:text="${successMsg}"></div>
+    <div th:if="${errorMsg}" class="toast-error" th:text="${errorMsg}"></div>
 
     <div
         style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--muted,#f1f5f9);padding:32px">
@@ -39,7 +41,7 @@
                     Something went wrong.</p>
                 <p style="font-size:13px;color:#64748b;margin:0 0 24px" th:text="${errorDetail}"></p>
                 <div style="display:flex;gap:10px;flex-wrap:wrap">
-                    <a href="javascript:history.back()" class="btn btn-outline">&#8592; Go Back</a>
+                    <button type="button" onclick="history.back()" class="btn btn-outline">&#8592; Go Back</button>
                     <a th:href="@{/dashboard}" class="btn btn-primary">Go to Dashboard</a>
                     <a th:href="@{/login}" class="btn btn-outline">Login</a>
                 </div>
@@ -48,6 +50,12 @@
     </div>
 
     <script th:src="@{/js/app.js}"></script>
+            <footer style="background:#1b4332;color:#d8f3dc;padding:16px 24px;text-align:center;font-size:12px;margin-top:auto">
+              <div style="max-width:1200px;margin:auto;display:flex;justify-content:space-between;align-items:center">
+                <span>© 2026 Local Harvest Connect. All rights reserved.</span>
+                <span>Enterprise Agricultural Platform v2.1.0</span>
+              </div>
+            </footer>
 </body>
 
 </html>

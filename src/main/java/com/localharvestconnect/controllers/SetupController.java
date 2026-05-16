@@ -2,7 +2,6 @@ package com.localharvestconnect.controllers;
 
 import com.localharvestconnect.models.User;
 import com.localharvestconnect.repositories.UserRepository;
-import com.localharvestconnect.services.UserService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -53,44 +52,42 @@ public class SetupController {
             @RequestParam(required = false) String email,
             RedirectAttributes redirect) {
 
-        // Disable if already set up
-        if (userRepository.count() > 0) {
-            redirect.addFlashAttribute("errorMsg",
-                    "Setup has already been completed. Please log in.");
+        try {
+            // Disable if already set up
+            if (userRepository.count() > 0) {
+                redirect.addFlashAttribute("errorMsg",
+                        "Setup has already been completed. Please log in.");
+                return "redirect:/login";
+            }
+
+            // Validation
+            if (fullName == null || fullName.isBlank()) {
+                throw new IllegalArgumentException("Full name is required.");
+            }
+            if (username == null || username.length() < 3) {
+                throw new IllegalArgumentException("Username must be at least 3 characters.");
+            }
+            if (password == null || password.length() < 6) {
+                throw new IllegalArgumentException("Password must be at least 6 characters.");
+            }
+            if (confirmPassword == null || !password.equals(confirmPassword)) {
+                throw new IllegalArgumentException("Passwords do not match.");
+            }
+
+            // Create the first admin account
+            User admin = new User(fullName, username,
+                    passwordEncoder.encode(password), User.Role.ADMIN);
+            admin.setVerified(true);
+            admin.setActive(true);
+            admin.setEmail(email);
+            userRepository.save(admin);
+
+            redirect.addFlashAttribute("successMsg",
+                    "Admin account created successfully! You can now sign in.");
             return "redirect:/login";
-        }
-
-        // Validation
-        if (fullName == null || fullName.isBlank()) {
-            redirect.addFlashAttribute("errorMsg", "Full name is required.");
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            redirect.addFlashAttribute("errorMsg", "Setup failed: " + e.getMessage());
             return "redirect:/setup";
         }
-        if (username == null || username.length() < 3) {
-            redirect.addFlashAttribute("errorMsg",
-                    "Username must be at least 3 characters.");
-            return "redirect:/setup";
-        }
-        if (password == null || password.length() < 6) {
-            redirect.addFlashAttribute("errorMsg",
-                    "Password must be at least 6 characters.");
-            return "redirect:/setup";
-        }
-        if (!password.equals(confirmPassword)) {
-            redirect.addFlashAttribute("errorMsg",
-                    "Passwords do not match.");
-            return "redirect:/setup";
-        }
-
-        // Create the first admin account
-        User admin = new User(fullName, username,
-                passwordEncoder.encode(password), User.Role.ADMIN);
-        admin.setVerified(true);
-        admin.setActive(true);
-        admin.setEmail(email);
-        userRepository.save(admin);
-
-        redirect.addFlashAttribute("successMsg",
-                "Admin account created successfully! You can now sign in.");
-        return "redirect:/login";
     }
 }

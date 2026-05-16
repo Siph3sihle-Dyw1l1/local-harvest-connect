@@ -1,30 +1,19 @@
 package com.localharvestconnect.config;
 
-import com.localharvestconnect.services.UserService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Lazy;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
-/**
- * SecurityConfig — Spring Security configuration.
- * <p>
- * Assessment 4 & 5 requirements: - Access restricted by logged-on user (10
- * marks) - Anonymous users redirected to login (not shown 403) - Role-based
- * menu and page content - Restriction of users on pages for which they are not
- * authenticated
- */
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
 
     private final CustomAuthenticationSuccessHandler successHandler;
 
-    // Add it to your constructor
     public SecurityConfig(CustomAuthenticationSuccessHandler successHandler) {
         this.successHandler = successHandler;
     }
@@ -40,19 +29,19 @@ public class SecurityConfig {
                         "/h2-console/**", "/error"
                 ).permitAll()
                 // ── Admin only ─────────────────────────────────────────────
-                .requestMatchers("/admin/**").hasRole("ADMIN")
+                .requestMatchers("/admin", "/admin/", "/admin/**").hasRole("ADMIN")
                 // ── Farmer only ────────────────────────────────────────────
-                .requestMatchers(
-                        "/farmer/**"
-                ).hasRole("FARMER")
+                .requestMatchers("/farmer", "/farmer/", "/farmer/**").hasRole("FARMER")
                 // ── Buyer only ─────────────────────────────────────────────
                 .requestMatchers(
                         "/marketplace/**",
                         "/marketplace",
+                        "/orders",
                         "/orders/**"
                 ).hasAnyRole("BUYER", "ADMIN")
                 // ── Dashboard redirect — any authenticated user ─────────────
                 .requestMatchers("/dashboard").authenticated()
+                .requestMatchers("/api/**").authenticated()
                 // ── Everything else requires authentication ────────────────
                 .anyRequest().authenticated()
                 )
@@ -83,11 +72,12 @@ public class SecurityConfig {
                 .authenticationEntryPoint((req, res, authEx)
                         -> res.sendRedirect("/login"))
                 // Authenticated users accessing wrong role → access denied page
-                .accessDeniedPage("/error")
+                .accessDeniedHandler((req, res, accessDeniedEx)
+                        -> res.sendRedirect(req.getContextPath() + "/error"))
                 )
                 // Allow H2 console frames (dev only)
                 .csrf(csrf -> csrf
-                .ignoringRequestMatchers("/h2-console/**")
+                .ignoringRequestMatchers("/h2-console/**", "/api/chat")
                 )
                 .headers(headers -> headers
                 .frameOptions(frame -> frame.sameOrigin())

@@ -38,70 +38,49 @@ public class AuthController {
 
     /** POST /register */
     @PostMapping("/register")
-    public String processRegister(
-            @RequestParam String fullName,
-            @RequestParam String username,
-            @RequestParam String password,
-            @RequestParam String confirmPassword,
-            @RequestParam String role,
-            @RequestParam(required = false) String email,
-            @RequestParam(required = false) String phone,
-            @RequestParam(required = false, defaultValue = "Gauteng") String province,
-            @RequestParam(required = false) String organisationSize,
-            RedirectAttributes redirect) {
-
-        // ── Page-level validation ──────────────────────────────────────────
-        if (fullName == null || fullName.isBlank()) {
-            redirect.addFlashAttribute("errorMsg", "Full name is required.");
-            return "redirect:/register";
-        }
-        if (username == null || username.isBlank()) {
-            redirect.addFlashAttribute("errorMsg", "Username is required.");
-            return "redirect:/register";
-        }
-        if (username.length() < 3 || username.length() > 30) {
-            redirect.addFlashAttribute("errorMsg", "Username must be between 3 and 30 characters.");
-            return "redirect:/register";
-        }
-        if (password == null || password.length() < 6) {
-            redirect.addFlashAttribute("errorMsg", "Password must be at least 6 characters.");
-            return "redirect:/register";
-        }
-        if (!password.equals(confirmPassword)) {
-            redirect.addFlashAttribute("errorMsg", "Passwords do not match. Please try again.");
-            return "redirect:/register";
-        }
-        if (email != null && !email.isBlank() && !email.contains("@")) {
-            redirect.addFlashAttribute("errorMsg", "Please enter a valid email address.");
-            return "redirect:/register";
-        }
+    public String register(
+        @RequestParam String fullName,
+        @RequestParam String username,
+        @RequestParam String password,
+        @RequestParam String email,
+        @RequestParam(required = false) String phone,
+        @RequestParam(required = false) String province,
+        @RequestParam(required = false) String organisationSize,
+        @RequestParam(required = false) String gpsLocation,
+        @RequestParam String role,
+        RedirectAttributes redirect,
+        Model model) {
 
         try {
             User.Role userRole = User.Role.valueOf(role.toUpperCase());
-            userService.register(fullName, username, password, userRole,
-                    email, phone, province, organisationSize);
+            userService.register(fullName, username, password, userRole, email, phone, province, organisationSize);
 
-            String msg = userRole == User.Role.FARMER
-                    ? "Account created successfully! Please wait for admin verification before you can list produce."
-                    : "Account created successfully! You can now sign in.";
-            redirect.addFlashAttribute("successMsg", msg);
+            // After registering, save gpsLocation if provided (Safe update to prevent breaking existing EJB signature)
+            if (gpsLocation != null && !gpsLocation.isBlank()) {
+                User saved = userService.findByUsername(username);
+                userService.updateGpsLocation(saved.getId(), gpsLocation);
+            }
+            
+            redirect.addFlashAttribute("successMsg", "Account created! Please log in.");
             return "redirect:/login";
-
         } catch (IllegalArgumentException e) {
-            redirect.addFlashAttribute("errorMsg", e.getMessage());
-            return "redirect:/register";
-        } catch (Exception e) {
-            redirect.addFlashAttribute("errorMsg",
-                    "Registration failed: " + e.getMessage());
-            return "redirect:/register";
+            model.addAttribute("errorMsg", e.getMessage());
+            return "register";
+        } catch (IllegalStateException e) {
+            model.addAttribute("errorMsg", "Registration failed: " + e.getMessage());
+            return "register";
         }
     }
 
-    /** GET /dashboard — redirect by role after login */
+    /** GET /dashboard - redirect by role after login */
     @GetMapping("/dashboard")
     public String dashboard(Authentication auth) {
         if (auth == null) return "redirect:/login";
-        String role = auth.getAuthorities().iterator().next().getAuthority();
+        if (auth.getAuthorities() == null) return "redirect:/login";
+        String role = auth.getAuthorities().stream()
+                .findFirst()
+                .map(authority -> authority.getAuthority())
+                .orElse("");
         return switch (role) {
             case "ROLE_ADMIN"  -> "redirect:/admin";
             case "ROLE_FARMER" -> "redirect:/farmer/listings";

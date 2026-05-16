@@ -76,7 +76,7 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr th:if="${#lists.isEmpty(cartItems)}">
+                                <tr th:if="${#lists.isEmpty(cartItems != null ? cartItems : T(java.util.Collections).emptyList())}">
                                     <td colspan="7" style="text-align:center;padding:64px 20px;color:var(--muted-fg)">
                                         <svg width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5"
                                             viewBox="0 0 24 24" style="opacity:.3;display:block;margin:0 auto 12px">
@@ -94,20 +94,16 @@
                                     </td>
                                 </tr>
 
-                                <tr th:each="item : ${cartItems}">
+                                <tr th:each="item : ${cartItems != null ? cartItems : T(java.util.Collections).emptyList()}">
                                     <td>
-                                        <img th:if="${item.produce.photoUrl != null}" th:src="${item.produce.photoUrl}"
-                                            th:alt="${item.produce.cropName}"
+                                        <img th:src="${item.produce != null and item.produce.photoUrl != null ? item.produce.photoUrl : '/img/default-produce.jpg'}"
+                                            th:alt="${item.produce != null and item.produce.cropName != null ? item.produce.cropName : 'Produce'}"
                                             style="width:48px;height:48px;object-fit:cover;border-radius:6px;border:1px solid var(--border)" />
-                                        <div th:if="${item.produce.photoUrl == null}"
-                                            style="width:48px;height:48px;border-radius:6px;background:var(--muted);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--muted-fg)">
-                                            No photo
-                                        </div>
                                     </td>
-                                    <td style="font-weight:600" th:text="${item.produce.cropName}"></td>
-                                    <td th:text="${item.produce.farmer.fullName}"></td>
-                                    <td class="text-right" th:text="${item.quantityRequested} + ' kg'"></td>
-                                    <td class="text-right" style="font-weight:600"
+                                    <td style="font-weight:600" th:text="${item.produce != null and item.produce.cropName != null ? item.produce.cropName : '-'}"></td>
+                                    <td th:text="${item.produce != null and item.produce.farmer != null and item.produce.farmer.fullName != null ? item.produce.farmer.fullName : 'Verified Farmer'}"></td>
+                                    <td class="text-right" th:text="${(item.quantityRequested != null ? item.quantityRequested : 0)} + ' kg'"></td>
+                                    <td class="text-right" style="font-weight:600" th:if="${item.totalPrice != null}"
                                         th:text="'R ' + ${#numbers.formatDecimal(item.totalPrice,1,2)}"></td>
                                     <td class="td-center">
                                         <span class="status-badge status-pending">&#x23F3; Pending</span>
@@ -133,7 +129,7 @@
                             </tbody>
                         </table>
                     </div>
-                    <div th:if="${not #lists.isEmpty(cartItems)}"
+                    <div th:if="${not #lists.isEmpty(cartItems != null ? cartItems : T(java.util.Collections).emptyList())}"
                         style="padding:20px 24px;background:var(--muted);border-top:1px solid var(--border);border-bottom-left-radius:var(--radius);border-bottom-right-radius:var(--radius);display:flex;justify-content:space-between;align-items:center">
                         <span
                             style="font-size:14px;color:var(--muted-fg);font-weight:600;text-transform:uppercase;letter-spacing:0.05em">Total
@@ -144,13 +140,12 @@
                 </div>
             </div>
         </main>
-
-        <footer>
-            <div class="footer-inner">
-                <span>2026 Local Harvest Connect. All rights reserved.</span>
+            <footer style="background:#1b4332;color:#d8f3dc;padding:16px 24px;text-align:center;font-size:12px;margin-top:auto">
+              <div style="max-width:1200px;margin:auto;display:flex;justify-content:space-between;align-items:center">
+                <span>© 2026 Local Harvest Connect. All rights reserved.</span>
                 <span>Enterprise Agricultural Platform v2.1.0</span>
-            </div>
-        </footer>
+              </div>
+            </footer>
     </div>
 
     <script th:src="@{/js/app.js}"></script>

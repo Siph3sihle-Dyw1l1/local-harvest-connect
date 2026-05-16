@@ -12,9 +12,13 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * ExportController — handles CSV and PDF export for all 4 reports.
@@ -37,29 +41,42 @@ public class ExportController {
     public void exportProcurement(
             @RequestParam(defaultValue = "csv") String format,
             @RequestParam(required = false) String status,
+            @RequestParam(required = false) @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestParam(required = false) @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE) LocalDate to,
             HttpServletResponse response) throws IOException {
+        LocalDate fromDate = from != null ? from : LocalDate.now().withDayOfMonth(1);
+        LocalDate toDate = to != null ? to : LocalDate.now();
 
-        List<Order> orders = reportService.getOrdersByStatusAndDate(
-                status, LocalDateTime.now().minusMonths(1), LocalDateTime.now());
+        List<Order> orders = Objects.requireNonNullElse(
+                reportService.getOrdersByStatusAndDate(
+                        status, fromDate.atStartOfDay(), toDate.plusDays(1).atStartOfDay().minusNanos(1)),
+                Collections.emptyList());
 
         if ("csv".equalsIgnoreCase(format)) {
             response.setContentType("text/csv");
             response.setHeader("Content-Disposition",
                     "attachment; filename=\"procurement_log_" + today() + ".csv\"");
-            PrintWriter w = response.getWriter();
+            try (PrintWriter w = response.getWriter()) {
             w.println("Order ID,Buyer,Email,Product,Farmer,Qty (kg),Unit Price (R),Total (R),Status,Order Date");
             for (Order o : orders) {
-                w.printf("ORD-%d,\"%s\",\"%s\",\"%s\",\"%s\",%d,%.2f,%.2f,%s,%s%n",
-                        o.getId(),
-                        o.getBuyer().getFullName(),
-                        nvl(o.getBuyer().getEmail()),
-                        o.getProduce().getCropName(),
-                        o.getProduce().getFarmer().getFullName(),
-                        o.getQuantityRequested(),
-                        o.getProduce().getPricePerKg(),
-                        o.getTotalPrice(),
-                        o.getStatus(),
-                        o.getOrderDate().format(FMT));
+                if (o == null) {
+                    continue;
+                }
+                User buyer = o.getBuyer();
+                Produce produce = o.getProduce();
+                User farmer = produce != null ? produce.getFarmer() : null;
+                w.printf("ORD-%s,\"%s\",\"%s\",\"%s\",\"%s\",%d,%.2f,%.2f,%s,%s%n",
+                        nvl(o.getId()),
+                        userName(buyer),
+                        buyer != null ? nvl(buyer.getEmail()) : "",
+                        produce != null ? nvl(produce.getCropName()) : "",
+                        userName(farmer),
+                        Objects.requireNonNullElse(o.getQuantityRequested(), 0),
+                        produce != null ? amount(produce.getPricePerKg()) : BigDecimal.ZERO,
+                        amount(o.getTotalPrice()),
+                        nvl(o.getStatus()),
+                        o.getOrderDate() != null ? o.getOrderDate().format(FMT) : "");
+            }
             }
         } else {
             // PDF: redirect back with print flag — browser handles print to PDF
@@ -75,27 +92,33 @@ public class ExportController {
             @RequestParam(required = false) String province,
             HttpServletResponse response) throws IOException {
 
-        List<Produce> listings = reportService.getProduceByFilter(category, province);
+        List<Produce> listings = Objects.requireNonNullElse(
+                reportService.getProduceByFilter(category, province), Collections.emptyList());
 
         if ("csv".equalsIgnoreCase(format)) {
             response.setContentType("text/csv");
             response.setHeader("Content-Disposition",
                     "attachment; filename=\"market_supply_" + today() + ".csv\"");
-            PrintWriter w = response.getWriter();
+            try (PrintWriter w = response.getWriter()) {
             w.println("Listing ID,Crop Name,Category,Grade,Farmer,Province,Location,Qty (kg),Price/kg (R),AI Price (R),Listed Date");
             for (Produce p : listings) {
-                w.printf("LST-%d,\"%s\",\"%s\",%s,\"%s\",\"%s\",\"%s\",%d,%.2f,%s,%s%n",
-                        p.getId(),
-                        p.getCropName(),
+                if (p == null) {
+                    continue;
+                }
+                User farmer = p.getFarmer();
+                w.printf("LST-%s,\"%s\",\"%s\",%s,\"%s\",\"%s\",\"%s\",%d,%.2f,%s,%s%n",
+                        nvl(p.getId()),
+                        nvl(p.getCropName()),
                         nvl(p.getCategory()),
                         nvl(p.getGrade()),
-                        p.getFarmer().getFullName(),
-                        nvl(p.getFarmer().getProvince()),
+                        userName(farmer),
+                        farmer != null ? nvl(farmer.getProvince()) : "",
                         nvl(p.getLocation()),
                         p.getQuantityAvailable() != null ? p.getQuantityAvailable() : 0,
-                        p.getPricePerKg(),
+                        amount(p.getPricePerKg()),
                         p.getAiSuggestedPrice() != null ? String.format("%.2f", p.getAiSuggestedPrice()) : "N/A",
-                        p.getListedDate().format(FMT));
+                        p.getListedDate() != null ? p.getListedDate().format(FMT) : "");
+            }
             }
         } else {
             response.sendRedirect("/admin/reports/supply?print=true");
@@ -110,18 +133,22 @@ public class ExportController {
             @RequestParam(required = false) String province,
             HttpServletResponse response) throws IOException {
 
-        List<User> farmers = reportService.getFarmerReport(verifiedOnly, province);
+        List<User> farmers = Objects.requireNonNullElse(
+                reportService.getFarmerReport(verifiedOnly, province), Collections.emptyList());
 
         if ("csv".equalsIgnoreCase(format)) {
             response.setContentType("text/csv");
             response.setHeader("Content-Disposition",
                     "attachment; filename=\"farmer_report_" + today() + ".csv\"");
-            PrintWriter w = response.getWriter();
+            try (PrintWriter w = response.getWriter()) {
             w.println("Farmer ID,Full Name,Email,Phone,Province,GPS,Farm Size,Verified,Active,Registered");
             for (User f : farmers) {
-                w.printf("FRM-%d,\"%s\",\"%s\",\"%s\",\"%s\",\"%s\",\"%s\",%s,%s,%s%n",
-                        f.getId(),
-                        f.getFullName(),
+                if (f == null) {
+                    continue;
+                }
+                w.printf("FRM-%s,\"%s\",\"%s\",\"%s\",\"%s\",\"%s\",\"%s\",%s,%s,%s%n",
+                        nvl(f.getId()),
+                        nvl(f.getFullName()),
                         nvl(f.getEmail()),
                         nvl(f.getPhone()),
                         nvl(f.getProvince()),
@@ -129,7 +156,8 @@ public class ExportController {
                         nvl(f.getOrganisationSize()),
                         f.isVerified() ? "Yes" : "No",
                         f.isActive()   ? "Yes" : "No",
-                        f.getRegisteredDate().format(FMT));
+                        f.getRegisteredDate() != null ? f.getRegisteredDate().format(FMT) : "");
+            }
             }
         } else {
             response.sendRedirect("/admin/reports/farmers?print=true");
@@ -146,14 +174,16 @@ public class ExportController {
             response.setContentType("text/csv");
             response.setHeader("Content-Disposition",
                     "attachment; filename=\"summary_report_" + today() + ".csv\"");
-            PrintWriter w = response.getWriter();
+            try (PrintWriter w = response.getWriter()) {
             w.println("Metric,Value");
-            w.printf("Verified Farmers,%d%n",  reportService.countActiveFarmers());
+            w.printf("Total Farmers,%d%n",  reportService.countFarmers());
             w.printf("Pending Verifications,%d%n", reportService.countPending());
-            w.printf("Active Listings,%d%n",   reportService.getAllActiveListings().size());
+            w.printf("Active Listings,%d%n",   Objects.requireNonNullElse(
+                    reportService.getAllActiveListings(), Collections.emptyList()).size());
             w.printf("Total Orders,%d%n",       reportService.countOrders());
             w.printf("Registered Buyers,%d%n",  reportService.countBuyers());
             w.printf("Report Date,%s%n",        today());
+            }
         } else {
             response.sendRedirect("/admin/reports/summary?print=true");
         }
@@ -163,7 +193,15 @@ public class ExportController {
         return LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd"));
     }
 
-    private String nvl(String s) {
-        return s != null ? s.replace("\"","'") : "";
+    private BigDecimal amount(BigDecimal value) {
+        return value != null ? value : BigDecimal.ZERO;
+    }
+
+    private String userName(User user) {
+        return user != null ? nvl(user.getFullName()) : "";
+    }
+
+    private String nvl(Object value) {
+        return value != null ? value.toString().replace("\"","'") : "";
     }
 }

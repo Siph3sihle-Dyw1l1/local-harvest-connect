@@ -50,6 +50,10 @@ public class UserService implements UserDetailsService {
         return userEJB.registerUser(fullName, username, password, role, email, phone, province, orgSize);
     }
 
+    public User updateGpsLocation(Long userId, String gpsLocation) {
+        return userEJB.updateGpsLocation(userId, gpsLocation);
+    }
+
     /** Admin: approve a farmer's identity */
     public User approveFarmer(Long farmerId) {
         return userEJB.verifyFarmer(farmerId);
@@ -58,6 +62,10 @@ public class UserService implements UserDetailsService {
     /** Admin: deactivate/reject a user */
     public User deactivateUser(Long userId) {
         return userEJB.deactivateUser(userId);
+    }
+
+    public User reactivateUser(Long userId) {
+        return userEJB.reactivateUser(userId);
     }
 
     /** Admin: update farmer details */

@@ -54,6 +54,13 @@ public class UserEJB {
         return userRepository.save(user);
     }
 
+    public User updateGpsLocation(Long userId, String gpsLocation) {
+        User user = userRepository.findById(userId)
+            .orElseThrow(() -> new IllegalArgumentException("User not found: " + userId));
+        user.setGpsLocation(gpsLocation);
+        return userRepository.save(user);
+    }
+
     /**
      * Admin approves a farmer — UPDATE isVerified = true.
      */
@@ -71,6 +78,14 @@ public class UserEJB {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("User not found: " + userId));
         user.setActive(false);
+        return userRepository.save(user);
+    }
+
+    public User reactivateUser(Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("User not found: " + userId));
+        user.setActive(true);
+        user.setVerified(false);
         return userRepository.save(user);
     }
 

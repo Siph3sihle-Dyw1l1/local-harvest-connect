@@ -22,195 +22,199 @@
     <body>
         <div th:if="${successMsg}" class="toast-success" th:text="${successMsg}"></div>
         <div th:if="${errorMsg}" class="toast-error" th:text="${errorMsg}"></div>
-
-        <div class="min-h-screen" style="background:var(--bg);">
-            <header>
-                <div class="header-inner">
-                    <div class="logo">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2"
-                             stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"
-                             style="width:22px;height:22px">
-                        <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
-                        <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
-                        </svg>
-                        Local Harvest Connect
-                    </div>
-                </div>
+        <div class="min-h-screen" style="background:#f0f4f0;min-height:100vh">            <header style="background:#1b4332;color:#d8f3dc;padding:12px 24px;box-shadow:0 2px 8px rgba(0,0,0,.2)">
+              <div style="max-width:1200px;margin:auto;display:flex;align-items:center;gap:8px;font-size:17px;font-weight:600">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="width:22px;height:22px">
+                  <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+                  <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+                </svg>
+                Local Harvest Connect
+              </div>
             </header>
 
-            <div class="register-wrap">
-                <div class="register-card">
+            <div class="register-wrap" style="display:block;padding:0 24px 32px">
+                <div class="register-card" style="background:#fff;border-radius:12px;box-shadow:0 4px 24px rgba(0,0,0,.12);padding:32px;max-width:600px;margin:40px auto;border-left:4px solid #2d6a4f">
                     <div class="login-title" style="margin-bottom:4px">Create Account</div>
                     <div class="login-sub">Join the Local Harvest Connect platform</div>
 
-                    <div class="form-group" style="margin-top:20px">
-                        <label class="form-label">Account Type</label>
-                        <div class="radio-group">
-                            <label class="radio-option">
-                                <input type="radio" name="actype" value="FARMER" checked />
-                                <label>Farmer</label>
-                            </label>
-                            <label class="radio-option">
-                                <input type="radio" name="actype" value="BUYER" />
-                                <label>Buyer (School/Restaurant)</label>
-                            </label>
-                        </div>
-                    </div>
+                    <form method="post" th:action="@{/register}" id="register-form" onsubmit="return validateRegisterForm()">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
 
-                    <div class="register-grid">
-                        <div class="form-group">
-                            <label class="form-label">Full Name</label>
-                            <input class="form-input" id="reg-fullname" placeholder="First & Last Name" />
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">Email</label>
-                            <input type="email" class="form-input" id="reg-email" placeholder="Email address" />
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">Phone</label>
-                            <input class="form-input" id="reg-phone" placeholder="+27 xx xxx xxxx" />
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">Date of Birth</label>
-                            <input type="date" class="form-input" id="reg-dob" value="2000-01-01" />
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">ID / Passport Number</label>
-                            <input class="form-input" id="reg-idnum" placeholder="SA ID or passport" />
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">Username</label>
-                            <input class="form-input" id="reg-username" placeholder="Choose username" />
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">Password</label>
-                            <input type="password" class="form-input" id="reg-password" placeholder="Create password" />
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">Confirm Password</label>
-                            <input type="password" class="form-input" id="reg-confirmpassword"
-                                   placeholder="Confirm password" />
-                        </div>
-                    </div>
+                        <div id="reg-error" style="display:none; background:#fee2e2; color:#dc2626; border:1px solid #fca5a5; border-radius:8px; padding:10px 14px; font-size:13px; margin-bottom:16px"></div>
 
-                    <div class="form-group" style="margin-top:14px">
-                        <label class="form-label">Province</label>
-                        <select class="form-input select-input" id="reg-province" style="height:44px">
-                            <option value="Gauteng" selected>Gauteng</option>
-                            <option value="Western Cape">Western Cape</option>
-                            <option value="KwaZulu-Natal">KwaZulu-Natal</option>
-                            <option value="Eastern Cape">Eastern Cape</option>
-                            <option value="Free State">Free State</option>
-                            <option value="Limpopo">Limpopo</option>
-                            <option value="Mpumalanga">Mpumalanga</option>
-                            <option value="North West">North West</option>
-                            <option value="Northern Cape">Northern Cape</option>
-                        </select>
-                    </div>
+                        <div class="form-group" style="margin-top:20px">
+                            <label class="form-label">Account Type</label>
+                            <div class="radio-group">
+                                <label class="radio-option"><input type="radio" name="role" value="FARMER" checked /> Farmer</label>
+                                <label class="radio-option"><input type="radio" name="role" value="BUYER" /> Buyer (School/Restaurant)</label>
+                            </div>
+                        </div>
 
-                    <div class="form-group" style="margin-top:10px">
-                        <label class="form-label">Farm / Organisation Size</label>
-                        <select class="form-input select-input" id="reg-orgsize" style="height:44px">
-                            <option value="small" selected>Small (under 10 ha)</option>
-                            <option value="medium">Medium (10–50 ha)</option>
-                            <option value="large">Large (50+ ha)</option>
-                            <option value="school">School / Institution</option>
-                            <option value="restaurant">Restaurant / Business</option>
-                        </select>
-                    </div>
+                        <div class="register-grid">
+                            <div class="form-group">
+                                <label class="form-label">Full Name *</label>
+                                <input class="form-input" name="fullName" placeholder="Your full name" maxlength="100" required />
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Username *</label>
+                                <input class="form-input" name="username" placeholder="Choose a username" minlength="4" maxlength="50" required />
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Email *</label>
+                                <input type="email" class="form-input" name="email" placeholder="email@example.com" required />
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Phone *</label>
+                                <input class="form-input" name="phone" placeholder="+27 xx xxx xxxx" minlength="10" maxlength="20" required />
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Password *</label>
+                                <input type="password" class="form-input" id="reg-password" name="password" placeholder="At least 8 characters" minlength="8" required />
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Confirm Password *</label>
+                                <input type="password" class="form-input" id="reg-confirm" placeholder="Repeat your password" />
+                            </div>
+                        </div>
 
-                    <div class="check-row" style="margin-top:14px;gap:10px">
-                        <input type="checkbox" id="reg-terms" checked />
-                        <label for="reg-terms" style="font-size:13px;color:var(--muted-fg)">I agree to the
-                            <a href="#" class="form-link">Terms of Service</a> and
-                            <a href="#" class="form-link">Privacy Policy</a></label>
-                    </div>
-                    <div class="check-row" style="margin-top:8px;gap:10px">
-                        <input type="checkbox" id="reg-newsletter" />
-                        <label for="reg-newsletter" style="font-size:13px;color:var(--muted-fg)">Send me market price
-                            updates and harvest alerts</label>
-                    </div>
+                        <div class="form-group" style="margin-top:14px">
+                            <label class="form-label">Province *</label>
+                            <select class="form-input select-input" name="province" style="height:44px" required>
+                                <option value="">-- Select your province --</option>
+                                <option value="Gauteng">Gauteng</option>
+                                <option value="Western Cape">Western Cape</option>
+                                <option value="KwaZulu-Natal">KwaZulu-Natal</option>
+                                <option value="Eastern Cape">Eastern Cape</option>
+                                <option value="Free State">Free State</option>
+                                <option value="Limpopo">Limpopo</option>
+                                <option value="Mpumalanga">Mpumalanga</option>
+                                <option value="North West">North West</option>
+                                <option value="Northern Cape">Northern Cape</option>
+                            </select>
+                        </div>
 
-                    <button class="btn btn-primary btn-full" style="margin-top:20px" id="btn-submit-register">Create
-                        Account</button>
+                        <div class="form-group" style="margin-top:10px">
+                            <label class="form-label">Farm / Organisation Size *</label>
+                            <select class="form-input select-input" name="organisationSize" style="height:44px" required>
+                                <option value="">-- Select size --</option>
+                                <option value="Small (under 10 ha)">Small (under 10 ha)</option>
+                                <option value="Medium (10-50 ha)">Medium (10–50 ha)</option>
+                                <option value="Large (50+ ha)">Large (50+ ha)</option>
+                                <option value="School / Institution">School / Institution</option>
+                                <option value="Restaurant / Business">Restaurant / Business</option>
+                            </select>
+                        </div>
 
-                    <div style="text-align:center;margin-top:16px;font-size:13px;color:var(--muted-fg)">Already have an
-                        account?
-                        <a th:href="@{/login}" class="form-link" style="font-weight:600">Sign in</a>
-                    </div>
+                        <div class="form-group" style="margin-top:10px">
+                            <label class="form-label">GPS Location (Auto-detected)</label>
+                            <div style="display:flex; gap:8px; align-items:center">
+                                <input class="form-input" id="reg-gps" name="gpsLocation" readonly placeholder="Click 'Get My Location' to auto-fill" style="font-family:'DM Mono',monospace; flex:1; background:#f8faf8" />
+                                <button type="button" id="btn-get-location" class="btn btn-outline" style="white-space:nowrap; gap:6px; display:flex; align-items:center" onclick="registerGetLocation()">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                                    Get My Location
+                                </button>
+                            </div>
+                            <div id="reg-gps-status" style="font-size:11px; margin-top:4px; color:#6b7b6e"></div>
+                        </div>
+
+                        <div class="check-row" style="margin-top:14px; gap:10px">
+                            <input type="checkbox" id="reg-terms" required />
+                            <label for="reg-terms" style="font-size:13px; color:var(--muted-fg)">I agree to the <span class="form-link" title="Terms of Service coming soon">Terms of Service</span> and <span class="form-link" title="Privacy Policy coming soon">Privacy Policy</span></label>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-full" style="margin-top:20px">Create Account</button>
+                        <div style="text-align:center; margin-top:16px; font-size:13px; color:var(--muted-fg)">
+                            Already have an account? <a th:href="@{/login}" class="form-link" style="font-weight:600">Sign in</a>
+                        </div>
+                    </form>
                 </div>
             </div>
-
-            <footer>
-                <div class="footer-inner">
-                    <span>2026 Local Harvest Connect. All rights reserved.</span>
-                    <span>Enterprise Agricultural Platform v2.1.0</span>
-                </div>
+            <footer style="background:#1b4332;color:#d8f3dc;padding:16px 24px;text-align:center;font-size:12px;margin-top:auto">
+              <div style="max-width:1200px;margin:auto;display:flex;justify-content:space-between;align-items:center">
+                <span>© 2026 Local Harvest Connect. All rights reserved.</span>
+                <span>Enterprise Agricultural Platform v2.1.0</span>
+              </div>
             </footer>
         </div>
-
-        <form id="spring-reg-form" method="post" th:action="@{/register}" style="display:none">
-            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
-            <input type="hidden" name="role" id="hidden-role" />
-            <input type="hidden" name="fullName" id="hidden-fullname" />
-            <input type="hidden" name="email" id="hidden-email" />
-            <input type="hidden" name="phone" id="hidden-phone" />
-            <input type="hidden" name="idDocument" id="hidden-idnum" />
-            <input type="hidden" name="username" id="hidden-username" />
-            <input type="hidden" name="password" id="hidden-password" />
-            <input type="hidden" name="confirmPassword" id="hidden-confirmpassword" />
-            <input type="hidden" name="province" id="hidden-province" />
-            <input type="hidden" name="organisationSize" id="hidden-orgsize" />
-        </form>
 
         <script th:src="@{/js/app.js}"></script>
 
         <script>
-            document.getElementById('btn-submit-register').addEventListener('click', function () {
-                var terms = document.getElementById('reg-terms');
-                if (!terms.checked) {
-                    showToast('You must agree to the Terms of Service', 'error');
-                    return;
-                }
+function validateRegisterForm() {
+  var error = document.getElementById('reg-error');
+  error.style.display = 'none';
 
-                var pw = document.getElementById('reg-password').value;
-                var cpw = document.getElementById('reg-confirmpassword').value;
-                var fn = document.getElementById('reg-fullname').value;
-                var un = document.getElementById('reg-username').value;
+  var fullName = document.querySelector('[name="fullName"]').value.trim();
+  var username = document.querySelector('[name="username"]').value.trim();
+  var password = document.getElementById('reg-password').value;
+  var confirm  = document.getElementById('reg-confirm').value;
+  var email    = document.querySelector('[name="email"]').value.trim();
+  var phone    = document.querySelector('[name="phone"]').value.trim();
+  var terms    = document.getElementById('reg-terms').checked;
 
-                if (!fn.trim()) {
-                    showToast('Full name is required', 'error');
-                    return;
-                }
-                if (un.length < 3) {
-                    showToast('Username must be at least 3 characters', 'error');
-                    return;
-                }
-                if (pw.length < 6) {
-                    showToast('Password must be at least 6 characters', 'error');
-                    return;
-                }
-                if (pw !== cpw) {
-                    showToast('Passwords do not match', 'error');
-                    return;
-                }
+  if (!fullName) { showRegError('Full name is required.'); return false; }
+  if (username.length < 4) { showRegError('Username must be at least 4 characters.'); return false; }
+  if (password.length < 8) { showRegError('Password must be at least 8 characters.'); return false; }
+  if (password !== confirm) { showRegError('Passwords do not match.'); return false; }
+  if (!email.includes('@')) { showRegError('Please enter a valid email address.'); return false; }
+  if (phone.length < 10) { showRegError('Phone number must be at least 10 digits.'); return false; }
+  if (!terms) { showRegError('You must agree to the Terms of Service.'); return false; }
+  return true;
+}
 
-                // Transfer data to the hidden Spring form
-                var roleRadio = document.querySelector('input[name="actype"]:checked');
-                document.getElementById('hidden-role').value = roleRadio ? roleRadio.value : 'FARMER';
-                document.getElementById('hidden-fullname').value = fn.trim();
-                document.getElementById('hidden-email').value = document.getElementById('reg-email').value.trim();
-                document.getElementById('hidden-phone').value = document.getElementById('reg-phone').value.trim();
-                document.getElementById('hidden-idnum').value = document.getElementById('reg-idnum').value.trim();
-                document.getElementById('hidden-username').value = un.trim();
-                document.getElementById('hidden-password').value = pw;
-                document.getElementById('hidden-confirmpassword').value = cpw;
-                document.getElementById('hidden-province').value = document.getElementById('reg-province').value;
-                document.getElementById('hidden-orgsize').value = document.getElementById('reg-orgsize').value;
+function showRegError(msg) {
+  var el = document.getElementById('reg-error');
+  el.textContent = msg;
+  el.style.display = 'block';
+  el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
 
-                // Submit to Spring Boot Controller
-                document.getElementById('spring-reg-form').submit();
-            });
+function registerGetLocation() {
+  var btn = document.getElementById('btn-get-location');
+  var input = document.getElementById('reg-gps');
+  var status = document.getElementById('reg-gps-status');
+
+  if (!navigator.geolocation) {
+    status.style.color = '#dc2626';
+    status.textContent = 'Geolocation is not supported by your browser.';
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = 'Detecting…';
+  status.style.color = '#6b7b6e';
+  status.textContent = 'Requesting location permission…';
+
+  navigator.geolocation.getCurrentPosition(
+    function(position) {
+      var lat = position.coords.latitude.toFixed(6);
+      var lng = position.coords.longitude.toFixed(6);
+      input.value = lat + ', ' + lng;
+      status.style.color = '#16a34a';
+      status.textContent = '✓ Location captured: ' + lat + ', ' + lng;
+      btn.disabled = false;
+      btn.textContent = '✓ Location Set';
+    },
+    function(error) {
+      status.style.color = '#dc2626';
+      switch(error.code) {
+        case error.PERMISSION_DENIED:
+          status.textContent = 'Permission denied. Allow location access and try again.';
+          break;
+        case error.POSITION_UNAVAILABLE:
+          status.textContent = 'Location unavailable. Enter coordinates manually.';
+          input.removeAttribute('readonly');
+          input.placeholder = '-25.xxxx, 28.xxxx';
+          break;
+        default:
+          status.textContent = 'Could not get location. Enter coordinates manually.';
+          input.removeAttribute('readonly');
+      }
+      btn.disabled = false;
+      btn.textContent = 'Get My Location';
+    },
+    { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+  );
+}
         </script>
     </body>
 

@@ -20,6 +20,7 @@ public class ReportService {
     public List<User>    getPendingFarmers()              { return reportEJB.getPendingFarmers(); }
     public long          countPending()                   { return reportEJB.countPendingVerifications(); }
     public long          countOrders()                    { return reportEJB.countTotalOrders(); }
+    public long          countFarmers()                   { return reportEJB.countFarmers(); }
     public long          countActiveFarmers()             { return reportEJB.countActiveFarmers(); }
     public long          countRejected()                  { return reportEJB.countRejected(); }
     public long          countBuyers()                    { return reportEJB.countBuyers(); }

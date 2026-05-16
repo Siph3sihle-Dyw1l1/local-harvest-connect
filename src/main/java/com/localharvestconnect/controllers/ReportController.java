@@ -35,11 +35,14 @@ public class ReportController {
             Authentication auth,
             RedirectAttributes redirect) {
         try {
+            if (auth == null || auth.getName() == null) {
+                throw new IllegalStateException("Authenticated admin is required.");
+            }
             User admin = userService.findByUsername(auth.getName());
             reportService.saveReport(reportType, admin, summary);
             redirect.addFlashAttribute("successMsg",
                     reportType + " report generated successfully.");
-        } catch (Exception e) {
+        } catch (IllegalArgumentException | IllegalStateException e) {
             redirect.addFlashAttribute("errorMsg", "Report failed: " + e.getMessage());
         }
         return "redirect:/admin/reports";

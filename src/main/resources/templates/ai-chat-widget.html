@@ -1,0 +1,457 @@
+<!--
+  ═══════════════════════════════════════════════════════════════════════
+  ai-chat-widget.html  — Thymeleaf fragment
+  ═══════════════════════════════════════════════════════════════════════
+
+  HOW TO INCLUDE IN A PAGE:
+  Add these two lines just before the closing </body> tag:
+
+      <div th:replace="~{ai-chat-widget :: chatWidget('admin')}"></div>
+      Replace 'admin' with 'farmer' or 'marketplace' depending on page.
+
+  REQUIRED: The page must pass the logged-in username as a Thymeleaf
+  variable called ${pageUser}. Add this to each controller method:
+
+      model.addAttribute("pageUser", auth.getName());
+
+  Or use Thymeleaf Security dialect (already in pom):
+      th:data-username="${#authentication.name}"
+  ═══════════════════════════════════════════════════════════════════════
+-->
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+    <body>
+        <div th:if="${successMsg}" class="toast-success" th:text="${successMsg}"></div>
+        <div th:if="${errorMsg}" class="toast-error" th:text="${errorMsg}"></div>
+
+        <!-- ═══ CHAT WIDGET FRAGMENT ═══════════════════════════════════════════ -->
+    <th:block th:fragment="chatWidget(page)">
+
+        <!-- ── Floating leaf button ─────────────────────────────────────────── -->
+        <button id="lhc-chat-trigger"
+                title="Ask HarvestBot"
+                aria-label="Open AI assistant"
+                onclick="lhcChatOpen()">
+            <!-- Green leaf SVG icon -->
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round"
+                 width="26" height="26">
+            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+            <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+            </svg>
+            <span class="lhc-chat-badge" id="lhc-chat-unread" style="display:none">1</span>
+        </button>
+
+        <!-- ── Chat panel ────────────────────────────────────────────────────── -->
+        <div id="lhc-chat-panel" role="dialog" aria-label="HarvestBot Chat" aria-hidden="true">
+
+            <!-- Header -->
+            <div class="lhc-chat-header">
+                <div class="lhc-chat-header-info">
+                    <div class="lhc-chat-avatar">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+                             fill="none" stroke="currentColor" stroke-width="2"
+                             width="16" height="16">
+                        <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+                        <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="lhc-chat-name">HarvestBot</div>
+                        <div class="lhc-chat-status">
+                            <span class="lhc-status-dot"></span> Powered by Groq LLaMA-3
+                        </div>
+                    </div>
+                </div>
+                <button class="lhc-chat-close" onclick="lhcChatClose()" aria-label="Close chat">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+                         fill="none" stroke="currentColor" stroke-width="2.5"
+                         width="18" height="18">
+                    <line x1="18" y1="6" x2="6" y2="18"/>
+                    <line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Messages area -->
+            <div id="lhc-chat-messages" class="lhc-chat-messages" aria-live="polite"></div>
+
+            <!-- Typing indicator (hidden by default) -->
+            <div id="lhc-typing" class="lhc-typing-indicator" style="display:none">
+                <span></span><span></span><span></span>
+            </div>
+
+            <!-- Input area -->
+            <div class="lhc-chat-input-area">
+                <input id="lhc-chat-input"
+                       type="text"
+                       placeholder="Ask me anything about this page…"
+                       autocomplete="off"
+                       maxlength="500"
+                       onkeydown="if (event.key === 'Enter')
+                         lhcChatSend()" />
+                <button id="lhc-send-btn" onclick="lhcChatSend()" aria-label="Send message">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+                         fill="none" stroke="currentColor" stroke-width="2"
+                         width="18" height="18">
+                    <line x1="22" y1="2" x2="11" y2="13"/>
+                    <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- ── Styles ─────────────────────────────────────────────────────────── -->
+        <style>
+            /* Floating trigger button */
+            #lhc-chat-trigger {
+                position: fixed;
+                bottom: 28px;
+                right: 28px;
+                z-index: 9000;
+                width: 56px;
+                height: 56px;
+                border-radius: 50%;
+                background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+                color: #fff;
+                border: none;
+                cursor: pointer;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                box-shadow: 0 4px 20px rgba(22,163,74,.45);
+                transition: transform .2s, box-shadow .2s;
+            }
+            #lhc-chat-trigger:hover {
+                transform: scale(1.08);
+                box-shadow: 0 6px 28px rgba(22,163,74,.55);
+            }
+            .lhc-chat-badge {
+                position: absolute;
+                top: -4px;
+                right: -4px;
+                background: #ef4444;
+                color: #fff;
+                font-size: 10px;
+                font-weight: 700;
+                min-width: 18px;
+                height: 18px;
+                border-radius: 9px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 0 4px;
+            }
+
+            /* Chat panel */
+            #lhc-chat-panel {
+                position: fixed;
+                bottom: 96px;
+                right: 28px;
+                z-index: 9001;
+                width: 360px;
+                max-height: 520px;
+                border-radius: 16px;
+                background: #fff;
+                box-shadow: 0 12px 48px rgba(0,0,0,.18);
+                display: none;
+                flex-direction: column;
+                overflow: hidden;
+                font-family: 'DM Sans', sans-serif;
+            }
+            #lhc-chat-panel.lhc-open {
+                display: flex;
+                animation: lhcSlideUp .22s ease;
+            }
+            @keyframes lhcSlideUp {
+                from {
+                    opacity: 0;
+                    transform: translateY(20px);
+                }
+                to   {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+
+            /* Header */
+            .lhc-chat-header {
+                background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+                color: #fff;
+                padding: 14px 16px;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                flex-shrink: 0;
+            }
+            .lhc-chat-header-info {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+            .lhc-chat-avatar {
+                width: 36px;
+                height: 36px;
+                border-radius: 50%;
+                background: rgba(255,255,255,.2);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+            .lhc-chat-name {
+                font-weight: 700;
+                font-size: 14px;
+            }
+            .lhc-chat-status {
+                font-size: 11px;
+                opacity: .85;
+                display: flex;
+                align-items: center;
+                gap: 4px;
+            }
+            .lhc-status-dot {
+                width: 7px;
+                height: 7px;
+                border-radius: 50%;
+                background: #86efac;
+                display: inline-block;
+            }
+            .lhc-chat-close {
+                background: transparent;
+                border: none;
+                color: #fff;
+                cursor: pointer;
+                opacity: .8;
+                padding: 4px;
+                display: flex;
+                align-items: center;
+                border-radius: 6px;
+                transition: opacity .15s, background .15s;
+            }
+            .lhc-chat-close:hover {
+                opacity: 1;
+                background: rgba(255,255,255,.15);
+            }
+
+            /* Messages */
+            .lhc-chat-messages {
+                flex: 1;
+                overflow-y: auto;
+                padding: 16px;
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+                background: #f8fafc;
+            }
+            .lhc-msg {
+                max-width: 82%;
+                padding: 10px 13px;
+                border-radius: 14px;
+                font-size: 13px;
+                line-height: 1.5;
+                word-break: break-word;
+            }
+            .lhc-msg-bot {
+                align-self: flex-start;
+                background: #fff;
+                color: #1e293b;
+                border: 1px solid #e2e8f0;
+                border-bottom-left-radius: 4px;
+            }
+            .lhc-msg-user {
+                align-self: flex-end;
+                background: #16a34a;
+                color: #fff;
+                border-bottom-right-radius: 4px;
+            }
+
+            /* Typing indicator */
+            .lhc-typing-indicator {
+                padding: 8px 16px 4px;
+                display: flex;
+                gap: 4px;
+                align-items: center;
+                background: #f8fafc;
+            }
+            .lhc-typing-indicator span {
+                width: 7px;
+                height: 7px;
+                border-radius: 50%;
+                background: #94a3b8;
+                animation: lhcBounce 1.2s infinite;
+            }
+            .lhc-typing-indicator span:nth-child(2) {
+                animation-delay: .2s;
+            }
+            .lhc-typing-indicator span:nth-child(3) {
+                animation-delay: .4s;
+            }
+            @keyframes lhcBounce {
+                0%,80%,100% {
+                    transform: translateY(0);
+                }
+                40%          {
+                    transform: translateY(-6px);
+                }
+            }
+
+            /* Input area */
+            .lhc-chat-input-area {
+                display: flex;
+                gap: 8px;
+                padding: 12px 14px;
+                border-top: 1px solid #e2e8f0;
+                background: #fff;
+                flex-shrink: 0;
+            }
+            #lhc-chat-input {
+                flex: 1;
+                border: 1px solid #e2e8f0;
+                border-radius: 10px;
+                padding: 9px 13px;
+                font-size: 13px;
+                font-family: inherit;
+                outline: none;
+                transition: border-color .15s;
+            }
+            #lhc-chat-input:focus {
+                border-color: #16a34a;
+            }
+            #lhc-send-btn {
+                width: 38px;
+                height: 38px;
+                border-radius: 10px;
+                background: #16a34a;
+                color: #fff;
+                border: none;
+                cursor: pointer;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                flex-shrink: 0;
+                transition: background .15s;
+            }
+            #lhc-send-btn:hover {
+                background: #15803d;
+            }
+            #lhc-send-btn:disabled {
+                background: #86efac;
+                cursor: not-allowed;
+            }
+
+            @media (max-width: 480px) {
+                #lhc-chat-panel {
+                    width: calc(100vw - 24px);
+                    right: 12px;
+                }
+                #lhc-chat-trigger {
+                    right: 16px;
+                    bottom: 16px;
+                }
+            }
+        </style>
+
+        <!-- ── Script ─────────────────────────────────────────────────────────── -->
+        <script th:inline="javascript">
+            (function () {
+                // Page context is set by Thymeleaf at render time
+                var LHC_PAGE = /*[[${page != null ? page : 'general'}]]*/ 'general';
+                var LHC_USERNAME = /*[[${#authentication != null ? #authentication.name : 'User'}]]*/ 'User';
+                var LHC_CSRF_TOKEN = document.querySelector('meta[name="_csrf"]')
+                        ? document.querySelector('meta[name="_csrf"]').getAttribute('content') : '';
+                var LHC_CSRF_HEADER = document.querySelector('meta[name="_csrf_header"]')
+                        ? document.querySelector('meta[name="_csrf_header"]').getAttribute('content')
+                        : 'X-CSRF-TOKEN';
+
+                var greeted = false;
+
+                window.lhcChatOpen = function () {
+                    var panel = document.getElementById('lhc-chat-panel');
+                    panel.classList.add('lhc-open');
+                    panel.setAttribute('aria-hidden', 'false');
+                    document.getElementById('lhc-chat-unread').style.display = 'none';
+                    if (!greeted) {
+                        greeted = true;
+                        lhcSendToBot('Hello! Please greet me by my username: ' + LHC_USERNAME
+                                + '. Then briefly explain what you can help me with on this page.');
+                    }
+                    setTimeout(function () {
+                        document.getElementById('lhc-chat-input').focus();
+                    }, 100);
+                };
+
+                window.lhcChatClose = function () {
+                    var panel = document.getElementById('lhc-chat-panel');
+                    panel.classList.remove('lhc-open');
+                    panel.setAttribute('aria-hidden', 'true');
+                };
+
+                window.lhcChatSend = function () {
+                    var input = document.getElementById('lhc-chat-input');
+                    var text = input.value.trim();
+                    if (!text)
+                        return;
+                    input.value = '';
+                    lhcAppendMessage(text, 'user');
+                    lhcSendToBot(text);
+                };
+
+                function lhcSendToBot(message) {
+                    setLoading(true);
+                    var headers = {'Content-Type': 'application/json'};
+                    if (LHC_CSRF_TOKEN)
+                        headers[LHC_CSRF_HEADER] = LHC_CSRF_TOKEN;
+
+                    fetch('/api/chat', {
+                        method: 'POST',
+                        headers: headers,
+                        body: JSON.stringify({message: message, page: LHC_PAGE})
+                    })
+                            .then(function (res) {
+                                return res.json();
+                            })
+                            .then(function (data) {
+                                setLoading(false);
+                                if (data.reply) {
+                                    lhcAppendMessage(data.reply, 'bot');
+                                } else if (data.error) {
+                                    lhcAppendMessage('⚠️ ' + data.error, 'bot');
+                                }
+                            })
+                            .catch(function (err) {
+                                setLoading(false);
+                                lhcAppendMessage('⚠️ Could not reach HarvestBot. Please check your connection.', 'bot');
+                            });
+                }
+
+                function lhcAppendMessage(text, role) {
+                    var container = document.getElementById('lhc-chat-messages');
+                    var div = document.createElement('div');
+                    div.className = 'lhc-msg ' + (role === 'bot' ? 'lhc-msg-bot' : 'lhc-msg-user');
+                    div.textContent = text;
+                    container.appendChild(div);
+                    container.scrollTop = container.scrollHeight;
+                }
+
+                function setLoading(on) {
+                    document.getElementById('lhc-typing').style.display = on ? 'flex' : 'none';
+                    document.getElementById('lhc-send-btn').disabled = on;
+                    document.getElementById('lhc-chat-input').disabled = on;
+                }
+            })();
+        </script>
+
+    </th:block>
+    <!-- ═══ END CHAT WIDGET FRAGMENT ════════════════════════════════════════ -->
+
+            <footer style="background:#1b4332;color:#d8f3dc;padding:16px 24px;text-align:center;font-size:12px;margin-top:auto">
+              <div style="max-width:1200px;margin:auto;display:flex;justify-content:space-between;align-items:center">
+                <span>© 2026 Local Harvest Connect. All rights reserved.</span>
+                <span>Enterprise Agricultural Platform v2.1.0</span>
+              </div>
+            </footer>
+</body>
+</html>

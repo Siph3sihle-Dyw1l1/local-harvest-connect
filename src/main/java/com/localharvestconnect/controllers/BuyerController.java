@@ -12,28 +12,36 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.math.BigDecimal;
+import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 
 @Controller
 public class BuyerController {
 
     private final ProduceService produceService;
-    private final OrderService   orderService;
-    private final UserService    userService;
+    private final OrderService orderService;
+    private final UserService userService;
 
     public BuyerController(ProduceService produceService,
-                           OrderService orderService,
-                           UserService userService) {
+            OrderService orderService,
+            UserService userService) {
         this.produceService = produceService;
-        this.orderService   = orderService;
-        this.userService    = userService;
+        this.orderService = orderService;
+        this.userService = userService;
     }
 
     private User currentUser(Authentication auth) {
-        return userService.findByUsername(auth.getName());
+        if (auth == null || auth.getName() == null) {
+            throw new IllegalStateException("Authenticated user is required.");
+        }
+        return Objects.requireNonNull(userService.findByUsername(auth.getName()),
+                "Authenticated user was not found.");
     }
 
-    /** GET /marketplace */
+    /**
+     * GET /marketplace
+     */
     @GetMapping("/marketplace")
     public String marketplace(
             @RequestParam(required = false) String search,
@@ -53,47 +61,57 @@ public class BuyerController {
         }
         if (minPrice != null && maxPrice != null && minPrice.compareTo(maxPrice) > 0) {
             model.addAttribute("filterError", "Minimum price cannot exceed maximum price.");
-            minPrice = null; maxPrice = null;
+            minPrice = null;
+            maxPrice = null;
         }
 
-        var products = (search != null && !search.isBlank())
+        var products = Objects.requireNonNullElse((search != null && !search.isBlank())
                 ? produceService.search(search)
                 : (category != null && !category.isBlank())
-                    ? produceService.filterByCategory(category)
-                    : (minPrice != null && maxPrice != null)
+                ? produceService.filterByCategory(category)
+                : (minPrice != null && maxPrice != null)
                         ? produceService.filterByPrice(minPrice, maxPrice)
-                        : produceService.getAllActive();
+                        : produceService.getAllActive(), Collections.emptyList());
 
         User buyer = currentUser(auth);
-        int cartCount = orderService.getBuyerCart(buyer).size();
+        var cart = Objects.requireNonNullElse(orderService.getBuyerCart(buyer), Collections.emptyList());
+        int cartCount = cart.size();
 
-        model.addAttribute("products",   products);
-        model.addAttribute("cartCount",  cartCount);
-        model.addAttribute("search",     search);
-        model.addAttribute("category",   category);
-        model.addAttribute("minPrice",   minPrice);
-        model.addAttribute("maxPrice",   maxPrice);
+        model.addAttribute("products", products);
+        model.addAttribute("produceList", products);
+        model.addAttribute("cartCount", cartCount);
+        model.addAttribute("search", search);
+        model.addAttribute("category", category);
+        model.addAttribute("minPrice", minPrice);
+        model.addAttribute("maxPrice", maxPrice);
+        model.addAttribute("pageUser", auth != null ? auth.getName() : "Buyer");
         return "marketplace";
     }
 
-    /** GET /orders/cart */
+    /**
+     * GET /orders/cart
+     */
     @GetMapping("/orders/cart")
     public String cartPage(Authentication auth, Model model) {
         User buyer = currentUser(auth);
-        List<Order> cart = orderService.getBuyerCart(buyer);
+        List<Order> cart = Objects.requireNonNullElse(
+                orderService.getBuyerCart(buyer), Collections.emptyList());
         BigDecimal total = cart.stream()
-                .map(Order::getTotalPrice)
+                .filter(Objects::nonNull)
+                .map(o -> Objects.requireNonNullElse(o.getTotalPrice(), BigDecimal.ZERO))
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
         model.addAttribute("cartItems", cart);
-        model.addAttribute("total",     total);
+        model.addAttribute("total", total);
         return "order_request";
     }
 
-    /** POST /orders/place */
+    /**
+     * POST /orders/place
+     */
     @PostMapping("/orders/place")
     public String placeOrder(
-            @RequestParam Long produceId,
-            @RequestParam(defaultValue = "1") Integer qty,
+            @RequestParam(required = false) Long produceId,
+            @RequestParam(required = false, defaultValue = "1") Integer qty,
             Authentication auth,
             RedirectAttributes redirect) {
         // ── Page-level validation ──────────────────────────────────────────
@@ -113,18 +131,20 @@ public class BuyerController {
             User buyer = currentUser(auth);
             orderService.placeOrder(buyer, produceId, qty);
             redirect.addFlashAttribute("successMsg", "Item added to your cart successfully!");
+        } catch (IllegalArgumentException e) {
+            redirect.addFlashAttribute("errorMsg", "Could not place order: " + e.getMessage());
         } catch (IllegalStateException e) {
             redirect.addFlashAttribute("errorMsg", e.getMessage());
-        } catch (Exception e) {
-            redirect.addFlashAttribute("errorMsg", "Could not place order: " + e.getMessage());
         }
         return "redirect:/marketplace";
     }
 
-    /** POST /orders/cancel */
+    /**
+     * POST /orders/cancel
+     */
     @PostMapping("/orders/cancel")
-    public String cancelOrder(@RequestParam Long orderId,
-                              RedirectAttributes redirect) {
+    public String cancelOrder(@RequestParam(required = false) Long orderId,
+            RedirectAttributes redirect) {
         if (orderId == null) {
             redirect.addFlashAttribute("errorMsg", "Invalid order ID.");
             return "redirect:/orders/cart";
@@ -132,22 +152,25 @@ public class BuyerController {
         try {
             orderService.cancelOrder(orderId);
             redirect.addFlashAttribute("successMsg", "Item removed from cart.");
+        } catch (IllegalArgumentException e) {
+            redirect.addFlashAttribute("errorMsg", "Could not remove item: " + e.getMessage());
         } catch (IllegalStateException e) {
             redirect.addFlashAttribute("errorMsg", e.getMessage());
-        } catch (Exception e) {
-            redirect.addFlashAttribute("errorMsg", "Could not remove item: " + e.getMessage());
         }
         return "redirect:/orders/cart";
     }
 
-    /** GET /orders/history */
+    /**
+     * GET /orders/history
+     */
     @GetMapping("/orders/history")
     public String orderHistory(
             @RequestParam(required = false) String status,
             Authentication auth, Model model) {
         User buyer = currentUser(auth);
-        var orders = orderService.getBuyerCart(buyer);
-        model.addAttribute("orders",       orders);
+        var orders = Objects.requireNonNullElse(
+                orderService.getBuyerCart(buyer), Collections.emptyList());
+        model.addAttribute("orders", orders);
         model.addAttribute("statusFilter", status);
         return "order_request";
     }

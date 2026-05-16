@@ -2,6 +2,8 @@ package com.localharvestconnect.config;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.AccessDeniedException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
@@ -19,6 +21,9 @@ import org.springframework.web.multipart.MaxUploadSizeExceededException;
  */
 @ControllerAdvice
 public class GlobalExceptionHandler {
+
+    private static final Logger log
+            = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     /**
      * 403 Forbidden — user tries to access a page they don't have permission
@@ -89,6 +94,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(Exception.class)
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     public String handleGeneral(Exception ex, Model model) {
+        log.error("Unhandled exception caught by GlobalExceptionHandler", ex);
         model.addAttribute("errorCode", "500 — Internal Server Error");
         model.addAttribute("errorMessage", "An unexpected error occurred. Our team has been notified.");
         model.addAttribute("errorDetail", ex.getClass().getSimpleName() + ": " + ex.getMessage());

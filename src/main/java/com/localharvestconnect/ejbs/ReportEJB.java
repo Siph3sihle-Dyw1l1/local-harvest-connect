@@ -11,7 +11,9 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Component
@@ -37,6 +39,7 @@ public class ReportEJB {
     public List<User>    getPendingFarmers()     { return userRepository.findUnverifiedFarmers(); }
     public long countPendingVerifications()      { return userRepository.countPendingVerifications(); }
     public long countTotalOrders()              { return orderRepository.countAllOrders(); }
+    public long countFarmers()                  { return userRepository.countByRole(User.Role.FARMER); }
     public long countActiveFarmers()            { return userRepository.findVerifiedFarmers().size(); }
     public long countRejected()                 { return userRepository.countRejectedFarmers(); }
     public long countBuyers()                   { return userRepository.countByRole(User.Role.BUYER); }
@@ -83,7 +86,14 @@ public class ReportEJB {
 
     /** Report 4: Top N produce by order count */
     public List<Produce> getTopProduceByOrders(int limit) {
-        return produceRepository.findAllActive().stream().limit(limit).collect(Collectors.toList());
+        Map<Produce, Long> orderCounts = orderRepository.findAllOrders().stream()
+                .filter(o -> o.getProduce() != null)
+                .collect(Collectors.groupingBy(Order::getProduce, Collectors.counting()));
+        return orderCounts.entrySet().stream()
+                .sorted(Map.Entry.<Produce, Long>comparingByValue(Comparator.reverseOrder()))
+                .limit(limit)
+                .map(Map.Entry::getKey)
+                .collect(Collectors.toList());
     }
 
     @Transactional
