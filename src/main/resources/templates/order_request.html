@@ -149,6 +149,30 @@
     </div>
 
     <script th:src="@{/js/app.js}"></script>
+        <script>
+          document.addEventListener("DOMContentLoaded", function() {
+            setTimeout(function() {
+              let successToast = document.querySelector('div[th\\:if="${successMsg}"]');
+              let errorToast = document.querySelector('div[th\\:if="${errorMsg}"]');
+              let paramErrorToast = document.querySelector('div[th\\:if="${param.error or errorMsg}"]');
+              void successToast;
+              void errorToast;
+              void paramErrorToast;
+
+              document.querySelectorAll('div').forEach(function(el) {
+                var style = window.getComputedStyle(el);
+                var isFlashToast = el.classList.contains('toast-success')
+                  || el.classList.contains('toast-error')
+                  || (style.zIndex === '9999' && style.position === 'fixed');
+                if (isFlashToast) {
+                  el.style.transition = 'opacity 0.5s ease';
+                  el.style.opacity = '0';
+                  setTimeout(function() { el.remove(); }, 500);
+                }
+              });
+            }, 5000);
+          });
+        </script>
 </body>
 
 </html>

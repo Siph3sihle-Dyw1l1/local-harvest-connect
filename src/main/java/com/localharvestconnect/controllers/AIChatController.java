@@ -7,7 +7,6 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.beans.factory.annotation.Value;
 
-import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -105,23 +104,25 @@ public class AIChatController {
             HttpResponse<String> response
                     = client.send(request, HttpResponse.BodyHandlers.ofString());
 
+            String responseBody = response.body();
             if (response.statusCode() != 200) {
-                return ResponseEntity.status(502)
-                        .body(Map.of("error", "AI service returned an error. Please try again."));
+                throw new IllegalStateException("Groq HTTP " + response.statusCode() + ": " + responseBody);
             }
 
             // Extract content from Groq JSON response
-            String responseBody = response.body();
             String reply = extractContent(responseBody);
             return ResponseEntity.ok(Map.of("reply", reply));
 
-        } catch (IOException e) {
-            return ResponseEntity.status(503)
-                    .body(Map.of("error", "Could not reach the AI service: " + e.getMessage()));
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            return ResponseEntity.status(503)
-                    .body(Map.of("error", "AI request was interrupted: " + e.getMessage()));
+            e.printStackTrace();
+            System.err.println("GROQ API CRITICAL FAILURE: " + e.getMessage());
+            return ResponseEntity.status(500)
+                    .body(Map.of("reply", "\u26A0\uFE0F AI connection failed. Server logs indicate: " + e.getMessage()));
+        } catch (Exception e) {
+            e.printStackTrace(); 
+            System.err.println("GROQ API CRITICAL FAILURE: " + e.getMessage());
+            return ResponseEntity.status(500).body(Map.of("reply", "\u26A0\uFE0F AI connection failed. Server logs indicate: " + e.getMessage()));
         }
     }
 
@@ -198,7 +199,7 @@ public class AIChatController {
         String marker = "\"content\":";
         int idx = json.lastIndexOf(marker);
         if (idx == -1) {
-            return "Sorry, I could not generate a response.";
+            throw new IllegalStateException("Groq JSON parsing error: choices[0].message.content was not found.");
         }
         int start = json.indexOf('"', idx + marker.length()) + 1;
         int end = json.indexOf('"', start);
@@ -207,7 +208,7 @@ public class AIChatController {
             end = json.indexOf('"', end + 1);
         }
         if (start <= 0 || end <= start) {
-            return "Sorry, I could not parse the response.";
+            throw new IllegalStateException("Groq JSON parsing error: content string was malformed.");
         }
         return json.substring(start, end)
                 .replace("\\n", "\n")

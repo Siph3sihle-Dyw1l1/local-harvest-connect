@@ -42,6 +42,27 @@ public class FarmerController {
                 "Authenticated user was not found.");
     }
 
+    private void validateAddListingFields(String cropName, BigDecimal price, Integer quantity) {
+        if (cropName == null || cropName.isBlank()) {
+            throw new IllegalArgumentException("Crop Name is required.");
+        }
+        if (cropName.length() > 100) {
+            throw new IllegalArgumentException("Crop Name must be 100 characters or less.");
+        }
+        if (price == null) {
+            throw new IllegalArgumentException("Price is required.");
+        }
+        if (price.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("Price must be greater than R0.00.");
+        }
+        if (quantity == null) {
+            throw new IllegalArgumentException("Quantity is required.");
+        }
+        if (quantity <= 0) {
+            throw new IllegalArgumentException("Quantity must be greater than 0.");
+        }
+    }
+
     /**
      * GET /farmer/listings
      */
@@ -83,36 +104,19 @@ public class FarmerController {
             @RequestParam(value = "image", required = false) MultipartFile image, // FIX: Mapped to HTML 'image'
             Authentication auth,
             RedirectAttributes redirect) {
-        // ── Page-level validation (Assessment 4: empty, numeric, range) ──────
-        if (cropName == null || cropName.isBlank()) {
-            redirect.addFlashAttribute("errorMsg", "Crop name is required.");
-            return "redirect:/farmer/listings";
-        }
-        if (price == null || price.compareTo(BigDecimal.ZERO) <= 0) {
-            redirect.addFlashAttribute("errorMsg", "Price must be greater than R0.00.");
-            return "redirect:/farmer/listings";
-        }
-        if (quantity != null && quantity < 0) {
-            redirect.addFlashAttribute("errorMsg", "Quantity cannot be negative.");
-            return "redirect:/farmer/listings";
-        }
-        if (cropName.length() > 100) {
-            redirect.addFlashAttribute("errorMsg", "Crop name must be 100 characters or less.");
-            return "redirect:/farmer/listings";
-        }
         try {
+            validateAddListingFields(cropName, price, quantity);
             User farmer = currentUser(auth);
-            produceService.createListing(farmer, cropName, category, grade,
-                    quantity != null ? quantity : 0, price, image, location);
-            redirect.addFlashAttribute("successMsg", "\"" + cropName + "\" listed successfully!");
+            produceService.createListing(farmer, cropName.trim(), category, grade,
+                    quantity, price, image, location);
+            redirect.addFlashAttribute("successMsg", "\"" + cropName.trim() + "\" listed successfully!");
         } catch (IllegalArgumentException | IllegalStateException e) {
-            redirect.addFlashAttribute("errorMsg", "Failed to add listing: " + e.getMessage());
+            redirect.addFlashAttribute("errorMsg", e.getMessage());
         } catch (IOException e) {
             redirect.addFlashAttribute("errorMsg", "Failed to upload listing image: " + e.getMessage());
         }
         return "redirect:/farmer/listings";
     }
-
     /**
      * POST /farmer/listings/edit
      */

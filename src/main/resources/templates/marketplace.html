@@ -12,8 +12,8 @@
         <link rel="stylesheet" th:href="@{/css/style.css}" />
     </head>
     <body>
-        <div th:if="${successMsg}" class="toast-success" th:text="${successMsg}"></div>
-        <div th:if="${errorMsg}" class="toast-error" th:text="${errorMsg}"></div>
+        <div th:if="${successMsg}" class="toast-success" style="position:fixed;z-index:9999" th:text="${successMsg}"></div>
+        <div th:if="${errorMsg}" class="toast-error" style="position:fixed;z-index:9999" th:text="${errorMsg}"></div>
 
         <div class="min-h-screen">
             <header style="background:#1b4332;color:#d8f3dc;padding:12px 24px;position:sticky;top:0;z-index:50;box-shadow:0 2px 8px rgba(0,0,0,.2)">
@@ -26,9 +26,15 @@
                     </svg>
                     Local Harvest Connect
                   </div>
-                  <nav><a th:href="@{/login}">My Account</a><a class="active" th:href="@{/marketplace}">Marketplace</a><a th:href="@{/orders/cart}">Orders</a><span title="Messages coming soon" style="font-size:14px;color:#d8f3dc;opacity:.75;cursor:default">Messages</span></nav>
+                  <nav><a th:href="@{/login}">My Account</a><a class="active" th:href="@{/marketplace}">Marketplace</a><a th:href="@{/orders/history}">Orders</a></nav>
                 </div>
                 <div style="display:flex;align-items:center;gap:8px">
+                  <a th:href="@{/orders/cart}" style="display:flex;align-items:center;gap:6px;color:inherit;text-decoration:none;margin-right:16px;">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+                    </svg>
+                    <span style="background:#dc2626;color:#fff;border-radius:50%;padding:2px 6px;font-size:11px;font-weight:bold" th:text="${cartCount != null ? cartCount : '0'}">0</span>
+                  </a>
                   <div style="display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border-radius:8px;padding:6px 12px;font-size:13px">
                     <div style="width:30px;height:30px;background:rgba(255,255,255,.2);border-radius:50%;display:flex;align-items:center;justify-content:center">
                       <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -118,7 +124,7 @@
                                     <div class="product-category" th:text="${product.category != null ? product.category : 'Produce'}">Category</div>
                                     <div class="product-name" th:text="${product.cropName != null ? product.cropName : 'Produce'}">Product</div>
                                     <div class="product-farmer" th:text="${product.farmer != null ? (product.farmer.fullName != null ? product.farmer.fullName : 'Verified Farmer') + ' - ' + (product.farmer.province != null ? product.farmer.province : '') : 'Verified Farmer'}">Farmer</div>
-                                    <div class="product-price"><span th:text="${product.pricePerKg != null ? #numbers.formatCurrency(product.pricePerKg) : 'R 0.00'}">R 0.00</span> <span>/ kg</span></div>
+                                    <div class="product-price"><span th:text="${product.pricePerKg != null ? 'R ' + #numbers.formatDecimal(product.pricePerKg,1,2) : 'R 0.00'}">R 0.00</span> <span>/ kg</span></div>
                                     <div class="product-footer">
                                         <span style="font-size:12px;color:var(--muted-fg)" th:text="${(product.quantityAvailable != null ? product.quantityAvailable : 0)} + ' kg available'">0 kg available</span>
                                         <span style="font-size:12px;color:var(--muted-fg)" th:text="${product.grade != null ? 'Grade ' + product.grade : ''}"></span>
@@ -145,5 +151,18 @@
 
         <script th:src="@{/js/app.js}"></script>
         <div th:replace="~{ai-chat-widget :: chatWidget('marketplace')}"></div>
-    </body>
+        <script>
+          document.addEventListener("DOMContentLoaded", function() {
+            setTimeout(function() {
+              document.querySelectorAll('div').forEach(el => {
+                if (el.style.zIndex === '9999' && el.style.position === 'fixed') {
+                  el.style.transition = 'opacity 0.5s ease';
+                  el.style.opacity = '0';
+                  setTimeout(() => el.remove(), 500);
+                }
+              });
+            }, 4000);
+          });
+        </script>
+</body>
 </html>

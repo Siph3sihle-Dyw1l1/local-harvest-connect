@@ -38,13 +38,13 @@ public class AdminController {
     @GetMapping({"", "/"})
     public String adminHome(Authentication auth, Model model) {
         List<User> pendingFarmers = Objects.requireNonNullElse(
-                reportService.getFarmerReport(false, null), Collections.emptyList());
+                reportService.getPendingFarmers(), Collections.emptyList());
         List<User> verifiedFarmers = Objects.requireNonNullElse(
                 reportService.getVerifiedFarmers(), Collections.emptyList());
 
         model.addAttribute("pageUser", auth != null ? auth.getName() : "Admin");
         model.addAttribute("pendingFarmers", pendingFarmers);
-        model.addAttribute("verifiedFarmers", reportService.getVerifiedFarmers());
+        model.addAttribute("verifiedFarmers", verifiedFarmers);
         model.addAttribute("pendingCount", userService.countPending());
         model.addAttribute("activeFarmers", verifiedFarmers.size());
         model.addAttribute("totalOrders", reportService.countOrders());

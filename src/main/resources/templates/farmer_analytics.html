@@ -70,7 +70,7 @@
                         <div class="stat-card">
                             <div>
                                 <div class="stat-label">Est. Revenue</div>
-                                <div class="stat-val" th:text="${#numbers.formatCurrency(estRevenue)}">R 0.00</div>
+                                <div class="stat-val" th:text="${'R ' + #numbers.formatDecimal(estRevenue,1,2)}">R 0.00</div>
                             </div>
                         </div>
                     </div>
@@ -124,7 +124,7 @@
                                                 <td style="font-weight:600" th:text="${listing.cropName != null ? listing.cropName : '-'}">Crop</td>
                                                 <td th:text="${listing.category != null ? listing.category : '-'}">Category</td>
                                                 <td class="text-right" th:text="${listing.quantityAvailable != null ? listing.quantityAvailable : 0}">0</td>
-                                                <td class="text-right" th:text="${listing.pricePerKg != null ? #numbers.formatCurrency(listing.pricePerKg) : 'R 0.00'}">R 0.00</td>
+                                                <td class="text-right" th:text="${listing.pricePerKg != null ? 'R ' + #numbers.formatDecimal(listing.pricePerKg,1,2) : 'R 0.00'}">R 0.00</td>
                                                 <td class="td-center">
                                                     <span th:if="${listing.active}" class="status-badge status-active">Active</span>
                                                     <span th:if="${!listing.active}" class="status-badge status-rejected">Inactive</span>
@@ -160,7 +160,7 @@
                                                 <td class="td-mono" th:text="'ORD-' + ${order.id}">ORD-1</td>
                                                 <td th:text="${order.produce != null ? order.produce.cropName : '-'}">Product</td>
                                                 <td th:text="${order.buyer != null ? order.buyer.fullName : 'Unknown'}">Buyer</td>
-                                                <td class="text-right" th:if="${order.totalPrice != null}" th:text="${#numbers.formatCurrency(order.totalPrice)}">R 0.00</td>
+                                                <td class="text-right" th:if="${order.totalPrice != null}" th:text="${'R ' + #numbers.formatDecimal(order.totalPrice,1,2)}">R 0.00</td>
                                                 <td class="td-center">
                                                     <span th:if="${order.status != null and order.status.name() == 'PENDING'}" class="status-badge status-pending">PENDING</span>
                                                     <span th:if="${order.status != null and order.status.name() == 'APPROVED'}" class="status-badge status-approved">APPROVED</span>
@@ -229,5 +229,29 @@
             }
         </script>
         <div th:replace="~{ai-chat-widget :: chatWidget('farmer')}"></div>
-    </body>
+            <script>
+          document.addEventListener("DOMContentLoaded", function() {
+            setTimeout(function() {
+              let successToast = document.querySelector('div[th\\:if="${successMsg}"]');
+              let errorToast = document.querySelector('div[th\\:if="${errorMsg}"]');
+              let paramErrorToast = document.querySelector('div[th\\:if="${param.error or errorMsg}"]');
+              void successToast;
+              void errorToast;
+              void paramErrorToast;
+
+              document.querySelectorAll('div').forEach(function(el) {
+                var style = window.getComputedStyle(el);
+                var isFlashToast = el.classList.contains('toast-success')
+                  || el.classList.contains('toast-error')
+                  || (style.zIndex === '9999' && style.position === 'fixed');
+                if (isFlashToast) {
+                  el.style.transition = 'opacity 0.5s ease';
+                  el.style.opacity = '0';
+                  setTimeout(function() { el.remove(); }, 500);
+                }
+              });
+            }, 5000);
+          });
+        </script>
+</body>
 </html>

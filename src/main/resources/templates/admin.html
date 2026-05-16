@@ -19,8 +19,8 @@
         <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     </head>
     <body>
-        <div th:if="${successMsg}" class="toast-success" th:text="${successMsg}"></div>
-        <div th:if="${errorMsg}" class="toast-error" th:text="${errorMsg}"></div>
+        <div th:if="${successMsg}" class="toast-success" style="position:fixed;z-index:9999" th:text="${successMsg}"></div>
+        <div th:if="${errorMsg}" class="toast-error" style="position:fixed;z-index:9999" th:text="${errorMsg}"></div>
 
         <div class="min-h-screen">
             <header style="background:#1b4332;color:#d8f3dc;padding:12px 24px;position:sticky;top:0;z-index:50;box-shadow:0 2px 8px rgba(0,0,0,.2)">
@@ -177,9 +177,16 @@
                                             <td class="td-center"><span class="status-badge status-pending">Pending</span></td>
                                             <td class="td-right">
                                                 <div class="actions">
-                                                    <button type="button" class="act-btn edit" title="Edit"
-                                                            th:onclick="|openEditFarmer(${farmer.id}, '${farmer.fullName != null ? #strings.replace(farmer.fullName, '''', '\'' ) : ''}', '${farmer.email != null ? farmer.email : ''}', '${farmer.phone != null ? farmer.phone : ''}', '${farmer.province != null ? farmer.province : ''}', '${farmer.gpsLocation != null ? farmer.gpsLocation : ''}', 'pending')|">
-                                                        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg>
+                                                    <button type="button" class="btn btn-outline btn-sm"
+                                                            th:data-id="${farmer.id}"
+                                                            th:data-name="${farmer.fullName != null ? farmer.fullName : ''}"
+                                                            th:data-email="${farmer.email != null ? farmer.email : ''}"
+                                                            th:data-phone="${farmer.phone != null ? farmer.phone : ''}"
+                                                            th:data-province="${farmer.province != null ? farmer.province : ''}"
+                                                            th:data-gps="${farmer.gpsLocation != null ? farmer.gpsLocation : ''}"
+                                                            th:data-status="${farmer.status != null ? farmer.status : 'pending'}"
+                                                            onclick="openEditFarmerSafe(this)">
+                                                        Edit
                                                     </button>
                                                     <form method="post" th:action="@{/admin/approve}" style="display:inline">
                                                         <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
@@ -256,9 +263,16 @@
                                             <td class="td-center"><span class="status-badge status-approved">Approved</span></td>
                                             <td class="td-right">
                                                 <div class="actions">
-                                                    <button type="button" class="act-btn edit" title="Edit"
-                                                            th:onclick="|openEditFarmer(${farmer.id}, '${farmer.fullName != null ? #strings.replace(farmer.fullName, '''', '\'' ) : ''}', '${farmer.email != null ? farmer.email : ''}', '${farmer.phone != null ? farmer.phone : ''}', '${farmer.province != null ? farmer.province : ''}', '${farmer.gpsLocation != null ? farmer.gpsLocation : ''}', 'approved')|">
-                                                        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg>
+                                                    <button type="button" class="btn btn-outline btn-sm"
+                                                            th:data-id="${farmer.id}"
+                                                            th:data-name="${farmer.fullName != null ? farmer.fullName : ''}"
+                                                            th:data-email="${farmer.email != null ? farmer.email : ''}"
+                                                            th:data-phone="${farmer.phone != null ? farmer.phone : ''}"
+                                                            th:data-province="${farmer.province != null ? farmer.province : ''}"
+                                                            th:data-gps="${farmer.gpsLocation != null ? farmer.gpsLocation : ''}"
+                                                            th:data-status="${farmer.status != null ? farmer.status : 'pending'}"
+                                                            onclick="openEditFarmerSafe(this)">
+                                                        Edit
                                                     </button>
                                                     <form method="post" th:action="@{/admin/delete}" style="display:inline">
                                                         <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
@@ -467,14 +481,14 @@
                 document.getElementById(id).classList.add('open');
             }
 
-            function openEditFarmer(id, name, email, phone, province, gps, status) {
-              document.getElementById('ef-farmer-id').value = id;
-              document.getElementById('ef-name').value       = name;
-              document.getElementById('ef-email').value      = email;
-              document.getElementById('ef-phone').value      = phone;
-              document.getElementById('ef-province').value   = province;
-              document.getElementById('ef-gps').value        = gps;
-              document.getElementById('ef-status').value     = status;
+            function openEditFarmerSafe(btn) {
+              document.getElementById('ef-farmer-id').value = btn.getAttribute('data-id');
+              document.getElementById('ef-name').value      = btn.getAttribute('data-name');
+              document.getElementById('ef-email').value     = btn.getAttribute('data-email');
+              document.getElementById('ef-phone').value     = btn.getAttribute('data-phone');
+              document.getElementById('ef-province').value  = btn.getAttribute('data-province');
+              document.getElementById('ef-gps').value       = btn.getAttribute('data-gps');
+              document.getElementById('ef-status').value    = btn.getAttribute('data-status');
               document.getElementById('ef-gps-status').textContent = '';
               openModal('modal-edit-farmer');
             }
@@ -532,5 +546,18 @@
             }
         </script>
         <div th:replace="~{ai-chat-widget :: chatWidget('admin')}"></div>
-    </body>
+        <script>
+          document.addEventListener("DOMContentLoaded", function() {
+            setTimeout(function() {
+              document.querySelectorAll('div').forEach(el => {
+                if (el.style.zIndex === '9999' && el.style.position === 'fixed') {
+                  el.style.transition = 'opacity 0.5s ease';
+                  el.style.opacity = '0';
+                  setTimeout(() => el.remove(), 500);
+                }
+              });
+            }, 4000);
+          });
+        </script>
+</body>
 </html>

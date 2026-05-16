@@ -12,8 +12,8 @@
         <link rel="stylesheet" th:href="@{/css/style.css}" />
     </head>
     <body>
-        <div th:if="${successMsg}" class="toast-success" th:text="${successMsg}"></div>
-        <div th:if="${errorMsg}" class="toast-error" th:text="${errorMsg}"></div>
+        <div th:if="${successMsg}" class="toast-success" style="position:fixed;z-index:9999" th:text="${successMsg}"></div>
+        <div th:if="${errorMsg}" class="toast-error" style="position:fixed;z-index:9999" th:text="${errorMsg}"></div>
 
         <div class="min-h-screen">
             <header style="background:#1b4332;color:#d8f3dc;padding:12px 24px;position:sticky;top:0;z-index:50;box-shadow:0 2px 8px rgba(0,0,0,.2)">
@@ -70,7 +70,7 @@
                         <div class="stat-card">
                             <div>
                                 <div class="stat-label">Est. Revenue</div>
-                                <div class="stat-val" th:text="${#numbers.formatCurrency(estRevenue)}">R 0.00</div>
+                                <div class="stat-val" th:text="${'R ' + #numbers.formatDecimal(estRevenue,1,2)}">R 0.00</div>
                             </div>
                         </div>
                         <div class="stat-card">
@@ -128,8 +128,8 @@
                                             <td th:text="${listing.category != null ? listing.category : '-'}">Category</td>
                                             <td th:text="${listing.grade != null ? listing.grade : '-'}">B</td>
                                             <td class="text-right" th:text="${(listing.quantityAvailable != null ? listing.quantityAvailable : 0)} + ' kg'">0 kg</td>
-                                            <td class="text-right" th:text="${listing.pricePerKg != null ? #numbers.formatCurrency(listing.pricePerKg) : 'R 0.00'}">R 0.00</td>
-                                            <td class="text-right" th:text="${listing.aiSuggestedPrice != null ? #numbers.formatCurrency(listing.aiSuggestedPrice) : '-'}">-</td>
+                                            <td class="text-right" th:text="${listing.pricePerKg != null ? 'R ' + #numbers.formatDecimal(listing.pricePerKg,1,2) : 'R 0.00'}">R 0.00</td>
+                                            <td class="text-right" th:text="${listing.aiSuggestedPrice != null ? 'R ' + #numbers.formatDecimal(listing.aiSuggestedPrice,1,2) : '-'}">-</td>
                                             <td th:text="${listing.location != null and !#strings.isEmpty(listing.location) ? listing.location : '-'}">-</td>
                                             <td class="td-center">
                                                 <span th:if="${listing.active}" class="status-badge status-active">Active</span>
@@ -213,12 +213,16 @@
                                 <input class="form-input" id="add-crop-price" name="price" type="number" step="0.01" min="0.01" required />
                             </div>
                             <div class="form-group">
-                                <label class="form-label">Location</label>
-                                <input class="form-input" name="location" placeholder="Farm or pickup location" />
+                                <label class="form-label">Location (GPS)</label>
+                                <div style="display:flex; gap:8px;">
+                                    <input class="form-input" id="listing-gps" name="location" required style="flex:1;" />
+                                    <button type="button" class="btn btn-outline" onclick="navigator.geolocation.getCurrentPosition(p => document.getElementById('listing-gps').value = p.coords.latitude.toFixed(6) + ', ' + p.coords.longitude.toFixed(6))">Get Location</button>
+                                </div>
+                                <small id="listing-gps-status" style="color:#6b7b6e;"></small>
                             </div>
                             <div class="form-group" style="grid-column:1/-1">
                                 <label class="form-label">Listing Photo</label>
-                                <input class="form-input" id="listingPhoto" name="image" type="file" accept="image/*" style="padding:6px 14px;height:auto;cursor:pointer" />
+                                <input class="form-input" id="listingPhoto" name="image" type="file" accept="image/*" style="padding:6px 14px;height:auto;cursor:pointer" required />
                             </div>
                         </div>
                     </div>
@@ -298,6 +302,8 @@
                 document.getElementById('add-crop-qty').value = '';
                 document.getElementById('add-crop-price').value = '';
                 document.getElementById('listingPhoto').value = '';
+                document.getElementById('listing-gps').value = '';
+                document.getElementById('listing-gps-status').textContent = '';
                 document.getElementById('modal-add-listing').classList.add('open');
             }
 
@@ -314,17 +320,59 @@
             }
 
             function validateAddListing() {
+                var nameEl = document.getElementById('add-crop-name');
                 var qtyEl = document.getElementById('add-crop-qty');
                 var priceEl = document.getElementById('add-crop-price');
-                if (!qtyEl || parseInt(qtyEl.value) <= 0) {
+                var gpsEl = document.getElementById('listing-gps');
+                var photoEl = document.getElementById('listingPhoto');
+                if (!nameEl || !nameEl.value.trim()) {
+                    alert('Crop Name is required.');
+                    return false;
+                }
+                if (!qtyEl || !qtyEl.value || parseInt(qtyEl.value) <= 0) {
                     alert('Quantity must be greater than 0');
                     return false;
                 }
-                if (!priceEl || parseFloat(priceEl.value) <= 0) {
+                if (!priceEl || !priceEl.value || parseFloat(priceEl.value) <= 0) {
                     alert('Price must be greater than R0.00');
                     return false;
                 }
+                if (!gpsEl || !gpsEl.value.trim()) {
+                    alert('Location (GPS) is required.');
+                    return false;
+                }
+                if (!photoEl || !photoEl.value) {
+                    alert('Listing photo is required.');
+                    return false;
+                }
                 return true;
+            }
+
+            function getListingLocation() {
+                const btn = document.getElementById('btn-listing-gps');
+                const input = document.getElementById('listing-gps');
+                const status = document.getElementById('listing-gps-status');
+
+                if (!navigator.geolocation) {
+                    if (btn) btn.textContent = 'Failed';
+                    input.removeAttribute('readonly');
+                    status.textContent = 'Please enter manually (e.g., -23.90, 29.44)';
+                    return;
+                }
+
+                if (btn) btn.textContent = 'Detecting...';
+                navigator.geolocation.getCurrentPosition(
+                    pos => {
+                        input.value = pos.coords.latitude.toFixed(6) + ', ' + pos.coords.longitude.toFixed(6);
+                        if (btn) btn.textContent = 'Location Set';
+                        status.textContent = '';
+                    },
+                    err => {
+                        if (btn) btn.textContent = 'Failed';
+                        input.removeAttribute('readonly');
+                        status.textContent = 'Please enter manually (e.g., -23.90, 29.44)';
+                    }
+                );
             }
 
             function validateEditListing() {
@@ -347,5 +395,18 @@
             }
         </script>
         <div th:replace="~{ai-chat-widget :: chatWidget('farmer')}"></div>
-    </body>
+        <script>
+          document.addEventListener("DOMContentLoaded", function() {
+            setTimeout(function() {
+              document.querySelectorAll('div').forEach(el => {
+                if (el.style.zIndex === '9999' && el.style.position === 'fixed') {
+                  el.style.transition = 'opacity 0.5s ease';
+                  el.style.opacity = '0';
+                  setTimeout(() => el.remove(), 500);
+                }
+              });
+            }, 4000);
+          });
+        </script>
+</body>
 </html>
