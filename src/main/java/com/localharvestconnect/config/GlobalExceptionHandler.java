@@ -4,12 +4,14 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.access.AccessDeniedException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.ResponseEntity;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 /**
  * GlobalExceptionHandler — catches unhandled server-level exceptions.
@@ -28,6 +30,10 @@ public class GlobalExceptionHandler {
     /**
      * 403 Forbidden — user tries to access a page they don't have permission
      * for
+     *
+     * @param ex
+     * @param model
+     * @return
      */
     @ExceptionHandler(AccessDeniedException.class)
     @ResponseStatus(HttpStatus.FORBIDDEN)
@@ -40,8 +46,12 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * 400 Bad Request — e.g. business rule violations from EJBs (Negative
+     * 400 Bad Request — e.g.business rule violations from EJBs (Negative
      * Prices, Empty fields)
+     *
+     * @param ex
+     * @param model
+     * @return
      */
     @ExceptionHandler(IllegalArgumentException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
@@ -53,7 +63,11 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * 409 Conflict — e.g. insufficient stock, duplicate operations
+     * 409 Conflict — e.g.insufficient stock, duplicate operations
+     *
+     * @param ex
+     * @param model
+     * @return
      */
     @ExceptionHandler(IllegalStateException.class)
     @ResponseStatus(HttpStatus.CONFLICT)
@@ -66,6 +80,10 @@ public class GlobalExceptionHandler {
 
     /**
      * 400 Bad Request — Missing form data / parameters
+     *
+     * @param ex
+     * @param model
+     * @return
      */
     @ExceptionHandler(MissingServletRequestParameterException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
@@ -78,6 +96,10 @@ public class GlobalExceptionHandler {
 
     /**
      * 413 Payload Too Large — User tried to upload an image that is too big
+     *
+     * @param ex
+     * @param model
+     * @return
      */
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     @ResponseStatus(HttpStatus.PAYLOAD_TOO_LARGE)
@@ -90,6 +112,10 @@ public class GlobalExceptionHandler {
 
     /**
      * 500 Catch-all — any unexpected server exception
+     *
+     * @param ex
+     * @param model
+     * @return
      */
     @ExceptionHandler(Exception.class)
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
@@ -100,4 +126,5 @@ public class GlobalExceptionHandler {
         model.addAttribute("errorDetail", ex.getClass().getSimpleName() + ": " + ex.getMessage());
         return "error";
     }
+
 }

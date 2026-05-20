@@ -42,6 +42,7 @@ public class SecurityConfig {
                 // ── Dashboard redirect — any authenticated user ─────────────
                 .requestMatchers("/dashboard").authenticated()
                 .requestMatchers("/api/**").authenticated()
+                .requestMatchers("/favicon.ico", "/favicon.svg").permitAll()
                 // ── Everything else requires authentication ────────────────
                 .anyRequest().authenticated()
                 )
