@@ -34,6 +34,10 @@ public class AdminController {
 
     /**
      * GET /admin
+     *
+     * @param auth
+     * @param model
+     * @return
      */
     @GetMapping({"", "/"})
     public String adminHome(Authentication auth, Model model) {
@@ -54,6 +58,10 @@ public class AdminController {
 
     /**
      * POST /admin/approve
+     *
+     * @param farmerId
+     * @param redirect
+     * @return
      */
     @PostMapping("/approve")
     public String approveFarmer(@RequestParam(required = false) Long farmerId,
@@ -73,6 +81,10 @@ public class AdminController {
 
     /**
      * POST /admin/reject
+     *
+     * @param farmerId
+     * @param redirect
+     * @return
      */
     @PostMapping("/reject")
     public String rejectFarmer(@RequestParam(required = false) Long farmerId,
@@ -92,6 +104,16 @@ public class AdminController {
 
     /**
      * POST /admin/edit
+     *
+     * @param farmerId
+     * @param redirect
+     * @param fullName
+     * @param status
+     * @param email
+     * @param gpsLocation
+     * @param phone
+     * @param province
+     * @return
      */
     @PostMapping("/edit")
     public String editFarmer(
@@ -142,6 +164,10 @@ public class AdminController {
 
     /**
      * POST /admin/delete
+     *
+     * @param farmerId
+     * @param redirect
+     * @return
      */
     @PostMapping("/delete")
     public String deleteFarmer(@RequestParam(required = false) Long farmerId,
@@ -165,8 +191,13 @@ public class AdminController {
     // ══════════════════════════════════════════════════════════════════════
     /**
      * Report 1 (Member 4): Procurement Log — all orders with buyer + produce
-     * details. Filter: status (default=ALL), date range (default=current
-     * month).
+     * details.Filter: status (default=ALL), date range (default=current month).
+     *
+     * @param status
+     * @param model
+     * @param from
+     * @param to
+     * @return
      */
     @GetMapping("/reports/procurement")
     public String reportProcurement(
@@ -174,131 +205,175 @@ public class AdminController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
             Model model) {
-        if (from == null) {
-            from = LocalDate.now().withDayOfMonth(1);
+        try {
+            if (from == null) {
+                from = LocalDate.now().withDayOfMonth(1);
+            }
+            if (to == null) {
+                to = LocalDate.now();
+            }
+            LocalDateTime fromDateTime = from.atStartOfDay();
+            LocalDateTime toDateTime = to.plusDays(1).atStartOfDay().minusNanos(1);
+            List<Order> orders = Objects.requireNonNullElse(
+                    reportService.getOrdersByStatusAndDate(status, fromDateTime, toDateTime), Collections.emptyList());
+            model.addAttribute("orders", orders);
+            model.addAttribute("statusFilter", status != null ? status : "ALL");
+            model.addAttribute("from", from);
+            model.addAttribute("to", to);
+            model.addAttribute("totalValue", orders.stream()
+                    .filter(Objects::nonNull)
+                    .map(o -> Objects.requireNonNullElse(o.getTotalPrice(), java.math.BigDecimal.ZERO))
+                    .reduce(java.math.BigDecimal.ZERO, java.math.BigDecimal::add));
+            model.addAttribute("reportTitle", "Procurement Log Report");
+        } catch (Exception e) {
+            model.addAttribute("errorMsg", "Could not load Procurement Log: " + e.getMessage());
+            model.addAttribute("orders", Collections.emptyList());
+            model.addAttribute("reportTitle", "Procurement Log Report");
         }
-        if (to == null) {
-            to = LocalDate.now();
-        }
-        LocalDateTime fromDateTime = from.atStartOfDay();
-        LocalDateTime toDateTime = to.plusDays(1).atStartOfDay().minusNanos(1);
-        List<Order> orders = Objects.requireNonNullElse(
-                reportService.getOrdersByStatusAndDate(status, fromDateTime, toDateTime), Collections.emptyList());
-        model.addAttribute("orders", orders);
-        model.addAttribute("statusFilter", status != null ? status : "ALL");
-        model.addAttribute("from", from);
-        model.addAttribute("to", to);
-        model.addAttribute("totalValue", orders.stream()
-                .filter(Objects::nonNull)
-                .map(o -> Objects.requireNonNullElse(o.getTotalPrice(), java.math.BigDecimal.ZERO))
-                .reduce(java.math.BigDecimal.ZERO, java.math.BigDecimal::add));
-        model.addAttribute("reportTitle", "Procurement Log Report");
         return "report_procurement";
     }
 
     /**
      * Report 2 (Member 3): Market Supply Report — active produce with farmer
-     * info. Filter: category (default=ALL), province (default=ALL).
+     * info.Filter: category (default=ALL), province (default=ALL).
+     *
+     * @param category
+     * @param model
+     * @param province
+     * @return
      */
     @GetMapping("/reports/supply")
     public String reportSupply(
             @RequestParam(required = false) String category,
             @RequestParam(required = false) String province,
             Model model) {
-        List<Produce> listings = Objects.requireNonNullElse(
-                reportService.getProduceByFilter(category, province), Collections.emptyList());
-        model.addAttribute("listings", listings);
-        model.addAttribute("categoryFilter", category != null ? category : "ALL");
-        model.addAttribute("provinceFilter", province != null ? province : "ALL");
-        model.addAttribute("reportTitle", "Market Supply Report");
-        model.addAttribute("totalQty", listings.stream()
-                .filter(Objects::nonNull)
-                .mapToInt(p -> p.getQuantityAvailable() != null ? p.getQuantityAvailable() : 0).sum());
+        try {
+            List<Produce> listings = Objects.requireNonNullElse(
+                    reportService.getProduceByFilter(category, province), Collections.emptyList());
+            model.addAttribute("listings", listings);
+            model.addAttribute("categoryFilter", category != null ? category : "ALL");
+            model.addAttribute("provinceFilter", province != null ? province : "ALL");
+            model.addAttribute("reportTitle", "Market Supply Report");
+            model.addAttribute("totalQty", listings.stream()
+                    .filter(Objects::nonNull)
+                    .mapToInt(p -> p.getQuantityAvailable() != null ? p.getQuantityAvailable() : 0).sum());
+        } catch (Exception e) {
+            model.addAttribute("errorMsg", "Could not load Market Supply Report: " + e.getMessage());
+            model.addAttribute("listings", Collections.emptyList());
+            model.addAttribute("reportTitle", "Market Supply Report");
+        }
         return "report_supply";
     }
 
     /**
      * Report 3 (Member 2): Farmer Performance Report — farmer + their listings
-     * + order counts. Filter: verified status (default=VERIFIED), province
+     * + order counts.Filter: verified status (default=VERIFIED), province
      * (default=ALL).
+     *
+     * @param verifiedOnly
+     * @param model
+     * @param province
+     * @return
      */
     @GetMapping("/reports/farmers")
     public String reportFarmers(
             @RequestParam(required = false, defaultValue = "false") boolean verifiedOnly,
             @RequestParam(required = false) String province,
             Model model) {
-        List<User> farmers = Objects.requireNonNullElse(
-                reportService.getFarmerReport(verifiedOnly, province), Collections.emptyList());
-        List<Produce> listings = Objects.requireNonNullElse(
-                reportService.getAllActiveListings(), Collections.emptyList());
-        List<Order> orders = Objects.requireNonNullElse(
-                reportService.getAllOrders(), Collections.emptyList());
-        Map<Long, Long> listingCounts = listings.stream()
-                .filter(Objects::nonNull)
-                .filter(p -> p.getFarmer() != null && p.getFarmer().getId() != null)
-                .collect(Collectors.groupingBy(p -> p.getFarmer().getId(), Collectors.counting()));
-        Map<Long, Long> orderCounts = orders.stream()
-                .filter(Objects::nonNull)
-                .filter(o -> o.getProduce() != null && o.getProduce().getFarmer() != null
-                && o.getProduce().getFarmer().getId() != null)
-                .collect(Collectors.groupingBy(o -> o.getProduce().getFarmer().getId(), Collectors.counting()));
-        model.addAttribute("farmers", farmers);
-        model.addAttribute("listingCounts", listingCounts);
-        model.addAttribute("orderCounts", orderCounts);
-        model.addAttribute("verifiedOnly", verifiedOnly);
-        model.addAttribute("provinceFilter", province != null ? province : "ALL");
-        model.addAttribute("reportTitle", "Farmer Performance Report");
+        try {
+            List<User> farmers = Objects.requireNonNullElse(
+                    reportService.getFarmerReport(verifiedOnly, province), Collections.emptyList());
+            List<Produce> listings = Objects.requireNonNullElse(
+                    reportService.getAllActiveListings(), Collections.emptyList());
+            List<Order> orders = Objects.requireNonNullElse(
+                    reportService.getAllOrders(), Collections.emptyList());
+            Map<Long, Long> listingCounts = listings.stream()
+                    .filter(Objects::nonNull)
+                    .filter(p -> p.getFarmer() != null && p.getFarmer().getId() != null)
+                    .collect(Collectors.groupingBy(p -> p.getFarmer().getId(), Collectors.counting()));
+            Map<Long, Long> orderCounts = orders.stream()
+                    .filter(Objects::nonNull)
+                    .filter(o -> o.getProduce() != null && o.getProduce().getFarmer() != null
+                    && o.getProduce().getFarmer().getId() != null)
+                    .collect(Collectors.groupingBy(o -> o.getProduce().getFarmer().getId(), Collectors.counting()));
+            model.addAttribute("farmers", farmers);
+            model.addAttribute("listingCounts", listingCounts);
+            model.addAttribute("orderCounts", orderCounts);
+            model.addAttribute("verifiedOnly", verifiedOnly);
+            model.addAttribute("provinceFilter", province != null ? province : "ALL");
+            model.addAttribute("reportTitle", "Farmer Performance Report");
+        } catch (Exception e) {
+            model.addAttribute("errorMsg", "Could not load Farmer Performance Report: " + e.getMessage());
+            model.addAttribute("farmers", Collections.emptyList());
+            model.addAttribute("reportTitle", "Farmer Performance Report");
+        }
         return "report_farmers";
     }
 
     /**
-     * Report 4 (Member 1): Summary Dashboard — management overview. Counts,
-     * totals, averages across all entities. No filter needed — always current.
+     * Report 4 (Member 1): Summary Dashboard — management overview.Counts,
+     * totals, averages across all entities.No filter needed — always current.
+     *
+     * @param model
+     * @return
      */
     @GetMapping("/reports/summary")
     public String reportSummary(Model model) {
-        List<Produce> activeListings = Objects.requireNonNullElse(
-                reportService.getAllActiveListings(), Collections.emptyList());
-        List<Order> recentOrders = Objects.requireNonNullElse(
-                reportService.getRecentOrders(10), Collections.emptyList());
-        List<Produce> topProduce = Objects.requireNonNullElse(
-                reportService.getTopProduceByOrders(5), Collections.emptyList());
-        List<Order> allOrders = Objects.requireNonNullElse(
-                reportService.getAllOrders(), Collections.emptyList());
-        Map<Long, Long> topProduceOrderCounts = allOrders.stream()
-                .filter(Objects::nonNull)
-                .filter(o -> o.getProduce() != null && o.getProduce().getId() != null)
-                .collect(Collectors.groupingBy(o -> o.getProduce().getId(), Collectors.counting()));
-
-        model.addAttribute("totalFarmers", reportService.countFarmers());
-        model.addAttribute("pendingFarmers", reportService.countPending());
-        model.addAttribute("totalListings", activeListings.size());
-        model.addAttribute("totalOrders", reportService.countOrders());
-        model.addAttribute("totalBuyers", reportService.countBuyers());
-        model.addAttribute("recentOrders", recentOrders);
-        model.addAttribute("topProduce", topProduce);
-        model.addAttribute("topProduceOrderCounts", topProduceOrderCounts);
-        model.addAttribute("reportTitle", "Management Summary Report");
+        try {
+            List<Produce> activeListings = Objects.requireNonNullElse(
+                    reportService.getAllActiveListings(), Collections.emptyList());
+            List<Order> recentOrders = Objects.requireNonNullElse(
+                    reportService.getRecentOrders(10), Collections.emptyList());
+            List<Produce> topProduce = Objects.requireNonNullElse(
+                    reportService.getTopProduceByOrders(5), Collections.emptyList());
+            List<Order> allOrders = Objects.requireNonNullElse(
+                    reportService.getAllOrders(), Collections.emptyList());
+            Map<Long, Long> topProduceOrderCounts = allOrders.stream()
+                    .filter(Objects::nonNull)
+                    .filter(o -> o.getProduce() != null && o.getProduce().getId() != null)
+                    .collect(Collectors.groupingBy(o -> o.getProduce().getId(), Collectors.counting()));
+            model.addAttribute("totalFarmers", reportService.countFarmers());
+            model.addAttribute("pendingFarmers", reportService.countPending());
+            model.addAttribute("totalListings", activeListings.size());
+            model.addAttribute("totalOrders", reportService.countOrders());
+            model.addAttribute("totalBuyers", reportService.countBuyers());
+            model.addAttribute("recentOrders", recentOrders);
+            model.addAttribute("topProduce", topProduce);
+            model.addAttribute("topProduceOrderCounts", topProduceOrderCounts);
+            model.addAttribute("reportTitle", "Management Summary Report");
+        } catch (Exception e) {
+            model.addAttribute("errorMsg", "Could not load Management Summary: " + e.getMessage());
+            model.addAttribute("reportTitle", "Management Summary Report");
+        }
         return "report_summary";
     }
 
     /**
      * GET /admin/reports — main reports landing page
+     *
+     * @param auth
+     * @param model
+     * @return
      */
     @GetMapping("/reports")
     public String reportsPage(Authentication auth, Model model) {
-        model.addAttribute("pageUser", auth != null ? auth.getName() : "Admin");
-        model.addAttribute("allOrders", Objects.requireNonNullElse(
-                reportService.getAllOrders(), Collections.emptyList()));
-        model.addAttribute("allListings", Objects.requireNonNullElse(
-                reportService.getAllActiveListings(), Collections.emptyList()));
-        model.addAttribute("verifiedFarmers", Objects.requireNonNullElse(
-                reportService.getVerifiedFarmers(), Collections.emptyList()));
-        model.addAttribute("pendingFarmers", Objects.requireNonNullElse(
-                reportService.getPendingFarmers(), Collections.emptyList()));
-        model.addAttribute("pendingCount", reportService.countPending());
-        model.addAttribute("totalOrders", reportService.countOrders());
-        model.addAttribute("activeFarmers", reportService.countActiveFarmers());
+        try {
+            model.addAttribute("pageUser", auth != null ? auth.getName() : "Admin");
+            model.addAttribute("allOrders", Objects.requireNonNullElse(
+                    reportService.getAllOrders(), Collections.emptyList()));
+            model.addAttribute("allListings", Objects.requireNonNullElse(
+                    reportService.getAllActiveListings(), Collections.emptyList()));
+            model.addAttribute("verifiedFarmers", Objects.requireNonNullElse(
+                    reportService.getVerifiedFarmers(), Collections.emptyList()));
+            model.addAttribute("pendingFarmers", Objects.requireNonNullElse(
+                    reportService.getPendingFarmers(), Collections.emptyList()));
+            model.addAttribute("pendingCount", reportService.countPending());
+            model.addAttribute("totalOrders", reportService.countOrders());
+            model.addAttribute("activeFarmers", reportService.countActiveFarmers());
+        } catch (Exception e) {
+            model.addAttribute("errorMsg", "Could not load reports page: " + e.getMessage());
+            model.addAttribute("pageUser", auth != null ? auth.getName() : "Admin");
+        }
         return "reports";
     }
 }

@@ -24,35 +24,35 @@
 
         <div class="min-h-screen">
             <header style="background:#1b4332;color:#d8f3dc;padding:12px 24px;position:sticky;top:0;z-index:50;box-shadow:0 2px 8px rgba(0,0,0,.2)">
-              <div style="max-width:1200px;margin:auto;display:flex;align-items:center;justify-content:space-between">
-                <div style="display:flex;align-items:center;gap:20px">
-                  <div style="display:flex;align-items:center;gap:8px;font-size:17px;font-weight:600">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="width:22px;height:22px">
-                      <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
-                      <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
-                    </svg>
-                    Local Harvest Connect
-                  </div>
-                  <nav><a class="active" th:href="@{/admin}">Dashboard</a><a th:href="@{/admin/reports}">Reports</a></nav>
-                </div>
-                <div style="display:flex;align-items:center;gap:8px">
-                  <div style="display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border-radius:8px;padding:6px 12px;font-size:13px">
-                    <div style="width:30px;height:30px;background:rgba(255,255,255,.2);border-radius:50%;display:flex;align-items:center;justify-content:center">
-                      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
-                        <circle cx="12" cy="7" r="4"/>
-                      </svg>
+                <div style="max-width:1200px;margin:auto;display:flex;align-items:center;justify-content:space-between">
+                    <div style="display:flex;align-items:center;gap:20px">
+                        <div style="display:flex;align-items:center;gap:8px;font-size:17px;font-weight:600">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="width:22px;height:22px">
+                            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+                            <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+                            </svg>
+                            Local Harvest Connect
+                        </div>
+                        <nav><a class="active" th:href="@{/admin}">Dashboard</a><a th:href="@{/admin/reports}">Reports</a></nav>
                     </div>
-                    <span th:text="${#authentication.name}">User</span>
-                  </div>
-                  <form method="post" th:action="@{/logout}" style="display:inline">
-                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
-                    <button type="submit" class="btn btn-outline" style="height:34px;font-size:12px;padding:0 12px;color:#d8f3dc;border-color:rgba(255,255,255,.3)">
-                      Logout
-                    </button>
-                  </form>
+                    <div style="display:flex;align-items:center;gap:8px">
+                        <div style="display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border-radius:8px;padding:6px 12px;font-size:13px">
+                            <div style="width:30px;height:30px;background:rgba(255,255,255,.2);border-radius:50%;display:flex;align-items:center;justify-content:center">
+                                <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
+                                <circle cx="12" cy="7" r="4"/>
+                                </svg>
+                            </div>
+                            <span th:text="${#authentication.name}">User</span>
+                        </div>
+                        <form method="post" th:action="@{/logout}" style="display:inline">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                            <button type="submit" class="btn btn-outline" style="height:34px;font-size:12px;padding:0 12px;color:#d8f3dc;border-color:rgba(255,255,255,.3)">
+                                Logout
+                            </button>
+                        </form>
+                    </div>
                 </div>
-              </div>
             </header>
             <main>
                 <div class="main-inner">
@@ -169,7 +169,7 @@
                                                    th:href="|https://www.openstreetmap.org/search?query=${farmer.gpsLocation}|"
                                                    target="_blank"
                                                    style="margin-left:6px;font-size:11px;color:#2d6a4f;text-decoration:underline">
-                                                   View on Map
+                                                    View on Map
                                                 </a>
                                             </td>
                                             <td th:text="${farmer.organisationSize != null and !#strings.isEmpty(farmer.organisationSize) ? farmer.organisationSize : '-'}">Farm size</td>
@@ -255,7 +255,7 @@
                                                    th:href="|https://www.openstreetmap.org/search?query=${farmer.gpsLocation}|"
                                                    target="_blank"
                                                    style="margin-left:6px;font-size:11px;color:#2d6a4f;text-decoration:underline">
-                                                   View on Map
+                                                    View on Map
                                                 </a>
                                             </td>
                                             <td th:text="${farmer.organisationSize != null and !#strings.isEmpty(farmer.organisationSize) ? farmer.organisationSize : '-'}">Farm size</td>
@@ -372,68 +372,68 @@
                 </div>
             </main>
             <footer style="background:#1b4332;color:#d8f3dc;padding:16px 24px;text-align:center;font-size:12px;margin-top:auto">
-              <div style="max-width:1200px;margin:auto;display:flex;justify-content:space-between;align-items:center">
-                <span>© 2026 Local Harvest Connect. All rights reserved.</span>
-                <span>Enterprise Agricultural Platform v2.1.0</span>
-              </div>
+                <div style="max-width:1200px;margin:auto;display:flex;justify-content:space-between;align-items:center">
+                    <span>© 2026 Local Harvest Connect. All rights reserved.</span>
+                    <span>Enterprise Agricultural Platform v2.1.0</span>
+                </div>
             </footer>
         </div>
 
         <div class="modal-overlay" id="modal-edit-farmer">
             <div class="modal">
-                <form method="post" th:action="@{/admin/edit}">
+                <form method="post" th:action="@{/admin/edit}" enctype="multipart/form-data">
                     <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
                     <input type="hidden" id="ef-farmer-id" name="farmerId" />
-                <div class="modal-header">
-                    <div class="modal-title">
-                        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />
-                        <path d="m15 5 4 4" />
-                        </svg>
-                        Edit Farmer Details
+                    <div class="modal-header">
+                        <div class="modal-title">
+                            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />
+                            <path d="m15 5 4 4" />
+                            </svg>
+                            Edit Farmer Details
+                        </div>
+                        <button type="button" class="modal-close" onclick="closeModal('modal-edit-farmer')">✕</button>
                     </div>
-                    <button type="button" class="modal-close" onclick="closeModal('modal-edit-farmer')">✕</button>
-                </div>
-                <div class="modal-body">
-                    <div class="modal-form-grid">
-                        <div class="form-group">
-                            <label class="form-label" for="ef-name">Full Name</label>
-                            <input class="form-input" id="ef-name" name="fullName" required maxlength="100" />
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label" for="ef-email">Email Address</label>
-                            <input class="form-input" id="ef-email" name="email" type="email" />
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label" for="ef-phone">Phone Number</label>
-                            <input class="form-input" id="ef-phone" name="phone" />
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label" for="ef-province">Province</label>
-                            <input class="form-input" id="ef-province" name="province" />
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label" for="ef-status">Status</label>
-                            <select class="form-input" id="ef-status" name="status">
-                                <option value="pending">Pending</option>
-                                <option value="approved">Approved</option>
-                                <option value="rejected">Rejected</option>
-                            </select>
-                        </div>
-                        <div class="form-group" style="grid-column: 1 / -1;">
-                            <label class="form-label" for="ef-gps">GPS Coordinates</label>
-                            <div style="display:flex;gap:8px;align-items:center">
-                                <input class="form-input" id="ef-gps" name="gpsLocation" style="font-family:'DM Mono',monospace" placeholder="-25.xxxx, 28.xxxx" />
-                                <button type="button" class="btn btn-outline" onclick="adminGetLocation()" style="height:38px;white-space:nowrap">Use Live GPS</button>
+                    <div class="modal-body">
+                        <div class="modal-form-grid">
+                            <div class="form-group">
+                                <label class="form-label" for="ef-name">Full Name</label>
+                                <input class="form-input" id="ef-name" name="fullName" required maxlength="100" />
                             </div>
-                            <div id="ef-gps-status" style="font-size:12px;margin-top:6px;color:#6b7b6e"></div>
+                            <div class="form-group">
+                                <label class="form-label" for="ef-email">Email Address</label>
+                                <input class="form-input" id="ef-email" name="email" type="email" />
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="ef-phone">Phone Number</label>
+                                <input class="form-input" id="ef-phone" name="phone" />
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="ef-province">Province</label>
+                                <input class="form-input" id="ef-province" name="province" />
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="ef-status">Status</label>
+                                <select class="form-input" id="ef-status" name="status">
+                                    <option value="pending">Pending</option>
+                                    <option value="approved">Approved</option>
+                                    <option value="rejected">Rejected</option>
+                                </select>
+                            </div>
+                            <div class="form-group" style="grid-column: 1 / -1;">
+                                <label class="form-label" for="ef-gps">GPS Coordinates</label>
+                                <div style="display:flex;gap:8px;align-items:center">
+                                    <input class="form-input" id="ef-gps" name="gpsLocation" style="font-family:'DM Mono',monospace" placeholder="-25.xxxx, 28.xxxx" />
+                                    <button type="button" class="btn btn-outline" onclick="adminGetLocation()" style="height:38px;white-space:nowrap">Use Live GPS</button>
+                                </div>
+                                <div id="ef-gps-status" style="font-size:12px;margin-top:6px;color:#6b7b6e"></div>
+                            </div>
                         </div>
                     </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-outline" onclick="closeModal('modal-edit-farmer')">Cancel</button>
-                    <button type="submit" class="btn btn-primary">Save Changes</button>
-                </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline" onclick="closeModal('modal-edit-farmer')">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                    </div>
                 </form>
             </div>
         </div>
@@ -482,43 +482,43 @@
             }
 
             function openEditFarmerSafe(btn) {
-              document.getElementById('ef-farmer-id').value = btn.getAttribute('data-id');
-              document.getElementById('ef-name').value      = btn.getAttribute('data-name');
-              document.getElementById('ef-email').value     = btn.getAttribute('data-email');
-              document.getElementById('ef-phone').value     = btn.getAttribute('data-phone');
-              document.getElementById('ef-province').value  = btn.getAttribute('data-province');
-              document.getElementById('ef-gps').value       = btn.getAttribute('data-gps');
-              document.getElementById('ef-status').value    = btn.getAttribute('data-status');
-              document.getElementById('ef-gps-status').textContent = '';
-              openModal('modal-edit-farmer');
+                document.getElementById('ef-farmer-id').value = btn.getAttribute('data-id');
+                document.getElementById('ef-name').value = btn.getAttribute('data-name');
+                document.getElementById('ef-email').value = btn.getAttribute('data-email');
+                document.getElementById('ef-phone').value = btn.getAttribute('data-phone');
+                document.getElementById('ef-province').value = btn.getAttribute('data-province');
+                document.getElementById('ef-gps').value = btn.getAttribute('data-gps');
+                document.getElementById('ef-status').value = btn.getAttribute('data-status');
+                document.getElementById('ef-gps-status').textContent = '';
+                openModal('modal-edit-farmer');
             }
 
             function adminGetLocation() {
-              var input  = document.getElementById('ef-gps');
-              var status = document.getElementById('ef-gps-status');
-              if (!navigator.geolocation) {
-                status.style.color = '#dc2626';
-                status.textContent = 'Geolocation not supported by your browser.';
-                return;
-              }
-              status.style.color = '#6b7b6e';
-              status.textContent = 'Detecting location…';
-              navigator.geolocation.getCurrentPosition(
-                function(position) {
-                  var lat = position.coords.latitude.toFixed(6);
-                  var lng = position.coords.longitude.toFixed(6);
-                  input.value        = lat + ', ' + lng;
-                  status.style.color = '#16a34a';
-                  status.textContent = '✓ Live location captured: ' + lat + ', ' + lng;
-                },
-                function(error) {
-                  status.style.color = '#dc2626';
-                  status.textContent = error.code === 1
-                    ? 'Permission denied — enter coordinates manually.'
-                    : 'Could not detect location — enter manually.';
-                },
-                { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
-              );
+                var input = document.getElementById('ef-gps');
+                var status = document.getElementById('ef-gps-status');
+                if (!navigator.geolocation) {
+                    status.style.color = '#dc2626';
+                    status.textContent = 'Geolocation not supported by your browser.';
+                    return;
+                }
+                status.style.color = '#6b7b6e';
+                status.textContent = 'Detecting location…';
+                navigator.geolocation.getCurrentPosition(
+                        function (position) {
+                            var lat = position.coords.latitude.toFixed(6);
+                            var lng = position.coords.longitude.toFixed(6);
+                            input.value = lat + ', ' + lng;
+                            status.style.color = '#16a34a';
+                            status.textContent = '✓ Live location captured: ' + lat + ', ' + lng;
+                        },
+                        function (error) {
+                            status.style.color = '#dc2626';
+                            status.textContent = error.code === 1
+                                    ? 'Permission denied — enter coordinates manually.'
+                                    : 'Could not detect location — enter manually.';
+                        },
+                        {enableHighAccuracy: true, timeout: 10000, maximumAge: 0}
+                );
             }
 
             // THE NEW PDF GENERATION SCRIPT
@@ -547,17 +547,17 @@
         </script>
         <div th:replace="~{ai-chat-widget :: chatWidget('admin')}"></div>
         <script>
-          document.addEventListener("DOMContentLoaded", function() {
-            setTimeout(function() {
-              document.querySelectorAll('div').forEach(el => {
-                if (el.style.zIndex === '9999' && el.style.position === 'fixed') {
-                  el.style.transition = 'opacity 0.5s ease';
-                  el.style.opacity = '0';
-                  setTimeout(() => el.remove(), 500);
-                }
-              });
-            }, 4000);
-          });
+            document.addEventListener("DOMContentLoaded", function () {
+                setTimeout(function () {
+                    document.querySelectorAll('div').forEach(el => {
+                        if (el.style.zIndex === '9999' && el.style.position === 'fixed') {
+                            el.style.transition = 'opacity 0.5s ease';
+                            el.style.opacity = '0';
+                            setTimeout(() => el.remove(), 500);
+                        }
+                    });
+                }, 4000);
+            });
         </script>
-</body>
+    </body>
 </html>

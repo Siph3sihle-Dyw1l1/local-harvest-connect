@@ -3,13 +3,14 @@ package com.localharvestconnect.models;
 import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 /**
- * Represents a procurement order placed by a Buyer.
- * Maps to the 'orders' table.
+ * Represents a procurement order placed by a Buyer. Maps to the 'orders' table.
  */
 @Entity
 @Table(name = "orders")
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler", "produce"})
 public class Order {
 
     @Id
@@ -33,13 +34,16 @@ public class Order {
     @Column(nullable = false)
     private OrderStatus status = OrderStatus.PENDING;
 
-    private LocalDateTime orderDate    = LocalDateTime.now();
+    private LocalDateTime orderDate = LocalDateTime.now();
     private LocalDateTime responseDate;
 
-    public enum OrderStatus { PENDING, APPROVED, REJECTED, FULFILLED }
+    public enum OrderStatus {
+        PENDING, APPROVED, REJECTED, FULFILLED
+    }
 
     // ── Constructors ──────────────────────────────────────────────────────────
-    public Order() {}
+    public Order() {
+    }
 
     public Order(User buyer, Produce produce, Integer qty, BigDecimal total) {
         this.buyer = buyer;
@@ -49,18 +53,59 @@ public class Order {
     }
 
     // ── Getters & Setters ─────────────────────────────────────────────────────
-    public Long getId()                        { return id; }
-    public User getBuyer()                     { return buyer; }
-    public void setBuyer(User v)               { this.buyer = v; }
-    public Produce getProduce()                { return produce; }
-    public void setProduce(Produce v)          { this.produce = v; }
-    public Integer getQuantityRequested()      { return quantityRequested; }
-    public void setQuantityRequested(Integer v){ this.quantityRequested = v; }
-    public BigDecimal getTotalPrice()          { return totalPrice; }
-    public void setTotalPrice(BigDecimal v)    { this.totalPrice = v; }
-    public OrderStatus getStatus()             { return status; }
-    public void setStatus(OrderStatus v)       { this.status = v; }
-    public LocalDateTime getOrderDate()        { return orderDate; }
-    public LocalDateTime getResponseDate()     { return responseDate; }
-    public void setResponseDate(LocalDateTime v){ this.responseDate = v; }
+    public Long getId() {
+        return id;
+    }
+
+    public User getBuyer() {
+        return buyer;
+    }
+
+    public void setBuyer(User v) {
+        this.buyer = v;
+    }
+
+    public Produce getProduce() {
+        return produce;
+    }
+
+    public void setProduce(Produce v) {
+        this.produce = v;
+    }
+
+    public Integer getQuantityRequested() {
+        return quantityRequested;
+    }
+
+    public void setQuantityRequested(Integer v) {
+        this.quantityRequested = v;
+    }
+
+    public BigDecimal getTotalPrice() {
+        return totalPrice;
+    }
+
+    public void setTotalPrice(BigDecimal v) {
+        this.totalPrice = v;
+    }
+
+    public OrderStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(OrderStatus v) {
+        this.status = v;
+    }
+
+    public LocalDateTime getOrderDate() {
+        return orderDate;
+    }
+
+    public LocalDateTime getResponseDate() {
+        return responseDate;
+    }
+
+    public void setResponseDate(LocalDateTime v) {
+        this.responseDate = v;
+    }
 }

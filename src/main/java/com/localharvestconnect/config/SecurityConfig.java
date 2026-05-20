@@ -24,7 +24,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                 // ── Public access ──────────────────────────────────────────
                 .requestMatchers(
-                        "/login", "/register", "/setup",
+                        "/", "/login", "/register", "/setup",
                         "/css/**", "/js/**", "/img/**",
                         "/h2-console/**", "/error"
                 ).permitAll()
@@ -77,7 +77,7 @@ public class SecurityConfig {
                 )
                 // Allow H2 console frames (dev only)
                 .csrf(csrf -> csrf
-                .ignoringRequestMatchers("/h2-console/**", "/api/chat")
+                .ignoringRequestMatchers("/h2-console/**", "/api/ai/**")
                 )
                 .headers(headers -> headers
                 .frameOptions(frame -> frame.sameOrigin())

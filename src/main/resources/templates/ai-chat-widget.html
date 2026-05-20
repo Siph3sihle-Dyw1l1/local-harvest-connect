@@ -23,8 +23,6 @@
 <html xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
     <body>
-        <div th:if="${successMsg}" class="toast-success" th:text="${successMsg}"></div>
-        <div th:if="${errorMsg}" class="toast-error" th:text="${errorMsg}"></div>
 
         <!-- ═══ CHAT WIDGET FRAGMENT ═══════════════════════════════════════════ -->
     <th:block th:fragment="chatWidget(page)">
@@ -92,7 +90,7 @@
                        autocomplete="off"
                        maxlength="500"
                        onkeydown="if (event.key === 'Enter')
-                         lhcChatSend()" />
+                                   lhcChatSend()" />
                 <button id="lhc-send-btn" onclick="lhcChatSend()" aria-label="Send message">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                          fill="none" stroke="currentColor" stroke-width="2"
@@ -445,7 +443,7 @@
         </script>
 
     </th:block>
-    <!-- ═══ END CHAT WIDGET FRAGMENT ════════════════════════════════════════ -->
+    <!-- ═══ END CHAT WIDGET FRAGMENT ════════════════════════════════════════ 
 
             <footer style="background:#1b4332;color:#d8f3dc;padding:16px 24px;text-align:center;font-size:12px;margin-top:auto">
               <div style="max-width:1200px;margin:auto;display:flex;justify-content:space-between;align-items:center">
@@ -476,6 +474,6 @@
               });
             }, 5000);
           });
-        </script>
+        </script>-->
 </body>
 </html>

@@ -23,13 +23,13 @@
         <div th:if="${successMsg}" class="toast-success" th:text="${successMsg}"></div>
         <div th:if="${errorMsg}" class="toast-error" th:text="${errorMsg}"></div>
         <div class="min-h-screen" style="background:#f0f4f0;min-height:100vh">            <header style="background:#1b4332;color:#d8f3dc;padding:12px 24px;box-shadow:0 2px 8px rgba(0,0,0,.2)">
-              <div style="max-width:1200px;margin:auto;display:flex;align-items:center;gap:8px;font-size:17px;font-weight:600">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="width:22px;height:22px">
-                  <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
-                  <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
-                </svg>
-                Local Harvest Connect
-              </div>
+                <div style="max-width:1200px;margin:auto;display:flex;align-items:center;gap:8px;font-size:17px;font-weight:600">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="width:22px;height:22px">
+                    <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+                    <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+                    </svg>
+                    Local Harvest Connect
+                </div>
             </header>
 
             <div class="register-wrap" style="display:block;padding:0 24px 32px">
@@ -73,7 +73,11 @@
                             </div>
                             <div class="form-group">
                                 <label class="form-label">Confirm Password *</label>
-                                <input type="password" class="form-input" id="reg-confirm" placeholder="Repeat your password" />
+                                <input type="password" class="form-input"
+                                       id="reg-confirm"
+                                       data-role="confirm-only"
+                                       placeholder="Repeat your password"
+                                       autocomplete="new-password"/>
                             </div>
                         </div>
 
@@ -129,117 +133,134 @@
                 </div>
             </div>
             <footer style="background:#1b4332;color:#d8f3dc;padding:16px 24px;text-align:center;font-size:12px;margin-top:auto">
-              <div style="max-width:1200px;margin:auto;display:flex;justify-content:space-between;align-items:center">
-                <span>© 2026 Local Harvest Connect. All rights reserved.</span>
-                <span>Enterprise Agricultural Platform v2.1.0</span>
-              </div>
+                <div style="max-width:1200px;margin:auto;display:flex;justify-content:space-between;align-items:center">
+                    <span>© 2026 Local Harvest Connect. All rights reserved.</span>
+                    <span>Enterprise Agricultural Platform v2.1.0</span>
+                </div>
             </footer>
         </div>
 
         <script th:src="@{/js/app.js}"></script>
 
         <script>
-function validateRegisterForm() {
-  var error = document.getElementById('reg-error');
-  error.style.display = 'none';
+            function validateRegisterForm() {
+                var error = document.getElementById('reg-error');
+                error.style.display = 'none';
 
-  var fullName = document.querySelector('[name="fullName"]').value.trim();
-  var username = document.querySelector('[name="username"]').value.trim();
-  var password = document.getElementById('reg-password').value;
-  var confirm  = document.getElementById('reg-confirm').value;
-  var email    = document.querySelector('[name="email"]').value.trim();
-  var phone    = document.querySelector('[name="phone"]').value.trim();
-  var terms    = document.getElementById('reg-terms').checked;
+                var fullName = document.querySelector('[name="fullName"]').value.trim();
+                var username = document.querySelector('[name="username"]').value.trim();
+                var password = document.getElementById('reg-password').value;
+                var confirm = document.getElementById('reg-confirm').value;
+                var email = document.querySelector('[name="email"]').value.trim();
+                var phone = document.querySelector('[name="phone"]').value.trim();
+                var terms = document.getElementById('reg-terms').checked;
 
-  if (!fullName) { showRegError('Full name is required.'); return false; }
-  if (username.length < 4) { showRegError('Username must be at least 4 characters.'); return false; }
-  if (password.length < 8) { showRegError('Password must be at least 8 characters.'); return false; }
-  if (password !== confirm) { showRegError('Passwords do not match.'); return false; }
-  if (!email.includes('@')) { showRegError('Please enter a valid email address.'); return false; }
-  if (phone.length < 10) { showRegError('Phone number must be at least 10 digits.'); return false; }
-  if (!terms) { showRegError('You must agree to the Terms of Service.'); return false; }
-  return true;
-}
-
-function showRegError(msg) {
-  var el = document.getElementById('reg-error');
-  el.textContent = msg;
-  el.style.display = 'block';
-  el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-}
-
-function registerGetLocation() {
-  var btn = document.getElementById('btn-get-location');
-  var input = document.getElementById('reg-gps');
-  var status = document.getElementById('reg-gps-status');
-
-  if (!navigator.geolocation) {
-    status.style.color = '#dc2626';
-    status.textContent = 'Geolocation is not supported by your browser.';
-    return;
-  }
-
-  btn.disabled = true;
-  btn.textContent = 'Detecting…';
-  status.style.color = '#6b7b6e';
-  status.textContent = 'Requesting location permission…';
-
-  navigator.geolocation.getCurrentPosition(
-    function(position) {
-      var lat = position.coords.latitude.toFixed(6);
-      var lng = position.coords.longitude.toFixed(6);
-      input.value = lat + ', ' + lng;
-      status.style.color = '#16a34a';
-      status.textContent = '✓ Location captured: ' + lat + ', ' + lng;
-      btn.disabled = false;
-      btn.textContent = '✓ Location Set';
-    },
-    function(error) {
-      status.style.color = '#dc2626';
-      switch(error.code) {
-        case error.PERMISSION_DENIED:
-          status.textContent = 'Permission denied. Allow location access and try again.';
-          break;
-        case error.POSITION_UNAVAILABLE:
-          status.textContent = 'Location unavailable. Enter coordinates manually.';
-          input.removeAttribute('readonly');
-          input.placeholder = '-25.xxxx, 28.xxxx';
-          break;
-        default:
-          status.textContent = 'Could not get location. Enter coordinates manually.';
-          input.removeAttribute('readonly');
-      }
-      btn.disabled = false;
-      btn.textContent = 'Get My Location';
-    },
-    { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
-  );
-}
-        </script>
-            <script>
-          document.addEventListener("DOMContentLoaded", function() {
-            setTimeout(function() {
-              let successToast = document.querySelector('div[th\\:if="${successMsg}"]');
-              let errorToast = document.querySelector('div[th\\:if="${errorMsg}"]');
-              let paramErrorToast = document.querySelector('div[th\\:if="${param.error or errorMsg}"]');
-              void successToast;
-              void errorToast;
-              void paramErrorToast;
-
-              document.querySelectorAll('div').forEach(function(el) {
-                var style = window.getComputedStyle(el);
-                var isFlashToast = el.classList.contains('toast-success')
-                  || el.classList.contains('toast-error')
-                  || (style.zIndex === '9999' && style.position === 'fixed');
-                if (isFlashToast) {
-                  el.style.transition = 'opacity 0.5s ease';
-                  el.style.opacity = '0';
-                  setTimeout(function() { el.remove(); }, 500);
+                if (!fullName) {
+                    showRegError('Full name is required.');
+                    return false;
                 }
-              });
-            }, 5000);
-          });
+                if (username.length < 4) {
+                    showRegError('Username must be at least 4 characters.');
+                    return false;
+                }
+                if (password.length < 8) {
+                    showRegError('Password must be at least 8 characters.');
+                    return false;
+                }
+                if (password !== confirm) {
+                    showRegError('Passwords do not match.');
+                    return false;
+                }
+                if (!email.includes('@')) {
+                    showRegError('Please enter a valid email address.');
+                    return false;
+                }
+                if (phone.length < 10) {
+                    showRegError('Phone number must be at least 10 digits.');
+                    return false;
+                }
+                if (!terms) {
+                    showRegError('You must agree to the Terms of Service.');
+                    return false;
+                }
+                return true;
+            }
+
+            function showRegError(msg) {
+                var el = document.getElementById('reg-error');
+                el.textContent = msg;
+                el.style.display = 'block';
+                el.scrollIntoView({behavior: 'smooth', block: 'center'});
+            }
+
+            function registerGetLocation() {
+                var btn = document.getElementById('btn-get-location');
+                var input = document.getElementById('reg-gps');
+                var status = document.getElementById('reg-gps-status');
+
+                if (!navigator.geolocation) {
+                    status.style.color = '#dc2626';
+                    status.textContent = 'Geolocation is not supported by your browser.';
+                    return;
+                }
+
+                btn.disabled = true;
+                btn.textContent = 'Detecting…';
+                status.style.color = '#6b7b6e';
+                status.textContent = 'Requesting location permission…';
+
+                navigator.geolocation.getCurrentPosition(
+                        function (position) {
+                            var lat = position.coords.latitude.toFixed(6);
+                            var lng = position.coords.longitude.toFixed(6);
+                            input.value = lat + ', ' + lng;
+                            status.style.color = '#16a34a';
+                            status.textContent = '✓ Location captured: ' + lat + ', ' + lng;
+                            btn.disabled = false;
+                            btn.textContent = '✓ Location Set';
+                        },
+                        function (error) {
+                            status.style.color = '#dc2626';
+                            switch (error.code) {
+                                case error.PERMISSION_DENIED:
+                                    status.textContent = 'Permission denied. Allow location access and try again.';
+                                    break;
+                                case error.POSITION_UNAVAILABLE:
+                                    status.textContent = 'Location unavailable. Enter coordinates manually.';
+                                    input.removeAttribute('readonly');
+                                    input.placeholder = '-25.xxxx, 28.xxxx';
+                                    break;
+                                default:
+                                    status.textContent = 'Could not get location. Enter coordinates manually.';
+                                    input.removeAttribute('readonly');
+                            }
+                            btn.disabled = false;
+                            btn.textContent = 'Get My Location';
+                        },
+                        {enableHighAccuracy: true, timeout: 10000, maximumAge: 0}
+                );
+            }
         </script>
-</body>
+        <script>
+            document.addEventListener("DOMContentLoaded", function () {
+                setTimeout(function () {
+
+                    document.querySelectorAll('div').forEach(function (el) {
+                        var style = window.getComputedStyle(el);
+                        var isFlashToast = el.classList.contains('toast-success')
+                                || el.classList.contains('toast-error')
+                                || (style.zIndex === '9999' && style.position === 'fixed');
+                        if (isFlashToast) {
+                            el.style.transition = 'opacity 0.5s ease';
+                            el.style.opacity = '0';
+                            setTimeout(function () {
+                                el.remove();
+                            }, 500);
+                        }
+                    });
+                }, 5000);
+            });
+        </script>
+    </body>
 
 </html>

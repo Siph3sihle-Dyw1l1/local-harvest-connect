@@ -1,5 +1,6 @@
 # Secrets & Environment Variables
 env.properties
+google-service-account.json
 
 # Spring Boot Standard 
 HELP.md

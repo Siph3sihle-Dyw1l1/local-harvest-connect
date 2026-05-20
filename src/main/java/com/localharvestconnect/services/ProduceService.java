@@ -8,11 +8,9 @@ import com.localharvestconnect.repositories.ProduceRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.File;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.util.List;
-import java.util.UUID;
 
 /**
  * ProduceService — Orchestration layer for produce listings. Handles photo
@@ -25,62 +23,81 @@ public class ProduceService {
     private final ProduceEJB produceEJB;
     private final AIPricingEJB aiPricingEJB;
     private final ProduceRepository produceRepository;
-
-    // Upload directory — set to your server's static folder
-    private static final String UPLOAD_DIR
-            = System.getProperty("user.home") + "/lhc-uploads/";
+    private final GoogleDriveService googleDriveService;
 
     public ProduceService(ProduceEJB produceEJB, AIPricingEJB aiPricingEJB,
-            ProduceRepository produceRepository) {
+            ProduceRepository produceRepository, GoogleDriveService googleDriveService) {
         this.produceEJB = produceEJB;
         this.aiPricingEJB = aiPricingEJB;
         this.produceRepository = produceRepository;
+        this.googleDriveService = googleDriveService;
     }
 
     /**
-     * Create a new listing with optional photo upload. 1. Save photo to disk,
-     * get URL 2. Get AI price suggestion 3. Call ProduceEJB to INSERT into DB
+     * Create a new listing with optional photo upload.1.Save photo to disk, get
+     * URL 2.Get AI price suggestion 3.Call ProduceEJB to INSERT into DB
+     *
+     * @param farmer
+     * @param cropName
+     * @param category
+     * @param grade
+     * @param weightKg
+     * @param qty
+     * @param price
+     * @param photo
+     * @param location
+     * @return
+     * @throws java.io.IOException
      */
     public Produce createListing(User farmer, String cropName, String category,
-            String grade, Integer qty, BigDecimal price,
+            String grade, Integer weightKg, Integer qty, BigDecimal price,
             MultipartFile photo, String location) throws IOException {
         // Handle photo upload
         String photoUrl = "/static/img/default-produce.jpg";
         if (photo != null && !photo.isEmpty()) {
-            String filename = UUID.randomUUID() + "_" + photo.getOriginalFilename();
-            File dest = new File(UPLOAD_DIR + filename);
-            dest.getParentFile().mkdirs();
-            photo.transferTo(dest);
-            photoUrl = "/uploads/" + filename;
+            photoUrl = googleDriveService.uploadImage(photo);
         }
 
         // Get AI price suggestion
-        BigDecimal aiPrice = aiPricingEJB.suggestPrice(cropName, grade != null ? grade : "B",
-                qty != null ? qty : 100, location != null ? location : "");
+        BigDecimal aiPrice = aiPricingEJB.suggestPrice(
+                cropName,
+                grade != null ? grade : "B",
+                weightKg != null ? weightKg : 100, // ← correct parameter
+                location != null ? location : ""
+        );
 
         return produceEJB.createListing(farmer, cropName, category, grade,
-                qty, qty, price, aiPrice, photoUrl, location);
+                weightKg, qty, price, aiPrice, photoUrl, location);
     }
 
     /**
      * Update an existing listing
+     *
+     * @param id
+     * @param cropName
+     * @param category
+     * @param grade
+     * @param qty
+     * @param price
+     * @param photo
+     * @param location
+     * @return
+     * @throws java.io.IOException
      */
     public Produce updateListing(Long id, String cropName, String category,
             String grade, Integer qty, BigDecimal price, MultipartFile photo,
             String location) throws IOException {
         String photoUrl = null;
         if (photo != null && !photo.isEmpty()) {
-            String filename = UUID.randomUUID() + "_" + photo.getOriginalFilename();
-            File dest = new File(UPLOAD_DIR + filename);
-            dest.getParentFile().mkdirs();
-            photo.transferTo(dest);
-            photoUrl = "/uploads/" + filename;
+            photoUrl = googleDriveService.uploadImage(photo);
         }
         return produceEJB.updateListing(id, cropName, category, grade, qty, price, photoUrl, location);
     }
 
     /**
      * Soft-delete a listing — also removes from marketplace
+     *
+     * @param id
      */
     public void deleteListing(Long id) {
         produceEJB.deleteListing(id);
@@ -88,6 +105,8 @@ public class ProduceService {
 
     /**
      * Marketplace: all active listings
+     *
+     * @return
      */
     public List<Produce> getAllActive() {
         return produceEJB.getAllActive();
@@ -95,6 +114,9 @@ public class ProduceService {
 
     /**
      * Farmer dashboard: own listings
+     *
+     * @param farmer
+     * @return
      */
     public List<Produce> getByFarmer(User farmer) {
         return produceEJB.getByFarmer(farmer);
@@ -102,6 +124,9 @@ public class ProduceService {
 
     /**
      * Marketplace: search by keyword
+     *
+     * @param keyword
+     * @return
      */
     public List<Produce> search(String keyword) {
         return produceRepository.findByCropNameContaining(keyword);
@@ -109,6 +134,9 @@ public class ProduceService {
 
     /**
      * Marketplace: filter by category
+     *
+     * @param category
+     * @return
      */
     public List<Produce> filterByCategory(String category) {
         return produceRepository.findByCategory(category);
@@ -116,6 +144,10 @@ public class ProduceService {
 
     /**
      * Marketplace: filter by price range
+     *
+     * @param min
+     * @param max
+     * @return
      */
     public List<Produce> filterByPrice(BigDecimal min, BigDecimal max) {
         return produceRepository.findByPriceRange(min, max);
@@ -123,6 +155,9 @@ public class ProduceService {
 
     /**
      * Get single produce by id
+     *
+     * @param id
+     * @return
      */
     public Produce findById(Long id) {
         return produceEJB.findById(id)

@@ -17,39 +17,54 @@ public class AuthController {
         this.userService = userService;
     }
 
-    /** GET /login */
+    @GetMapping("/")
+    public String landingPage() {
+        return "index";
+    }
+
+    /**
+     * GET /login
+     */
     @GetMapping("/login")
     public String loginPage(
-            @RequestParam(value = "error",  required = false) String error,
+            @RequestParam(value = "error", required = false) String error,
             @RequestParam(value = "logout", required = false) String logout,
             Model model) {
-        if (error  != null) model.addAttribute("errorMsg",
-                "Invalid username or password. Please try again.");
-        if (logout != null) model.addAttribute("successMsg",
-                "You have been signed out successfully.");
+        if (error != null) {
+            model.addAttribute("errorMsg",
+                    "Invalid username or password. Please try again.");
+        }
+        if (logout != null) {
+            model.addAttribute("successMsg",
+                    "You have been signed out successfully.");
+        }
         return "login";
     }
 
-    /** GET /register */
+    /**
+     * GET /register
+     */
     @GetMapping("/register")
     public String registerPage() {
         return "register";
     }
 
-    /** POST /register */
+    /**
+     * POST /register
+     */
     @PostMapping("/register")
     public String register(
-        @RequestParam String fullName,
-        @RequestParam String username,
-        @RequestParam String password,
-        @RequestParam String email,
-        @RequestParam(required = false) String phone,
-        @RequestParam(required = false) String province,
-        @RequestParam(required = false) String organisationSize,
-        @RequestParam(required = false) String gpsLocation,
-        @RequestParam String role,
-        RedirectAttributes redirect,
-        Model model) {
+            @RequestParam String fullName,
+            @RequestParam String username,
+            @RequestParam String password,
+            @RequestParam String email,
+            @RequestParam(required = false) String phone,
+            @RequestParam(required = false) String province,
+            @RequestParam(required = false) String organisationSize,
+            @RequestParam(required = false) String gpsLocation,
+            @RequestParam String role,
+            RedirectAttributes redirect,
+            Model model) {
 
         try {
             User.Role userRole = User.Role.valueOf(role.toUpperCase());
@@ -60,7 +75,7 @@ public class AuthController {
                 User saved = userService.findByUsername(username);
                 userService.updateGpsLocation(saved.getId(), gpsLocation);
             }
-            
+
             redirect.addFlashAttribute("successMsg", "Account created! Please log in.");
             return "redirect:/login";
         } catch (IllegalArgumentException e) {
@@ -72,20 +87,30 @@ public class AuthController {
         }
     }
 
-    /** GET /dashboard - redirect by role after login */
+    /**
+     * GET /dashboard - redirect by role after login
+     */
     @GetMapping("/dashboard")
     public String dashboard(Authentication auth) {
-        if (auth == null) return "redirect:/login";
-        if (auth.getAuthorities() == null) return "redirect:/login";
+        if (auth == null) {
+            return "redirect:/login";
+        }
+        if (auth.getAuthorities() == null) {
+            return "redirect:/login";
+        }
         String role = auth.getAuthorities().stream()
                 .findFirst()
                 .map(authority -> authority.getAuthority())
                 .orElse("");
         return switch (role) {
-            case "ROLE_ADMIN"  -> "redirect:/admin";
-            case "ROLE_FARMER" -> "redirect:/farmer/listings";
-            case "ROLE_BUYER"  -> "redirect:/marketplace";
-            default            -> "redirect:/login";
+            case "ROLE_ADMIN" ->
+                "redirect:/admin";
+            case "ROLE_FARMER" ->
+                "redirect:/farmer/listings";
+            case "ROLE_BUYER" ->
+                "redirect:/marketplace";
+            default ->
+                "redirect:/login";
         };
     }
 }

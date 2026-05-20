@@ -65,12 +65,17 @@ public class FarmerController {
 
     /**
      * GET /farmer/listings
+     *
+     * @param auth
+     * @param model
+     * @return
      */
     @GetMapping("/listings")
     public String listingsPage(Authentication auth, Model model) {
         User farmer = currentUser(auth);
         List<Produce> listings = Objects.requireNonNullElse(
-                produceService.getByFarmer(farmer), Collections.emptyList());
+                produceService.getByFarmer(farmer), Collections.<Produce>emptyList())
+                .stream().filter(p -> p != null && p.isActive()).toList();
         long activeCount = listings.stream().filter(Objects::nonNull).filter(Produce::isActive).count();
         long pendingOrders = orderService.countPendingForFarmer(farmer);
         BigDecimal estRevenue = listings.stream()
@@ -92,12 +97,25 @@ public class FarmerController {
 
     /**
      * POST /farmer/listings/add
+     *
+     * @param cropName
+     * @param category
+     * @param grade
+     * @param weightKg
+     * @param quantity
+     * @param price
+     * @param location
+     * @param image
+     * @param auth
+     * @param redirect
+     * @return
      */
     @PostMapping("/listings/add")
     public String addListing(
             @RequestParam(required = false) String cropName,
             @RequestParam(required = false, defaultValue = "Vegetables") String category,
             @RequestParam(required = false, defaultValue = "B") String grade,
+            @RequestParam(required = false, defaultValue = "100") Integer weightKg,
             @RequestParam(value = "quantity", required = false) Integer quantity, // FIX: Mapped to HTML 'quantity'
             @RequestParam(required = false) BigDecimal price,
             @RequestParam(required = false) String location,
@@ -108,7 +126,7 @@ public class FarmerController {
             validateAddListingFields(cropName, price, quantity);
             User farmer = currentUser(auth);
             produceService.createListing(farmer, cropName.trim(), category, grade,
-                    quantity, price, image, location);
+                    weightKg, quantity, price, image, location);
             redirect.addFlashAttribute("successMsg", "\"" + cropName.trim() + "\" listed successfully!");
         } catch (IllegalArgumentException | IllegalStateException e) {
             redirect.addFlashAttribute("errorMsg", e.getMessage());
@@ -117,8 +135,21 @@ public class FarmerController {
         }
         return "redirect:/farmer/listings";
     }
+
     /**
      * POST /farmer/listings/edit
+     *
+     * @param id
+     * @param cropName
+     * @param category
+     * @param grade
+     * @param weightKg
+     * @param quantity
+     * @param price
+     * @param location
+     * @param image
+     * @param redirect
+     * @return
      */
     @PostMapping("/listings/edit")
     public String editListing(
@@ -126,6 +157,7 @@ public class FarmerController {
             @RequestParam(required = false) String cropName,
             @RequestParam(required = false, defaultValue = "Vegetables") String category,
             @RequestParam(required = false, defaultValue = "B") String grade,
+            @RequestParam(required = false, defaultValue = "100") Integer weightKg,
             @RequestParam(value = "quantity", required = false) Integer quantity, // FIX: Mapped to HTML 'quantity'
             @RequestParam(required = false) BigDecimal price,
             @RequestParam(required = false) String location,
@@ -161,6 +193,11 @@ public class FarmerController {
 
     /**
      * POST /farmer/listings/delete
+     *
+     * @param id
+     * @param auth
+     * @param redirect
+     * @return
      */
     @PostMapping("/listings/delete")
     public String deleteListing(@RequestParam(required = false) Long id,
@@ -189,6 +226,10 @@ public class FarmerController {
 
     /**
      * GET /farmer/orders
+     *
+     * @param auth
+     * @param model
+     * @return
      */
     @GetMapping("/orders")
     public String ordersPage(Authentication auth, Model model) {
@@ -203,6 +244,10 @@ public class FarmerController {
 
     /**
      * POST /farmer/orders/approve
+     *
+     * @param orderId
+     * @param redirect
+     * @return
      */
     @PostMapping("/orders/approve")
     public String approveOrder(@RequestParam(required = false) Long orderId,
@@ -222,6 +267,10 @@ public class FarmerController {
 
     /**
      * POST /farmer/orders/reject
+     *
+     * @param orderId
+     * @param redirect
+     * @return
      */
     @PostMapping("/orders/reject")
     public String rejectOrder(@RequestParam(required = false) Long orderId,
@@ -241,12 +290,17 @@ public class FarmerController {
 
     /**
      * GET /farmer/analytics
+     *
+     * @param auth
+     * @param model
+     * @return
      */
     @GetMapping("/analytics")
     public String analyticsPage(Authentication auth, Model model) {
         User farmer = currentUser(auth);
         List<Produce> listings = Objects.requireNonNullElse(
-                produceService.getByFarmer(farmer), Collections.emptyList());
+                produceService.getByFarmer(farmer), Collections.<Produce>emptyList())
+                .stream().filter(p -> p != null && p.isActive()).toList();
         long activeCount = listings.stream().filter(Objects::nonNull).filter(Produce::isActive).count();
         long pendingOrders = orderService.countPendingForFarmer(farmer);
         BigDecimal estRevenue = listings.stream()

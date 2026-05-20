@@ -6,7 +6,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.beans.factory.annotation.Value;
-
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -48,6 +49,10 @@ public class AIChatController {
      * "farmer" | "marketplace" }
      *
      * Returns: { "reply": "assistant response text" }
+     *
+     * @param body
+     * @param auth
+     * @return
      */
     @PostMapping
     public ResponseEntity<?> chat(
@@ -68,9 +73,7 @@ public class AIChatController {
         String fullName = username;
         try {
             User user = userService.findByUsername(username);
-            if (user != null && user.getFullName() != null) {
-                fullName = user.getFullName();
-            }
+
         } catch (RuntimeException ignored) {
             /* use username as fallback */ }
 
@@ -120,7 +123,7 @@ public class AIChatController {
             return ResponseEntity.status(500)
                     .body(Map.of("reply", "\u26A0\uFE0F AI connection failed. Server logs indicate: " + e.getMessage()));
         } catch (Exception e) {
-            e.printStackTrace(); 
+            e.printStackTrace();
             System.err.println("GROQ API CRITICAL FAILURE: " + e.getMessage());
             return ResponseEntity.status(500).body(Map.of("reply", "\u26A0\uFE0F AI connection failed. Server logs indicate: " + e.getMessage()));
         }
@@ -195,23 +198,21 @@ public class AIChatController {
      * from the Groq response. Uses simple string search to avoid pulling in a
      * JSON library.
      */
-    private String extractContent(String json) {
-        String marker = "\"content\":";
-        int idx = json.lastIndexOf(marker);
-        if (idx == -1) {
-            throw new IllegalStateException("Groq JSON parsing error: choices[0].message.content was not found.");
+    private String extractContent(String json) throws Exception {
+        ObjectMapper mapper = new ObjectMapper();
+        JsonNode root = mapper.readTree(json);
+        // Groq error response
+        if (root.has("error")) {
+            String errMsg = root.path("error").path("message").asText("Unknown Groq error");
+            throw new IllegalStateException("Groq API error: " + errMsg);
         }
-        int start = json.indexOf('"', idx + marker.length()) + 1;
-        int end = json.indexOf('"', start);
-        // Handle escaped quotes inside content
-        while (end > 0 && json.charAt(end - 1) == '\\') {
-            end = json.indexOf('"', end + 1);
+        JsonNode content = root
+                .path("choices").get(0)
+                .path("message")
+                .path("content");
+        if (content == null || content.isMissingNode()) {
+            throw new IllegalStateException("Groq JSON: choices[0].message.content not found.");
         }
-        if (start <= 0 || end <= start) {
-            throw new IllegalStateException("Groq JSON parsing error: content string was malformed.");
-        }
-        return json.substring(start, end)
-                .replace("\\n", "\n")
-                .replace("\\\"", "\"");
+        return content.asText();
     }
 }
