@@ -4,7 +4,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.access.AccessDeniedException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.http.ResponseEntity;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
@@ -111,6 +110,33 @@ public class GlobalExceptionHandler {
     }
 
     /**
+     * 404 — Missing static resource.Suppresses favicon.ico/favicon.svg requests
+     * silently.Other missing resources get a proper error page.
+     *
+     * @param ex
+     * @param model
+     * @return
+     */
+    @ExceptionHandler(NoResourceFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public String handleNoResource(NoResourceFoundException ex, Model model) {
+        String path = ex.getResourcePath() != null ? ex.getResourcePath() : "";
+        // Favicon — silent 404, no log noise
+        if (path.contains("favicon")) {
+            model.addAttribute("errorCode", "404 — Not Found");
+            model.addAttribute("errorMessage", "Resource not found.");
+            model.addAttribute("errorDetail", path);
+            return "error";
+        }
+        log.warn("Static resource not found: {}", path);
+        model.addAttribute("errorCode", "404 — Resource Not Found");
+        model.addAttribute("errorMessage",
+                "The page or resource you requested could not be found.");
+        model.addAttribute("errorDetail", "Path: " + path);
+        return "error";
+    }
+
+    /**
      * 500 Catch-all — any unexpected server exception
      *
      * @param ex
@@ -122,8 +148,11 @@ public class GlobalExceptionHandler {
     public String handleGeneral(Exception ex, Model model) {
         log.error("Unhandled exception caught by GlobalExceptionHandler", ex);
         model.addAttribute("errorCode", "500 — Internal Server Error");
-        model.addAttribute("errorMessage", "An unexpected error occurred. Our team has been notified.");
-        model.addAttribute("errorDetail", ex.getClass().getSimpleName() + ": " + ex.getMessage());
+        // Shows real error — change to "Our team has been notified" for production
+        model.addAttribute("errorMessage",
+                ex.getClass().getSimpleName() + ": " + ex.getMessage());
+        model.addAttribute("errorDetail",
+                "Check the Tomcat logs for the full stack trace.");
         return "error";
     }
 

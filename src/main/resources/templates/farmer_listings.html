@@ -122,7 +122,8 @@
                                         <tr th:each="listing : ${listings != null ? listings : T(java.util.Collections).emptyList()}">
                                             <td class="td-mono" th:text="${listing.id}">1</td>
                                             <td>
-                                                <img th:src="${product.photoUrl != null ? product.photoUrl : @{/img/default-produce.jpg}}" th:alt="${listing.cropName != null ? listing.cropName : 'Produce'}" style="width:44px;height:44px;object-fit:cover;border-radius:6px;border:1px solid var(--border)" />
+                                                <img th:src="${listing.photoUrl != null ? listing.photoUrl : '/img/default-produce.jpg'}"
+                                                     th:alt="${listing.cropName != null ? listing.cropName : 'Produce'}" style="width:44px;height:44px;object-fit:cover;border-radius:6px;border:1px solid var(--border)" />
                                             </td>
                                             <td style="font-weight:600" th:text="${listing.cropName != null ? listing.cropName : '-'}">Crop</td>
                                             <td th:text="${listing.category != null ? listing.category : '-'}">Category</td>
@@ -198,7 +199,7 @@
                             </div>
                             <div class="form-group">
                                 <label class="form-label">Grade</label>
-                                <select class="form-input select-input" name="grade" required>
+                                <select class="form-input select-input" id="add-crop-grade" name="grade" required>
                                     <option value="A">A</option>
                                     <option value="B" selected>B</option>
                                     <option value="C">C</option>

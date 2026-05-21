@@ -68,6 +68,16 @@
                                 <input class="form-input" name="phone" placeholder="+27 xx xxx xxxx" minlength="10" maxlength="20" required />
                             </div>
                             <div class="form-group">
+                                <label class="form-label">ID Number *</label>
+                                <input class="form-input"
+                                       id="reg-id-number"
+                                       name="idNumber"
+                                       placeholder="13-digit South African ID number"
+                                       maxlength="13"
+                                       inputmode="numeric"
+                                       required />
+                            </div>
+                            <div class="form-group">
                                 <label class="form-label">Password *</label>
                                 <input type="password" class="form-input" id="reg-password" name="password" placeholder="At least 8 characters" minlength="8" required />
                             </div>
@@ -154,7 +164,12 @@
                 var email = document.querySelector('[name="email"]').value.trim();
                 var phone = document.querySelector('[name="phone"]').value.trim();
                 var terms = document.getElementById('reg-terms').checked;
+                var idNumber = document.getElementById('reg-id-number').value.trim();
 
+                if (!/^\d{13}$/.test(idNumber)) {
+                    showRegError('ID number must be exactly 13 digits (numbers only).');
+                    return false;
+                }
                 if (!fullName) {
                     showRegError('Full name is required.');
                     return false;

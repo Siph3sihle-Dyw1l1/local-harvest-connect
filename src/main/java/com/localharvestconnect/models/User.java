@@ -38,6 +38,9 @@ public class User {
     private String province;
     private String gpsLocation;
     private String idDocument;      // file path or reference
+    // ADD BELOW:
+    @Column(name = "id_number", unique = true, length = 13)
+    private String idNumber;
     private String organisationSize;
 
     @Column(nullable = false)
@@ -138,6 +141,14 @@ public class User {
 
     public void setIdDocument(String v) {
         this.idDocument = v;
+    }
+
+    public String getIdNumber() {
+        return idNumber;
+    }
+
+    public void setIdNumber(String idNumber) {
+        this.idNumber = idNumber;
     }
 
     public String getOrganisationSize() {

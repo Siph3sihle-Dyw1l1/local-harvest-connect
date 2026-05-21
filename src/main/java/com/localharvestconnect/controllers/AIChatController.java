@@ -44,10 +44,19 @@ public class AIChatController {
 
     // Keywords that indicate the farmer wants South African market trend info
     private static final String[] TREND_KEYWORDS = {
+        // Original keywords
         "trending", "popular", "demand", "selling well", "best crop",
         "what should i grow", "what should i sell", "what to grow",
         "what to sell", "most bought", "high demand", "in season",
-        "market trend", "profitable crop", "best vegetable", "best fruit"
+        "market trend", "profitable crop", "best vegetable", "best fruit",
+        // Added — covers real farmer phrasing from actual conversations
+        "suggestion", "suggest", "recommend", "what can i sell",
+        "what can i grow", "what products", "which products", "which crop",
+        "which vegetable", "which fruit", "on demand", "what to plant",
+        "what should i plant", "good crop", "best produce", "what sells",
+        "what's selling", "whats selling", "profitable", "good money",
+        "make money", "earn more", "increase income", "boost sales",
+        "in demand", "popular crop", "popular produce", "hot product"
     };
 
     public AIChatController(UserService userService,
@@ -247,8 +256,15 @@ public class AIChatController {
                 manage existing listings, view incoming buyer orders, \
                 approve or reject orders, and see analytics for their produce. \
                 Help them with pricing strategy, listing best practices, \
-                order management, understanding their analytics, \
-                and South African market trends when asked.
+                order management, and understanding their analytics. \
+                IMPORTANT: If the farmer asks what to sell, what products are popular, \
+                what is in demand, what they should grow, or asks for suggestions — \
+                use your knowledge of South African agricultural markets to give a \
+                helpful, specific answer. Mention specific vegetables, fruits, or crops \
+                in demand at South African retailers (Woolworths, Pick n Pay, Checkers, Spar). \
+                NEVER tell the farmer to check a "Trending Products section on the dashboard" \
+                — that section does not exist. You ARE the source of market trend information. \
+                Answer directly and confidently.
                 """;
             case "marketplace" ->
                 """

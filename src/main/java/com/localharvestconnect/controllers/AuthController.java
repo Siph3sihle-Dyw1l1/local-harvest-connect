@@ -24,6 +24,11 @@ public class AuthController {
 
     /**
      * GET /login
+     *
+     * @param error
+     * @param logout
+     * @param model
+     * @return
      */
     @GetMapping("/login")
     public String loginPage(
@@ -43,6 +48,8 @@ public class AuthController {
 
     /**
      * GET /register
+     *
+     * @return
      */
     @GetMapping("/register")
     public String registerPage() {
@@ -51,6 +58,20 @@ public class AuthController {
 
     /**
      * POST /register
+     *
+     * @param fullName
+     * @param username
+     * @param password
+     * @param email
+     * @param phone
+     * @param province
+     * @param organisationSize
+     * @param idNumber
+     * @param gpsLocation
+     * @param role
+     * @param redirect
+     * @param model
+     * @return
      */
     @PostMapping("/register")
     public String register(
@@ -62,15 +83,16 @@ public class AuthController {
             @RequestParam(required = false) String province,
             @RequestParam(required = false) String organisationSize,
             @RequestParam(required = false) String gpsLocation,
+            @RequestParam(required = false) String idNumber,
             @RequestParam String role,
             RedirectAttributes redirect,
             Model model) {
 
         try {
             User.Role userRole = User.Role.valueOf(role.toUpperCase());
-            userService.register(fullName, username, password, userRole, email, phone, province, organisationSize);
+            userService.register(fullName, username, password, userRole,
+                    email, phone, province, organisationSize, idNumber);
 
-            // After registering, save gpsLocation if provided (Safe update to prevent breaking existing EJB signature)
             if (gpsLocation != null && !gpsLocation.isBlank()) {
                 User saved = userService.findByUsername(username);
                 userService.updateGpsLocation(saved.getId(), gpsLocation);
@@ -89,6 +111,9 @@ public class AuthController {
 
     /**
      * GET /dashboard - redirect by role after login
+     *
+     * @param auth
+     * @return
      */
     @GetMapping("/dashboard")
     public String dashboard(Authentication auth) {

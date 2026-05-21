@@ -54,12 +54,13 @@ public class UserService implements UserDetailsService {
      * @param phone
      * @param province
      * @param orgSize
+     * @param idNumber
      * @return
      */
     public User register(String fullName, String username, String password,
             User.Role role, String email, String phone,
-            String province, String orgSize) {
-        return userEJB.registerUser(fullName, username, password, role, email, phone, province, orgSize);
+            String province, String orgSize, String idNumber) {
+        return userEJB.registerUser(fullName, username, password, role, email, phone, province, orgSize, idNumber);
     }
 
     public User updateGpsLocation(Long userId, String gpsLocation) {
