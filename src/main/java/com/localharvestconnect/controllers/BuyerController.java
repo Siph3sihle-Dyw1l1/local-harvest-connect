@@ -10,11 +10,13 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-
+import org.springframework.web.bind.annotation.ResponseBody;
 import java.math.BigDecimal;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import org.springframework.http.ResponseEntity;
 
 @Controller
 public class BuyerController {
@@ -41,6 +43,14 @@ public class BuyerController {
 
     /**
      * GET /marketplace
+     *
+     * @param search
+     * @param category
+     * @param minPrice
+     * @param maxPrice
+     * @param auth
+     * @param model
+     * @return
      */
     @GetMapping("/marketplace")
     public String marketplace(
@@ -90,6 +100,10 @@ public class BuyerController {
 
     /**
      * GET /orders/cart
+     *
+     * @param auth
+     * @param model
+     * @return
      */
     @GetMapping("/orders/cart")
     public String cartPage(Authentication auth, Model model) {
@@ -107,6 +121,12 @@ public class BuyerController {
 
     /**
      * POST /orders/place
+     *
+     * @param produceId
+     * @param qty
+     * @param auth
+     * @param redirect
+     * @return
      */
     @PostMapping("/orders/place")
     public String placeOrder(
@@ -141,6 +161,10 @@ public class BuyerController {
 
     /**
      * POST /orders/cancel
+     *
+     * @param orderId
+     * @param redirect
+     * @return
      */
     @PostMapping("/orders/cancel")
     public String cancelOrder(@RequestParam(required = false) Long orderId,
@@ -162,6 +186,11 @@ public class BuyerController {
 
     /**
      * GET /orders/history
+     *
+     * @param status
+     * @param auth
+     * @param model
+     * @return
      */
     @GetMapping("/orders/history")
     public String orderHistory(
@@ -173,5 +202,76 @@ public class BuyerController {
         model.addAttribute("orders", orders);
         model.addAttribute("statusFilter", status);
         return "order_request";
+    }
+
+    /**
+     * GET /api/buyer/cart — returns buyer's cart as JSON for the marketplace
+     * modal
+     *
+     * @param auth
+     * @return
+     */
+    /**
+     * GET /api/buyer/cart Returns the buyer's pending cart items as JSON for
+     * the marketplace modal.
+     *
+     * @param auth
+     * @return
+     */
+    @GetMapping("/api/buyer/cart")
+    @ResponseBody
+    public ResponseEntity<List<Map<String, Object>>> getCartJson(Authentication auth) {
+        User buyer = currentUser(auth);
+        List<Order> cart = Objects.requireNonNullElse(
+                orderService.getBuyerCart(buyer), Collections.emptyList());
+
+        List<Map<String, Object>> result = cart.stream().map(o -> {
+            Map<String, Object> item = new java.util.LinkedHashMap<>();
+            item.put("id", o.getId());
+            item.put("cropName", o.getProduce() != null ? o.getProduce().getCropName() : "");
+            item.put("photoUrl", o.getProduce() != null ? o.getProduce().getPhotoUrl() : null);
+            item.put("pricePerKg", o.getProduce() != null ? o.getProduce().getPricePerKg() : 0);
+            item.put("quantity", o.getQuantityRequested());
+            item.put("totalPrice", o.getTotalPrice());
+            item.put("status", o.getStatus() != null ? o.getStatus().name().toLowerCase() : "pending");
+            item.put("farmerName", o.getProduce() != null && o.getProduce().getFarmer() != null
+                    ? o.getProduce().getFarmer().getFullName() : "");
+            return item;
+        }).collect(java.util.stream.Collectors.toList());
+
+        return ResponseEntity.ok(result);
+    }
+
+    /**
+     * GET /api/buyer/orders Returns the buyer's full order history as JSON for
+     * the order tracking modal.
+     *
+     * @param auth
+     * @return
+     */
+    @GetMapping("/api/buyer/orders")
+    @ResponseBody
+    public ResponseEntity<List<Map<String, Object>>> getOrdersJson(Authentication auth) {
+        User buyer = currentUser(auth);
+        // findByBuyer returns ALL statuses — pending, approved, rejected, delivered
+        List<Order> orders = Objects.requireNonNullElse(
+                orderService.getAllBuyerOrders(buyer), Collections.emptyList());
+
+        List<Map<String, Object>> result = orders.stream().map(o -> {
+            Map<String, Object> item = new java.util.LinkedHashMap<>();
+            item.put("id", o.getId());
+            item.put("cropName", o.getProduce() != null ? o.getProduce().getCropName() : "");
+            item.put("photoUrl", o.getProduce() != null ? o.getProduce().getPhotoUrl() : null);
+            item.put("pricePerKg", o.getProduce() != null ? o.getProduce().getPricePerKg() : 0);
+            item.put("quantity", o.getQuantityRequested());
+            item.put("totalPrice", o.getTotalPrice());
+            item.put("status", o.getStatus() != null ? o.getStatus().name().toLowerCase() : "pending");
+            item.put("farmerName", o.getProduce() != null && o.getProduce().getFarmer() != null
+                    ? o.getProduce().getFarmer().getFullName() : "");
+            item.put("orderDate", o.getOrderDate() != null ? o.getOrderDate().toString() : "");
+            return item;
+        }).collect(java.util.stream.Collectors.toList());
+
+        return ResponseEntity.ok(result);
     }
 }

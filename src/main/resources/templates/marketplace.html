@@ -29,16 +29,20 @@
                         <nav>
                             <a th:href="@{/login}">My Account</a>
                             <a class="active" th:href="@{/marketplace}">Marketplace</a>
-                            <a th:href="@{/orders/history}">Orders</a>
+                            <a href="#" onclick="openOrdersModal(); return false;">Orders</a>
                         </nav>
                     </div>
                     <div style="display:flex;align-items:center;gap:8px">
-                        <a th:href="@{/orders/cart}" style="display:flex;align-items:center;gap:6px;color:inherit;text-decoration:none;margin-right:16px;">
+                        <button onclick="openCartModal()"
+                                style="display:flex;align-items:center;gap:6px;color:inherit;text-decoration:none;
+                                margin-right:16px;background:none;border:none;cursor:pointer;padding:0">
                             <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
                             </svg>
-                            <span style="background:#dc2626;color:#fff;border-radius:50%;padding:2px 6px;font-size:11px;font-weight:bold" th:text="${cartCount != null ? cartCount : '0'}">0</span>
-                        </a>
+                            <span id="cart-badge"
+                                  style="background:#dc2626;color:#fff;border-radius:50%;padding:2px 6px;font-size:11px;font-weight:bold"
+                                  th:text="${cartCount != null ? cartCount : '0'}">0</span>
+                        </button>
                         <div style="display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border-radius:8px;padding:6px 12px;font-size:13px">
                             <div style="width:30px;height:30px;background:rgba(255,255,255,.2);border-radius:50%;display:flex;align-items:center;justify-content:center">
                                 <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -167,6 +171,403 @@
                     });
                 }, 4000);
             });
+        </script>
+
+        <!-- ============================================================ -->
+        <!-- CART MODAL                                                    -->
+        <!-- ============================================================ -->
+        <div id="modal-cart"
+             style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;
+             align-items:center;justify-content:center">
+            <div style="background:#fff;border-radius:16px;width:100%;max-width:600px;
+                 margin:24px;max-height:90vh;display:flex;flex-direction:column;
+                 box-shadow:0 8px 40px rgba(0,0,0,.18)">
+
+                <!-- Header -->
+                <div style="display:flex;align-items:center;justify-content:space-between;
+                     padding:20px 24px;border-bottom:1px solid var(--border)">
+                    <div style="display:flex;align-items:center;gap:10px;font-size:17px;font-weight:700">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/>
+                        <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>
+                        </svg>
+                        My Cart
+                    </div>
+                    <button onclick="closeCartModal()"
+                            style="background:none;border:none;cursor:pointer;font-size:20px;color:var(--muted-fg)">✕</button>
+                </div>
+
+                <!-- Body -->
+                <div id="cart-modal-body" style="flex:1;overflow-y:auto;min-height:80px">
+                    <div style="text-align:center;padding:48px 24px;color:var(--muted-fg)">Loading cart...</div>
+                </div>
+
+                <!-- Total -->
+                <div style="padding:14px 24px;border-top:1px solid var(--border);
+                     display:flex;justify-content:space-between;align-items:center">
+                    <span style="font-size:13px;color:var(--muted-fg)">Total</span>
+                    <span id="cart-modal-total"
+                          style="font-size:20px;font-weight:700;color:var(--primary)">R 0.00</span>
+                </div>
+
+                <!-- Footer -->
+                <div style="display:flex;gap:10px;justify-content:flex-end;
+                     padding:16px 24px;border-top:1px solid var(--border)">
+                    <button onclick="closeCartModal()" class="btn btn-outline">Continue Shopping</button>
+                    <button onclick="closeCartModal(); openOrdersModal();" class="btn btn-outline"
+                            style="display:flex;align-items:center;gap:6px">
+                        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path d="M9 12h6"/><path d="M9 16h6"/><path d="M9 8h6"/>
+                        <path d="M5 3a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2z"/>
+                        </svg>
+                        Order History
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- ORDER HISTORY + TRACKING MODAL                               -->
+        <!-- ============================================================ -->
+        <div id="modal-orders"
+             style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;
+             align-items:center;justify-content:center">
+            <div style="background:#fff;border-radius:16px;width:100%;max-width:680px;
+                 margin:24px;max-height:90vh;display:flex;flex-direction:column;
+                 box-shadow:0 8px 40px rgba(0,0,0,.18)">
+
+                <!-- Header -->
+                <div style="display:flex;align-items:center;justify-content:space-between;
+                     padding:20px 24px;border-bottom:1px solid var(--border)">
+                    <div style="display:flex;align-items:center;gap:10px;font-size:17px;font-weight:700">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path d="M9 12h6"/><path d="M9 16h6"/><path d="M9 8h6"/>
+                        <path d="M5 3a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2z"/>
+                        </svg>
+                        My Orders
+                    </div>
+                    <button onclick="closeOrdersModal()"
+                            style="background:none;border:none;cursor:pointer;font-size:20px;color:var(--muted-fg)">✕</button>
+                </div>
+
+                <!-- Body -->
+                <div id="orders-modal-body" style="flex:1;overflow-y:auto;min-height:80px">
+                    <div style="text-align:center;padding:48px 24px;color:var(--muted-fg)">Loading orders...</div>
+                </div>
+
+                <!-- Footer -->
+                <div style="display:flex;gap:10px;justify-content:flex-end;
+                     padding:16px 24px;border-top:1px solid var(--border)">
+                    <button onclick="closeOrdersModal()" class="btn btn-outline">Close</button>
+                    <button onclick="closeOrdersModal(); openCartModal();" class="btn btn-primary"
+                            style="display:flex;align-items:center;gap:6px">
+                        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/>
+                        <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>
+                        </svg>
+                        Go to Cart
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- CART + ORDERS JAVASCRIPT                                      -->
+        <!-- ============================================================ -->
+        <script th:inline="javascript">
+            (function () {
+
+                // ── CSRF (needed for POST cancel) ──────────────────────────────────────
+                const csrfToken = document.querySelector('meta[name="_csrf"]')?.getAttribute('content') || '';
+                const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.getAttribute('content') || 'X-CSRF-TOKEN';
+
+                // ── STATUS HELPERS ─────────────────────────────────────────────────────
+                function statusLabel(status) {
+                    switch (status) {
+                        case 'pending':
+                            return '⏳ Awaiting Farmer Approval';
+                        case 'approved':
+                            return '✅ Approved — Being Prepared';
+                        case 'rejected':
+                            return '❌ Order Cancelled';
+                        case 'delivered':
+                            return '🎉 Delivered';
+                        default:
+                            return '📦 ' + status.charAt(0).toUpperCase() + status.slice(1);
+                    }
+                }
+
+                function statusColor(status) {
+                    switch (status) {
+                        case 'pending':
+                            return {bg: '#fef9c3', color: '#ca8a04'};
+                        case 'approved':
+                            return {bg: '#dbeafe', color: '#1d4ed8'};
+                        case 'rejected':
+                            return {bg: '#fee2e2', color: '#dc2626'};
+                        case 'delivered':
+                            return {bg: '#dcfce7', color: '#16a34a'};
+                        default:
+                            return {bg: '#f1f5f9', color: '#64748b'};
+                    }
+                }
+
+                // ── ORDER TRACKING STEPS ───────────────────────────────────────────────
+                function buildTrackingSteps(status) {
+                    const steps = [
+                        {key: 'pending', label: 'Order Placed', icon: '📋'},
+                        {key: 'approved', label: 'Approved by Farmer', icon: '✅'},
+                        {key: 'preparing', label: 'Being Prepared', icon: '📦'},
+                        {key: 'shipped', label: 'Out for Delivery', icon: '🚚'},
+                        {key: 'delivered', label: 'Delivered', icon: '🎉'},
+                    ];
+
+                    if (status === 'rejected') {
+                        return `
+                        <div style="display:flex;align-items:center;gap:0;padding:12px 8px;
+                                    background:var(--muted);border-radius:10px">
+                            ${buildStep('📋', 'Order Placed', true, false, false)}
+                            ${buildConnector(false)}
+                            ${buildStep('❌', 'Order Cancelled', true, true, true)}
+                        </div>
+                        <div style="margin-top:10px;padding:10px 14px;background:#fee2e2;
+                                    border-radius:8px;font-size:12.5px;color:#dc2626">
+                            <strong>Order could not be fulfilled.</strong>
+                            Please try ordering from another farmer.
+                        </div>`;
+                    }
+
+                    const activeIdx = steps.findIndex(s => s.key === status);
+                    const safeIdx = activeIdx === -1 ? 0 : activeIdx;
+
+                    const stepsHtml = steps.map((s, i) => {
+                        const done = i <= safeIdx;
+                        const active = i === safeIdx;
+                        const connector = i < steps.length - 1 ? buildConnector(done) : '';
+                        return buildStep(s.icon, s.label, done, active, false) + connector;
+                    }).join('');
+
+                    return `<div style="display:flex;align-items:flex-start;gap:0;
+                                    padding:12px 8px;background:var(--muted);border-radius:10px">
+                            ${stepsHtml}
+                        </div>`;
+                }
+
+                function buildStep(icon, label, done, active, cancelled) {
+                    const circleBg = done ? (cancelled ? '#fee2e2' : active ? 'var(--primary)' : 'var(--primary-light,#d8f3dc)') : 'var(--muted)';
+                    const circleBorder = done ? (cancelled ? '#ef4444' : 'var(--primary)') : 'var(--border)';
+                    const labelColor = active ? (cancelled ? '#ef4444' : 'var(--primary)') : done ? 'var(--fg)' : 'var(--muted-fg)';
+                    const fontWeight = active ? '700' : '400';
+                    return `
+                    <div style="display:flex;flex-direction:column;align-items:center;flex:1">
+                        <div style="width:32px;height:32px;border-radius:50%;display:flex;align-items:center;
+                                    justify-content:center;font-size:14px;z-index:1;
+                                    background:${circleBg};border:2px solid ${circleBorder}">
+                            ${icon}
+                        </div>
+                        <div style="font-size:10.5px;margin-top:5px;text-align:center;
+                                    font-weight:${fontWeight};color:${labelColor};line-height:1.3">
+                            ${label}
+                        </div>
+                    </div>`;
+                }
+
+                function buildConnector(done) {
+                    return `<div style="flex:1;height:2px;margin-top:16px;
+                                    background:${done ? 'var(--primary)' : 'var(--border)'}"></div>`;
+                }
+
+                // ── CART MODAL ─────────────────────────────────────────────────────────
+                window.openCartModal = function () {
+                    const modal = document.getElementById('modal-cart');
+                    modal.style.display = 'flex';
+                    document.body.style.overflow = 'hidden';
+                    loadCart();
+                };
+
+                window.closeCartModal = function () {
+                    document.getElementById('modal-cart').style.display = 'none';
+                    document.body.style.overflow = '';
+                };
+
+                function loadCart() {
+                    const body = document.getElementById('cart-modal-body');
+                    const total = document.getElementById('cart-modal-total');
+                    body.innerHTML = '<div style="text-align:center;padding:48px 24px;color:var(--muted-fg)">Loading...</div>';
+
+                    fetch('/api/buyer/cart', {credentials: 'same-origin'})
+                            .then(r => r.json())
+                            .then(items => {
+                                if (!items || items.length === 0) {
+                                    body.innerHTML = `
+                                <div style="text-align:center;padding:48px 24px;color:var(--muted-fg)">
+                                    <svg width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5"
+                                         viewBox="0 0 24 24" style="opacity:.3;display:block;margin:0 auto 12px">
+                                        <circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/>
+                                        <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>
+                                    </svg>
+                                    Your cart is empty
+                                </div>`;
+                                    total.textContent = 'R 0.00';
+                                    return;
+                                }
+
+                                let runningTotal = 0;
+                                body.innerHTML = items.map(item => {
+                                    const price = parseFloat(item.totalPrice) || 0;
+                                    runningTotal += price;
+                                    const sc = statusColor(item.status);
+                                    return `
+                                <div style="display:flex;align-items:center;gap:14px;
+                                            padding:14px 24px;border-bottom:1px solid var(--border)">
+                                    ${item.photoUrl
+                                            ? `<img src="${item.photoUrl}" alt="${item.cropName}"
+                                                style="width:60px;height:60px;object-fit:cover;border-radius:8px;
+                                                       flex-shrink:0;border:1px solid var(--border)">`
+                                            : `<div style="width:60px;height:60px;background:var(--muted);border-radius:8px;
+                                                       flex-shrink:0;display:flex;align-items:center;justify-content:center;
+                                                       font-size:24px">🌱</div>`}
+                                    <div style="flex:1;min-width:0">
+                                        <div style="font-weight:600;font-size:14px">${item.cropName}</div>
+                                        <div style="font-size:12px;color:var(--muted-fg);margin-top:2px">
+                                            ${item.quantity} kg · ${item.farmerName}
+                                        </div>
+                                        <span style="font-size:10px;padding:2px 8px;border-radius:20px;font-weight:600;
+                                                     background:${sc.bg};color:${sc.color}">
+                                            ${statusLabel(item.status)}
+                                        </span>
+                                    </div>
+                                    <div style="font-weight:700;color:var(--primary);font-size:15px;white-space:nowrap">
+                                        R ${price.toFixed(2)}
+                                    </div>
+                                    <button title="Remove from cart"
+                                            onclick="removeFromCart(${item.id})"
+                                            style="background:none;border:none;cursor:pointer;color:#ef4444;padding:6px">
+                                        <svg width="16" height="16" fill="none" stroke="currentColor"
+                                             stroke-width="2" viewBox="0 0 24 24">
+                                            <path d="M10 11v6"/><path d="M14 11v6"/>
+                                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>
+                                            <path d="M3 6h18"/>
+                                            <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                                        </svg>
+                                    </button>
+                                </div>`;
+                                }).join('');
+
+                                total.textContent = 'R ' + runningTotal.toFixed(2);
+                                // Update header badge
+                                document.getElementById('cart-badge').textContent = items.length;
+                            })
+                            .catch(() => {
+                                body.innerHTML = '<div style="padding:24px;color:#dc2626">Failed to load cart. Please refresh.</div>';
+                            });
+                }
+
+                window.removeFromCart = function (orderId) {
+                    const formData = new FormData();
+                    formData.append('orderId', orderId);
+
+                    fetch('/orders/cancel', {
+                        method: 'POST',
+                        credentials: 'same-origin',
+                        headers: {[csrfHeader]: csrfToken},
+                        body: formData
+                    })
+                            .then(r => {
+                                if (r.ok || r.redirected) {
+                                    loadCart(); // reload cart content
+                                } else {
+                                    alert('Could not remove item. Please try again.');
+                                }
+                            })
+                            .catch(() => alert('Network error. Please try again.'));
+                };
+
+                // ── ORDERS MODAL ───────────────────────────────────────────────────────
+                window.openOrdersModal = function () {
+                    const modal = document.getElementById('modal-orders');
+                    modal.style.display = 'flex';
+                    document.body.style.overflow = 'hidden';
+                    loadOrders();
+                };
+
+                window.closeOrdersModal = function () {
+                    document.getElementById('modal-orders').style.display = 'none';
+                    document.body.style.overflow = '';
+                };
+
+                function loadOrders() {
+                    const body = document.getElementById('orders-modal-body');
+                    body.innerHTML = '<div style="text-align:center;padding:48px 24px;color:var(--muted-fg)">Loading orders...</div>';
+
+                    fetch('/api/buyer/orders', {credentials: 'same-origin'})
+                            .then(r => r.json())
+                            .then(orders => {
+                                if (!orders || orders.length === 0) {
+                                    body.innerHTML = `
+                                <div style="text-align:center;padding:56px 24px;color:var(--muted-fg)">
+                                    <svg width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5"
+                                         viewBox="0 0 24 24" style="opacity:.3;display:block;margin:0 auto 12px">
+                                        <path d="M9 12h6"/><path d="M9 16h6"/><path d="M9 8h6"/>
+                                        <path d="M5 3a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2z"/>
+                                    </svg>
+                                    No orders yet. Browse the Marketplace and buy produce to see your orders here.
+                                </div>`;
+                                    return;
+                                }
+
+                                body.innerHTML = orders.map(o => {
+                                    const sc = statusColor(o.status);
+                                    const tracking = buildTrackingSteps(o.status);
+                                    const price = parseFloat(o.totalPrice) || 0;
+                                    return `
+                                <div style="padding:20px 24px;border-bottom:1px solid var(--border)">
+                                    <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px">
+                                        ${o.photoUrl
+                                            ? `<img src="${o.photoUrl}" alt="${o.cropName}"
+                                                    style="width:56px;height:56px;object-fit:cover;border-radius:8px;
+                                                           border:1px solid var(--border);flex-shrink:0">`
+                                            : `<div style="width:56px;height:56px;border-radius:8px;background:var(--muted);
+                                                           display:flex;align-items:center;justify-content:center;
+                                                           font-size:24px;flex-shrink:0">🌱</div>`}
+                                        <div style="flex:1;min-width:0">
+                                            <div style="font-weight:700;font-size:15px">${o.cropName}</div>
+                                            <div style="font-size:12px;color:var(--muted-fg);margin-top:2px">
+                                                Order #${o.id} · ${o.quantity} kg ·
+                                                <strong style="color:var(--primary)">R ${price.toFixed(2)}</strong>
+                                            </div>
+                                            <div style="font-size:11px;color:var(--muted-fg);margin-top:2px">
+                                                Farmer: ${o.farmerName}
+                                                ${o.orderDate ? ' · ' + o.orderDate.substring(0, 10) : ''}
+                                            </div>
+                                            <div style="margin-top:6px">
+                                                <span style="font-size:11px;font-weight:600;padding:2px 10px;
+                                                             border-radius:20px;background:${sc.bg};color:${sc.color}">
+                                                    ${statusLabel(o.status)}
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    ${tracking}
+                                </div>`;
+                                }).join('');
+                            })
+                            .catch(() => {
+                                body.innerHTML = '<div style="padding:24px;color:#dc2626">Failed to load orders. Please refresh.</div>';
+                            });
+                }
+
+                // ── CLOSE ON OVERLAY CLICK ─────────────────────────────────────────────
+                document.getElementById('modal-cart').addEventListener('click', function (e) {
+                    if (e.target === this)
+                        closeCartModal();
+                });
+                document.getElementById('modal-orders').addEventListener('click', function (e) {
+                    if (e.target === this)
+                        closeOrdersModal();
+                });
+
+            })();
         </script>
     </body>
 </html>
