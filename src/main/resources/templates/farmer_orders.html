@@ -101,13 +101,13 @@
                                         <tr th:each="order : ${orders != null ? orders : T(java.util.Collections).emptyList()}">
                                             <td class="td-mono" th:text="'ORD-' + ${order.id}">ORD-1</td>
                                             <td>
-                                                <img th:src="${product.photoUrl != null ? product.photoUrl : @{/img/default-produce.jpg}}" th:alt="${order.produce != null and order.produce.cropName != null ? order.produce.cropName : 'Produce'}" style="width:44px;height:44px;object-fit:cover;border-radius:6px;border:1px solid var(--border)" />
+                                                <img th:src="${order.produce != null and order.produce.photoUrl != null ? order.produce.photoUrl : '/img/default-produce.jpg'}" th:alt="${order.produce != null and order.produce.cropName != null ? order.produce.cropName : 'Produce'}" style="width:44px;height:44px;object-fit:cover;border-radius:6px;border:1px solid var(--border)" />
                                             </td>
                                             <td style="font-weight:600" th:text="${order.produce != null ? order.produce.cropName : '-'}">Product</td>
                                             <td th:text="${order.buyer != null ? order.buyer.fullName : 'Unknown'}">Buyer</td>
                                             <td class="text-right" th:text="${order.quantityRequested != null ? order.quantityRequested : 0}">0</td>
                                             <td class="text-right" th:text="${order.produce != null ? 'R ' + #numbers.formatDecimal(order.produce.pricePerKg,1,2) : '-'}">R 0.00</td>
-                                            <td class="text-right" th:if="${order.totalPrice != null}" th:text="${'R ' + #numbers.formatDecimal(order.totalPrice,1,2)}">R 0.00</td>
+                                            <td class="text-right" th:text="${order.totalPrice != null ? 'R ' + #numbers.formatDecimal(order.totalPrice,1,2) : 'R 0.00'}">R 0.00</td>
                                             <td class="td-center">
                                                 <span th:if="${order.status != null and order.status.name() == 'PENDING'}" class="status-badge status-pending">PENDING</span>
                                                 <span th:if="${order.status != null and order.status.name() == 'APPROVED'}" class="status-badge status-approved">APPROVED</span>

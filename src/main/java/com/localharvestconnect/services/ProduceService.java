@@ -23,14 +23,14 @@ public class ProduceService {
     private final ProduceEJB produceEJB;
     private final AIPricingEJB aiPricingEJB;
     private final ProduceRepository produceRepository;
-    private final GoogleDriveService googleDriveService;
+    private final CloudinaryService cloudinaryService;
 
     public ProduceService(ProduceEJB produceEJB, AIPricingEJB aiPricingEJB,
-            ProduceRepository produceRepository, GoogleDriveService googleDriveService) {
+            ProduceRepository produceRepository, CloudinaryService cloudinaryService) {
         this.produceEJB = produceEJB;
         this.aiPricingEJB = aiPricingEJB;
         this.produceRepository = produceRepository;
-        this.googleDriveService = googleDriveService;
+        this.cloudinaryService = cloudinaryService;
     }
 
     /**
@@ -53,9 +53,9 @@ public class ProduceService {
             String grade, Integer weightKg, Integer qty, BigDecimal price,
             MultipartFile photo, String location) throws IOException {
         // Handle photo upload
-        String photoUrl = "/static/img/default-produce.jpg";
+        String photoUrl = "/img/default-produce.jpg";
         if (photo != null && !photo.isEmpty()) {
-            photoUrl = googleDriveService.uploadImage(photo);
+            photoUrl = cloudinaryService.uploadImage(photo);
         }
 
         // Get AI price suggestion
@@ -89,7 +89,7 @@ public class ProduceService {
             String location) throws IOException {
         String photoUrl = null;
         if (photo != null && !photo.isEmpty()) {
-            photoUrl = googleDriveService.uploadImage(photo);
+            photoUrl = cloudinaryService.uploadImage(photo);
         }
         return produceEJB.updateListing(id, cropName, category, grade, qty, price, photoUrl, location);
     }

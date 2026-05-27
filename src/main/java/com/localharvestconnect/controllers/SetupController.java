@@ -11,27 +11,32 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 /**
  * SetupController — First-run setup page.
  *
- * When the database has no users at all, the app redirects to /setup
- * so the administrator can create the first admin account.
- * Once any user exists, /setup is permanently disabled.
+ * When the database has no users at all, the app redirects to /setup so the
+ * administrator can create the first admin account. Once any user exists,
+ * /setup is permanently disabled.
  *
- * Assessment 4: "New users can be created dynamically" — this
- * covers the initial admin account creation without hardcoded data.
+ * Assessment 4: "New users can be created dynamically" — this covers the
+ * initial admin account creation without hardcoded data.
  */
 @Controller
 @RequestMapping("/setup")
 public class SetupController {
 
-    private final UserRepository  userRepository;
+    private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 
     public SetupController(UserRepository userRepository,
-                           PasswordEncoder passwordEncoder) {
-        this.userRepository  = userRepository;
+            PasswordEncoder passwordEncoder) {
+        this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
     }
 
-    /** GET /setup */
+    /**
+     * GET /setup
+     *
+     * @param model
+     * @return
+     */
     @GetMapping
     public String setupPage(Model model) {
         // Disable setup if any user already exists
@@ -42,7 +47,17 @@ public class SetupController {
         return "setup";
     }
 
-    /** POST /setup */
+    /**
+     * POST /setup
+     *
+     * @param fullName
+     * @param username
+     * @param password
+     * @param confirmPassword
+     * @param email
+     * @param redirect
+     * @return
+     */
     @PostMapping
     public String createFirstAdmin(
             @RequestParam String fullName,

@@ -11,23 +11,31 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 /**
- * ReportController — handles report generation requests from admins.
- * GET rendering of reports is handled by AdminController (/admin/reports).
- * This controller handles the POST (save/export) action.
+ * ReportController — handles report generation requests from admins. GET
+ * rendering of reports is handled by AdminController (/admin/reports). This
+ * controller handles the POST (save/export) action.
  */
 @Controller
 @RequestMapping("/reports")
 public class ReportController {
 
     private final ReportService reportService;
-    private final UserService   userService;
+    private final UserService userService;
 
     public ReportController(ReportService reportService, UserService userService) {
         this.reportService = reportService;
-        this.userService   = userService;
+        this.userService = userService;
     }
 
-    /** POST /reports/generate — save a report record and trigger export */
+    /**
+     * POST /reports/generate — save a report record and trigger export
+     *
+     * @param reportType
+     * @param summary
+     * @param auth
+     * @param redirect
+     * @return
+     */
     @PostMapping("/generate")
     public String generateReport(
             @RequestParam String reportType,

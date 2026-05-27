@@ -13,10 +13,11 @@ import java.util.Optional;
 /**
  * ProduceEJB — Enterprise Bean for produce listing transactions.
  *
- * Manages the full produce lifecycle: create, update stock,
- * soft-delete, and trigger AI price suggestions.
- * @Transactional ensures multi-step operations (e.g. save + trigger AI)
- * are atomic — either both succeed or both rollback.
+ * Manages the full produce lifecycle: create, update stock, soft-delete, and
+ * trigger AI price suggestions.
+ *
+ * @Transactional ensures multi-step operations (e.g. save + trigger AI) are
+ * atomic — either both succeed or both rollback.
  */
 @Component
 @Transactional
@@ -29,13 +30,25 @@ public class ProduceEJB {
     }
 
     /**
-     * Farmer adds a new produce listing — INSERT into produce table.
-     * Returns the saved entity (with generated id).
+     * Farmer adds a new produce listing — INSERT into produce table.Returns the
+     * saved entity (with generated id).
+     *
+     * @param farmer
+     * @param cropName
+     * @param category
+     * @param photoUrl
+     * @param grade
+     * @param location
+     * @param weightKg
+     * @param price
+     * @param qty
+     * @param aiPrice
+     * @return
      */
     public Produce createListing(User farmer, String cropName, String category,
-                                  String grade, Integer weightKg, Integer qty,
-                                  BigDecimal price, BigDecimal aiPrice,
-                                  String photoUrl, String location) {
+            String grade, Integer weightKg, Integer qty,
+            BigDecimal price, BigDecimal aiPrice,
+            String photoUrl, String location) {
         Produce p = new Produce();
         p.setFarmer(farmer);
         p.setCropName(cropName);
@@ -53,10 +66,20 @@ public class ProduceEJB {
 
     /**
      * Farmer edits a listing — UPDATE produce record.
+     *
+     * @param produceId
+     * @param photoUrl
+     * @param category
+     * @param cropName
+     * @param location
+     * @param grade
+     * @param qty
+     * @param price
+     * @return
      */
     public Produce updateListing(Long produceId, String cropName, String category,
-                                  String grade, Integer qty, BigDecimal price,
-                                  String photoUrl, String location) {
+            String grade, Integer qty, BigDecimal price,
+            String photoUrl, String location) {
         Produce p = produceRepository.findById(produceId)
                 .orElseThrow(() -> new IllegalArgumentException("Listing not found: " + produceId));
         p.setCropName(cropName);
@@ -72,42 +95,60 @@ public class ProduceEJB {
     }
 
     /**
-     * Soft-delete a listing — UPDATE isActive = false.
-     * Also removes from marketplace immediately (mirrors deleteListing JS logic).
+     * Hard-delete a listing — Permanently removes the row from the database.
+     * @param produceId
      */
     public void deleteListing(Long produceId) {
-        Produce p = produceRepository.findById(produceId)
-                .orElseThrow(() -> new IllegalArgumentException("Listing not found: " + produceId));
-        p.setActive(false);
-        produceRepository.save(p);
+        produceRepository.deleteById(produceId);
     }
 
     /**
      * Decrement stock when an order is placed — called by OrderEJB atomically.
+     *
+     * @param produceId
+     * @param quantitySold
      */
     public void decrementStock(Long produceId, int quantitySold) {
         Produce p = produceRepository.findById(produceId)
                 .orElseThrow(() -> new IllegalArgumentException("Listing not found: " + produceId));
         int newQty = p.getQuantityAvailable() - quantitySold;
-        if (newQty < 0) throw new IllegalStateException("Insufficient stock for: " + p.getCropName());
+        if (newQty < 0) {
+            throw new IllegalStateException("Insufficient stock for: " + p.getCropName());
+        }
         p.setQuantityAvailable(newQty);
-        if (newQty == 0) p.setActive(false);
+        if (newQty == 0) {
+            p.setActive(false);
+        }
         produceRepository.save(p);
     }
 
-    /** READ — all active listings for marketplace */
+    /**
+     * READ — all active listings for marketplace
+     *
+     * @return
+     */
     @Transactional(readOnly = true)
     public List<Produce> getAllActive() {
         return produceRepository.findAllActive();
     }
 
-    /** READ — farmer's own listings */
+    /**
+     * READ — farmer's own listings
+     *
+     * @param farmer
+     * @return
+     */
     @Transactional(readOnly = true)
     public List<Produce> getByFarmer(User farmer) {
         return produceRepository.findByFarmer(farmer);
     }
 
-    /** READ — find single listing by id */
+    /**
+     * READ — find single listing by id
+     *
+     * @param id
+     * @return
+     */
     @Transactional(readOnly = true)
     public Optional<Produce> findById(Long id) {
         return produceRepository.findById(id);

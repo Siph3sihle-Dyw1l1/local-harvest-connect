@@ -4,8 +4,8 @@ import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
 /**
- * Represents a generated report record stored for audit.
- * Maps to the 'reports' table.
+ * Represents a generated report record stored for audit. Maps to the 'reports'
+ * table.
  */
 @Entity
 @Table(name = "reports")
@@ -29,17 +29,47 @@ public class Report {
     private String summary;
 
     // ── Constructors ──────────────────────────────────────────────────────────
-    public Report() {}
+    public Report() {
+    }
 
     // ── Getters & Setters ─────────────────────────────────────────────────────
-    public Long getId()                       { return id; }
-    public String getReportType()             { return reportType; }
-    public void setReportType(String v)       { this.reportType = v; }
-    public User getGeneratedBy()              { return generatedBy; }
-    public void setGeneratedBy(User v)        { this.generatedBy = v; }
-    public LocalDateTime getGeneratedDate()   { return generatedDate; }
-    public String getFilePath()               { return filePath; }
-    public void setFilePath(String v)         { this.filePath = v; }
-    public String getSummary()                { return summary; }
-    public void setSummary(String v)          { this.summary = v; }
+    public Long getId() {
+        return id;
+    }
+
+    public String getReportType() {
+        return reportType;
+    }
+
+    public void setReportType(String v) {
+        this.reportType = v;
+    }
+
+    public User getGeneratedBy() {
+        return generatedBy;
+    }
+
+    public void setGeneratedBy(User v) {
+        this.generatedBy = v;
+    }
+
+    public LocalDateTime getGeneratedDate() {
+        return generatedDate;
+    }
+
+    public String getFilePath() {
+        return filePath;
+    }
+
+    public void setFilePath(String v) {
+        this.filePath = v;
+    }
+
+    public String getSummary() {
+        return summary;
+    }
+
+    public void setSummary(String v) {
+        this.summary = v;
+    }
 }
