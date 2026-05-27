@@ -213,6 +213,7 @@
                 </div>
 
                 <!-- Footer -->
+                <!-- Footer -->
                 <div style="display:flex;gap:10px;justify-content:flex-end;
                      padding:16px 24px;border-top:1px solid var(--border)">
                     <button onclick="closeCartModal()" class="btn btn-outline">Continue Shopping</button>
@@ -223,6 +224,13 @@
                         <path d="M5 3a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2z"/>
                         </svg>
                         Order History
+                    </button>
+                    <button onclick="checkoutCart()" class="btn btn-primary"
+                            style="display:flex;align-items:center;gap:6px">
+                        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+                        </svg>
+                        Checkout
                     </button>
                 </div>
             </div>
@@ -487,14 +495,17 @@
                                 }).join('');
 
                                 total.textContent = 'R ' + runningTotal.toFixed(2);
-                                // Update header badge
-                                document.getElementById('cart-badge').textContent = items.length;
+
+                                // NEW — updates badge with 0 when cart is empty too
+                                const badge = document.getElementById('cart-badge');
+                                badge.textContent = items && items.length > 0 ? items.length : '0';
                             })
                             .catch(() => {
                                 body.innerHTML = '<div style="padding:24px;color:#dc2626">Failed to load cart. Please refresh.</div>';
                             });
                 }
 
+                // NEW
                 window.removeFromCart = function (orderId) {
                     const formData = new FormData();
                     formData.append('orderId', orderId);
@@ -508,6 +519,15 @@
                             .then(r => {
                                 if (r.ok || r.redirected) {
                                     loadCart(); // reload cart content
+                                    // Update badge after removal
+                                    fetch('/api/buyer/cart', {credentials: 'same-origin'})
+                                            .then(r => r.json())
+                                            .then(items => {
+                                                const count = items ? items.length : 0;
+                                                document.getElementById('cart-badge').textContent = count;
+                                            })
+                                            .catch(() => {
+                                            });
                                 } else {
                                     alert('Could not remove item. Please try again.');
                                 }
@@ -515,6 +535,23 @@
                             .catch(() => alert('Network error. Please try again.'));
                 };
 
+                // NEW
+                window.checkoutCart = function () {
+                    fetch('/api/buyer/cart', {credentials: 'same-origin'})
+                            .then(r => r.json())
+                            .then(items => {
+                                if (!items || items.length === 0) {
+                                    alert('Your cart is empty.');
+                                    return;
+                                }
+                                if (confirm('Confirm checkout for ' + items.length + ' item(s)?\nYour orders will be sent to the farmers for approval.')) {
+                                    document.getElementById('cart-badge').textContent = '0';
+                                    closeCartModal();
+                                    openOrdersModal();
+                                }
+                            });
+                };
+                
                 // ── ORDERS MODAL ───────────────────────────────────────────────────────
                 window.openOrdersModal = function () {
                     const modal = document.getElementById('modal-orders');
