@@ -15,8 +15,19 @@
 <!-- ============================================================ -->
 <!-- PASTE YOUR LANDING PAGE SCREENSHOT BELOW THIS LINE           -->
 <!-- ============================================================ -->
+## 📌 Live Demo
+<div align="center">
+  <a href="https://local-harvest-connect.onrender.com">
+    <img src="src/main/resources/static/img/landing_page.png" alt="Local Harvest Connect Landing Page" width="600"/>
+  </a>
+  <br/>
 
-![Local Harvest Connect Landing Page](./screenshot-landing.png)
+</div>
+
+> 🚀 **Live and fully deployed on Render with Docker containerization!** > **Access the platform here:** [https://local-harvest-connect.onrender.com](https://local-harvest-connect.onrender.com)
+
+
+![Local Harvest Connect Landing Page](./src/main/resources/static/img/landing_page.png )
 
 <!-- ============================================================ -->
 <!-- END OF SCREENSHOT SECTION                                     -->
