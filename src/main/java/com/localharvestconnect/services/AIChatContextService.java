@@ -13,12 +13,17 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
+ * Builds a concise, token-safe DB context string for the AI system prompt. Hard
+ * cap: 800 characters to stay within Groq's token limits.
  *
  * @author S DYWILI
  */
 @Service
 @Transactional(readOnly = true)
 public class AIChatContextService {
+
+    private static final int MAX_CONTEXT_CHARS = 800;
+    private static final int LIST_LIMIT = 5;
 
     private final UserRepository userRepository;
     private final OrderRepository orderRepository;
@@ -33,19 +38,17 @@ public class AIChatContextService {
     }
 
     /**
-     * Entry point — routes to the correct context builder based on role.Returns
-     * empty string if user is null or role is unrecognised.Never throws — DB
-     * errors are caught so chat always works.
-     *
+     * Entry point — routes to the correct context builder based on role.Returns an empty string if user is null or role is unrecognised.Never
+ throws — DB errors are caught so chat always works.
      * @param currentUser
-     * @return
+     * @return 
      */
     public String buildContext(User currentUser) {
         if (currentUser == null || currentUser.getRole() == null) {
             return "";
         }
         try {
-            return switch (currentUser.getRole()) {
+            String ctx = switch (currentUser.getRole()) {
                 case ADMIN ->
                     buildAdminContext();
                 case FARMER ->
@@ -53,15 +56,16 @@ public class AIChatContextService {
                 case BUYER ->
                     buildBuyerContext(currentUser);
             };
+            return truncate(ctx, MAX_CONTEXT_CHARS);
         } catch (Exception e) {
             System.err.println("AIChatContextService: DB context error: " + e.getMessage());
-            return "Note: Live data temporarily unavailable. Do not guess or invent any numbers.";
+            return "Note: Live data temporarily unavailable.";
         }
     }
 
-    // ─────────────────────────────────────────────────────────────────────────
-    // ADMIN CONTEXT — platform-wide stats visible on the admin dashboard
-    // ─────────────────────────────────────────────────────────────────────────
+    // -------------------------------------------------------------------------
+    // ADMIN CONTEXT
+    // -------------------------------------------------------------------------
     private String buildAdminContext() {
         long pendingCount = userRepository.countPendingVerifications();
         long verifiedCount = userRepository.findVerifiedFarmers().size();
@@ -70,64 +74,57 @@ public class AIChatContextService {
         long totalOrders = orderRepository.countAllOrders();
         long activeListings = produceRepository.findAllActive().size();
 
-        // Names + provinces of pending farmers so admin can answer "who is pending"
         List<User> pending = userRepository.findUnverifiedFarmers();
-        String pendingNames = pending.isEmpty()
-                ? "none"
+        String pendingNames = pending.isEmpty() ? "none"
                 : pending.stream()
+                        .limit(LIST_LIMIT)
                         .map(u -> u.getFullName() + " (" + safeProvince(u) + ")")
                         .collect(Collectors.joining(", "));
 
-        // Last 5 orders for quick overview
         String recentOrders = orderRepository.findAllOrders().stream()
-                .limit(5)
+                .limit(LIST_LIMIT)
                 .map(o -> o.getProduce().getCropName()
                 + " — " + o.getStatus()
                 + " (R" + o.getTotalPrice() + ")"
                 + " by " + o.getBuyer().getFullName())
                 .collect(Collectors.joining("; "));
         if (recentOrders.isBlank()) {
-            recentOrders = "No orders yet.";
+            recentOrders = "None.";
         }
 
         return """
-            === LIVE ADMIN DASHBOARD DATA ===
-            Farmers pending verification : %d
-            Pending farmer names         : %s
-            Verified active farmers      : %d
-            Rejected/deactivated farmers : %d
-            Total registered buyers      : %d
-            Total orders in system       : %d
-            Active produce listings      : %d
-            Recent orders (last 5)       : %s
-            === END LIVE DATA ===
-            IMPORTANT: Answer using ONLY the numbers above. Never invent or estimate statistics.
+            [LIVE DATA]
+            Pending verifications: %d (%s)
+            Verified farmers: %d | Rejected: %d
+            Buyers: %d | Orders: %d | Active listings: %d
+            Recent orders: %s
+            [END DATA]
             """.formatted(pendingCount, pendingNames, verifiedCount,
                 rejectedCount, totalBuyers, totalOrders,
                 activeListings, recentOrders);
     }
 
-    // ─────────────────────────────────────────────────────────────────────────
-    // FARMER CONTEXT — this farmer's own listings and incoming orders
-    // ─────────────────────────────────────────────────────────────────────────
+    // -------------------------------------------------------------------------
+    // FARMER CONTEXT
+    // -------------------------------------------------------------------------
     private String buildFarmerContext(User farmer) {
         List<Produce> allListings = produceRepository.findByFarmer(farmer);
         List<Produce> activeListings = produceRepository.findActiveByFarmer(farmer);
         List<Order> allOrders = orderRepository.findByProduceFarmer(farmer);
         long pendingOrders = orderRepository.countPendingByFarmer(farmer);
 
-        String listingSummary = activeListings.isEmpty()
-                ? "No active listings."
+        String listingSummary = activeListings.isEmpty() ? "None."
                 : activeListings.stream()
+                        .limit(LIST_LIMIT)
                         .map(p -> p.getCropName()
                         + " (" + safeCategory(p) + ", Grade " + safeGrade(p) + ")"
                         + " — " + p.getQuantityAvailable() + "kg"
                         + " @ R" + p.getPricePerKg() + "/kg")
                         .collect(Collectors.joining("; "));
 
-        String orderSummary = allOrders.isEmpty()
-                ? "No orders received yet."
-                : allOrders.stream().limit(5)
+        String orderSummary = allOrders.isEmpty() ? "None."
+                : allOrders.stream()
+                        .limit(LIST_LIMIT)
                         .map(o -> o.getProduce().getCropName()
                         + " x" + o.getQuantityRequested() + "kg"
                         + " — " + o.getStatus()
@@ -135,14 +132,12 @@ public class AIChatContextService {
                         .collect(Collectors.joining("; "));
 
         return """
-            === LIVE FARMER DASHBOARD DATA FOR %s ===
-            Total listings               : %d (Active: %d | Inactive: %d)
-            Active listings detail       : %s
-            Total orders received        : %d
-            Orders pending your response : %d
-            Recent orders (last 5)       : %s
-            === END LIVE DATA ===
-            IMPORTANT: Answer using ONLY the data above. Never invent or estimate statistics.
+            [LIVE DATA — %s]
+            Listings: %d total (%d active, %d inactive)
+            Active listings: %s
+            Orders: %d total | %d pending response
+            Recent orders: %s
+            [END DATA]
             """.formatted(
                 farmer.getFullName(),
                 allListings.size(), activeListings.size(),
@@ -152,39 +147,36 @@ public class AIChatContextService {
                 orderSummary);
     }
 
-    // ─────────────────────────────────────────────────────────────────────────
-    // BUYER CONTEXT — this buyer's cart and order history
-    // ─────────────────────────────────────────────────────────────────────────
+    // -------------------------------------------------------------------------
+    // BUYER CONTEXT
+    // -------------------------------------------------------------------------
     private String buildBuyerContext(User buyer) {
         List<Order> allOrders = orderRepository.findByBuyer(buyer);
         List<Order> cartItems = orderRepository.findByBuyerAndStatus(buyer, Order.OrderStatus.PENDING);
         long marketplaceCount = produceRepository.findAllActive().size();
 
-        String cartSummary = cartItems.isEmpty()
-                ? "Cart is empty."
+        String cartSummary = cartItems.isEmpty() ? "Empty."
                 : cartItems.stream()
+                        .limit(LIST_LIMIT)
                         .map(o -> o.getProduce().getCropName()
                         + " x" + o.getQuantityRequested() + "kg"
                         + " @ R" + o.getTotalPrice())
                         .collect(Collectors.joining("; "));
 
-        String orderHistory = allOrders.isEmpty()
-                ? "No orders placed yet."
-                : allOrders.stream().limit(5)
+        String orderHistory = allOrders.isEmpty() ? "None."
+                : allOrders.stream()
+                        .limit(LIST_LIMIT)
                         .map(o -> o.getProduce().getCropName()
                         + " — " + o.getStatus()
                         + " (R" + o.getTotalPrice() + ")")
                         .collect(Collectors.joining("; "));
 
         return """
-            === LIVE BUYER DATA FOR %s ===
-            Items in cart (pending)      : %d
-            Cart contents                : %s
-            Total orders placed (all)    : %d
-            Recent order history (last 5): %s
-            Listings available on market : %d
-            === END LIVE DATA ===
-            IMPORTANT: Answer using ONLY the data above. Never invent or estimate statistics.
+            [LIVE DATA — %s]
+            Cart (%d items): %s
+            Orders placed: %d | Recent: %s
+            Marketplace listings available: %d
+            [END DATA]
             """.formatted(
                 buyer.getFullName(),
                 cartItems.size(), cartSummary,
@@ -192,9 +184,19 @@ public class AIChatContextService {
                 marketplaceCount);
     }
 
-    // ─────────────────────────────────────────────────────────────────────────
-    // NULL-SAFE HELPERS
-    // ─────────────────────────────────────────────────────────────────────────
+    // -------------------------------------------------------------------------
+    // HELPERS
+    // -------------------------------------------------------------------------
+    private String truncate(String s, int maxChars) {
+        if (s == null) {
+            return "";
+        }
+        if (s.length() <= maxChars) {
+            return s;
+        }
+        return s.substring(0, maxChars - 20) + "... [data truncated]";
+    }
+
     private String safeProvince(User u) {
         return u.getProvince() != null ? u.getProvince() : "province unknown";
     }

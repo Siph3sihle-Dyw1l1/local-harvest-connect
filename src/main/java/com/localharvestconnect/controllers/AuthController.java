@@ -35,10 +35,7 @@ public class AuthController {
             @RequestParam(value = "error", required = false) String error,
             @RequestParam(value = "logout", required = false) String logout,
             Model model) {
-        if (error != null) {
-            model.addAttribute("errorMsg",
-                    "Invalid username or password. Please try again.");
-        }
+
         if (logout != null) {
             model.addAttribute("successMsg",
                     "You have been signed out successfully.");

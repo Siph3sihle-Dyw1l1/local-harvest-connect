@@ -132,7 +132,7 @@
                                     <div class="product-category" th:text="${product.category != null ? product.category : 'Produce'}">Category</div>
                                     <div class="product-name" th:text="${product.cropName != null ? product.cropName : 'Produce'}">Product</div>
                                     <div class="product-farmer" th:text="${product.farmer != null ? (product.farmer.fullName != null ? product.farmer.fullName : 'Verified Farmer') + ' - ' + (product.farmer.province != null ? product.farmer.province : '') : 'Verified Farmer'}">Farmer</div>
-                                    <div class="product-price"><span th:text="${product.pricePerKg != null ? 'R ' + #numbers.formatDecimal(product.pricePerKg,1,2) : 'R 0.00'}">R 0.00</span> <span>/ kg</span></div>
+                                    <div class="product-price"><span style="font-weight:700;color:var(--primary);font-size:18px" th:text="${product.pricePerKg != null ? 'R ' + #numbers.formatDecimal(product.pricePerKg,1,2) : 'R 0.00'}">R 0.00</span> <span style="color:var(--muted-fg);font-size:13px">/ kg</span></div>
                                     <div class="product-footer">
                                         <span style="font-size:12px;color:var(--muted-fg)" th:text="${(product.quantityAvailable != null ? product.quantityAvailable : 0)} + ' kg available'">0 kg available</span>
                                         <span style="font-size:12px;color:var(--muted-fg)" th:text="${product.grade != null ? 'Grade ' + product.grade : ''}"></span>
@@ -141,7 +141,12 @@
                                         <input type="number" th:id="'qty-' + ${product.id}" value="1" min="1" max="10000"
                                                style="width:70px" class="form-input"/>
                                         <button class="btn btn-primary btn-sm"
-                                                th:onclick="'addToCart(' + ${product.id} + ', document.getElementById(\'qty-' + ${product.id} + '\').value)'">
+                                                th:data-id="${product.id}"
+                                                th:data-name="${product.cropName}"
+                                                th:data-price="${product.pricePerKg}"
+                                                th:data-photo="${product.photoUrl != null ? product.photoUrl : '/img/default-produce.jpg'}"
+                                                th:data-farmer="${product.farmer != null ? product.farmer.fullName : 'Verified Farmer'}"
+                                                th:onclick="'addToCart(this, document.getElementById(\'qty-' + ${product.id} + '\').value)'">
                                             🛒 Add to Cart
                                         </button>
                                     </div>
@@ -284,43 +289,83 @@
         <!-- ============================================================ -->
         <!-- CART + ORDERS JAVASCRIPT                                      -->
         <!-- ============================================================ -->
+        <!-- ============================================================ -->
+        <!-- CART + ORDERS JAVASCRIPT                                      -->
+        <!-- ============================================================ -->
         <script th:inline="javascript">
             (function () {
 
-                // ── CSRF (needed for POST cancel) ──────────────────────────────────────
+                // ── CSRF ───────────────────────────────────────────────────────────────
                 const csrfToken = document.querySelector('meta[name="_csrf"]')?.getAttribute('content') || '';
                 const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.getAttribute('content') || 'X-CSRF-TOKEN';
 
-                window.addToCart = function (produceId, qty) {
-                    const formData = new FormData();
-                    formData.append('produceId', produceId);
-                    formData.append('qty', qty || 1);
+                // ── CLIENT-SIDE CART (no DB until checkout) ────────────────────────────
+                let localCart = []; // { produceId, qty, cropName, price, photoUrl, farmerName }
 
-                    fetch('/orders/place', {
-                        method: 'POST',
-                        credentials: 'same-origin',
-                        headers: {[csrfHeader]: csrfToken},
-                        body: formData
-                    })
-                            .then(r => {
-                                if (r.ok || r.redirected) {
-                                    // Update badge
-                                    const badge = document.getElementById('cart-badge');
-                                    badge.textContent = parseInt(badge.textContent || '0') + 1;
-                                    // Show brief confirmation
-                                    const toast = document.createElement('div');
-                                    toast.textContent = '✅ Added to cart!';
-                                    toast.style.cssText = 'position:fixed;top:70px;right:24px;z-index:9999;background:#16a34a;color:#fff;padding:10px 18px;border-radius:8px;font-size:13px;font-weight:600;box-shadow:0 4px 12px rgba(0,0,0,.15)';
-                                    document.body.appendChild(toast);
-                                    setTimeout(() => toast.remove(), 2500);
-                                    // Open cart modal
-                                    openCartModal();
-                                } else {
-                                    alert('Could not add to cart. Please try again.');
-                                }
-                            })
-                            .catch(() => alert('Network error. Please try again.'));
+                // ── ADD TO CART ────────────────────────────────────────────────────────
+                window.addToCart = function (btn, qty) {
+                    qty = parseInt(qty) || 1;
+                    const produceId = parseInt(btn.dataset.id);
+                    const cropName = btn.dataset.name || 'Produce';
+                    const price = parseFloat(btn.dataset.price) || 0;
+                    const photoUrl = btn.dataset.photo || null;
+                    const farmerName = btn.dataset.farmer || 'Verified Farmer';
+
+                    const existing = localCart.find(i => i.produceId === produceId);
+                    if (existing) {
+                        existing.qty += qty;
+                    } else {
+                        localCart.push({produceId, qty, cropName, price, photoUrl, farmerName});
+                    }
+
+                    document.getElementById('cart-badge').textContent = localCart.length;
+
+                    const toast = document.createElement('div');
+                    toast.textContent = '✅ ' + cropName + ' added to cart!';
+                    toast.style.cssText = 'position:fixed;top:70px;right:24px;z-index:9999;background:#16a34a;color:#fff;padding:10px 18px;border-radius:8px;font-size:13px;font-weight:600;box-shadow:0 4px 12px rgba(0,0,0,.15)';
+                    document.body.appendChild(toast);
+                    setTimeout(() => toast.remove(), 2500);
                 };
+
+                // ── REMOVE FROM LOCAL CART ─────────────────────────────────────────────
+                window.removeFromLocalCart = function (idx) {
+                    localCart.splice(idx, 1);
+                    document.getElementById('cart-badge').textContent = localCart.length;
+                    loadCart();
+                };
+
+                // ── CHECKOUT — only NOW do we call the server ──────────────────────────
+                window.checkoutCart = function () {
+                    if (localCart.length === 0) {
+                        alert('Your cart is empty.');
+                        return;
+                    }
+                    if (!confirm('Confirm checkout for ' + localCart.length + ' item(s)?\nYour orders will be sent to the farmers for approval.')) {
+                        return;
+                    }
+
+                    const promises = localCart.map(item => {
+                        const formData = new FormData();
+                        formData.append('produceId', item.produceId);
+                        formData.append('qty', item.qty);
+                        return fetch('/orders/place', {
+                            method: 'POST',
+                            credentials: 'same-origin',
+                            headers: {[csrfHeader]: csrfToken},
+                            body: formData
+                        });
+                    });
+
+                    Promise.all(promises)
+                            .then(() => {
+                                localCart = [];
+                                document.getElementById('cart-badge').textContent = '0';
+                                closeCartModal();
+                                openOrdersModal();
+                            })
+                            .catch(() => alert('Some orders could not be placed. Please try again.'));
+                };
+
                 // ── STATUS HELPERS ─────────────────────────────────────────────────────
                 function statusLabel(status) {
                     switch (status) {
@@ -352,14 +397,14 @@
                     }
                 }
 
-                // ── ORDER TRACKING STEPS ───────────────────────────────────────────────
+                // ── ORDER TRACKING ─────────────────────────────────────────────────────
                 function buildTrackingSteps(status) {
                     const steps = [
                         {key: 'pending', label: 'Order Placed', icon: '📋'},
                         {key: 'approved', label: 'Approved by Farmer', icon: '✅'},
                         {key: 'preparing', label: 'Being Prepared', icon: '📦'},
                         {key: 'shipped', label: 'Out for Delivery', icon: '🚚'},
-                        {key: 'delivered', label: 'Delivered', icon: '🎉'},
+                        {key: 'delivered', label: 'Delivered', icon: '🎉'}
                     ];
 
                     if (status === 'rejected') {
@@ -379,7 +424,6 @@
 
                     const activeIdx = steps.findIndex(s => s.key === status);
                     const safeIdx = activeIdx === -1 ? 0 : activeIdx;
-
                     const stepsHtml = steps.map((s, i) => {
                         const done = i <= safeIdx;
                         const active = i === safeIdx;
@@ -419,8 +463,7 @@
 
                 // ── CART MODAL ─────────────────────────────────────────────────────────
                 window.openCartModal = function () {
-                    const modal = document.getElementById('modal-cart');
-                    modal.style.display = 'flex';
+                    document.getElementById('modal-cart').style.display = 'flex';
                     document.body.style.overflow = 'hidden';
                     loadCart();
                 };
@@ -433,129 +476,66 @@
                 function loadCart() {
                     const body = document.getElementById('cart-modal-body');
                     const total = document.getElementById('cart-modal-total');
-                    body.innerHTML = '<div style="text-align:center;padding:48px 24px;color:var(--muted-fg)">Loading...</div>';
 
-                    fetch('/api/buyer/cart', {credentials: 'same-origin'})
-                            .then(r => r.json())
-                            .then(items => {
-                                if (!items || items.length === 0) {
-                                    body.innerHTML = `
-                                <div style="text-align:center;padding:48px 24px;color:var(--muted-fg)">
-                                    <svg width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5"
-                                         viewBox="0 0 24 24" style="opacity:.3;display:block;margin:0 auto 12px">
-                                        <circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/>
-                                        <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>
-                                    </svg>
-                                    Your cart is empty
-                                </div>`;
-                                    total.textContent = 'R 0.00';
-                                    return;
-                                }
+                    if (localCart.length === 0) {
+                        body.innerHTML = `
+                        <div style="text-align:center;padding:48px 24px;color:var(--muted-fg)">
+                            <svg width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5"
+                                 viewBox="0 0 24 24" style="opacity:.3;display:block;margin:0 auto 12px">
+                                <circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/>
+                                <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>
+                            </svg>
+                            Your cart is empty
+                        </div>`;
+                        total.textContent = 'R 0.00';
+                        return;
+                    }
 
-                                let runningTotal = 0;
-                                body.innerHTML = items.map(item => {
-                                    const price = parseFloat(item.totalPrice) || 0;
-                                    runningTotal += price;
-                                    const sc = statusColor(item.status);
-                                    return `
-                                <div style="display:flex;align-items:center;gap:14px;
-                                            padding:14px 24px;border-bottom:1px solid var(--border)">
-                                    ${item.photoUrl
-                                            ? `<img src="${item.photoUrl}" alt="${item.cropName}"
-                                                style="width:60px;height:60px;object-fit:cover;border-radius:8px;
-                                                       flex-shrink:0;border:1px solid var(--border)">`
-                                            : `<div style="width:60px;height:60px;background:var(--muted);border-radius:8px;
-                                                       flex-shrink:0;display:flex;align-items:center;justify-content:center;
-                                                       font-size:24px">🌱</div>`}
-                                    <div style="flex:1;min-width:0">
-                                        <div style="font-weight:600;font-size:14px">${item.cropName}</div>
-                                        <div style="font-size:12px;color:var(--muted-fg);margin-top:2px">
-                                            ${item.quantity} kg · ${item.farmerName}
-                                        </div>
-                                        <span style="font-size:10px;padding:2px 8px;border-radius:20px;font-weight:600;
-                                                     background:${sc.bg};color:${sc.color}">
-                                            ${statusLabel(item.status)}
-                                        </span>
-                                    </div>
-                                    <div style="font-weight:700;color:var(--primary);font-size:15px;white-space:nowrap">
-                                        R ${price.toFixed(2)}
-                                    </div>
-                                    <button title="Remove from cart"
-                                            onclick="removeFromCart(${item.id})"
-                                            style="background:none;border:none;cursor:pointer;color:#ef4444;padding:6px">
-                                        <svg width="16" height="16" fill="none" stroke="currentColor"
-                                             stroke-width="2" viewBox="0 0 24 24">
-                                            <path d="M10 11v6"/><path d="M14 11v6"/>
-                                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>
-                                            <path d="M3 6h18"/>
-                                            <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
-                                        </svg>
-                                    </button>
-                                </div>`;
-                                }).join('');
+                    let runningTotal = 0;
+                    body.innerHTML = localCart.map((item, idx) => {
+                        const lineTotal = item.price * item.qty;
+                        runningTotal += lineTotal;
+                        return `
+                        <div style="display:flex;align-items:center;gap:14px;
+                                    padding:14px 24px;border-bottom:1px solid var(--border)">
+                            ${item.photoUrl
+                                ? `<img src="${item.photoUrl}" alt="${item.cropName}"
+                                    style="width:60px;height:60px;object-fit:cover;border-radius:8px;
+                                           flex-shrink:0;border:1px solid var(--border)">`
+                                : `<div style="width:60px;height:60px;background:var(--muted);border-radius:8px;
+                                           flex-shrink:0;display:flex;align-items:center;justify-content:center;
+                                           font-size:24px">🌱</div>`}
+                            <div style="flex:1;min-width:0">
+                                <div style="font-weight:600;font-size:14px">${item.cropName}</div>
+                                <div style="font-size:12px;color:var(--muted-fg);margin-top:2px">
+                                    ${item.qty} kg · ${item.farmerName}
+                                </div>
+                                <div style="font-size:12px;color:var(--primary);font-weight:600;margin-top:2px">
+                                    R ${item.price.toFixed(2)} / kg
+                                </div>
+                            </div>
+                            <div style="font-weight:700;color:var(--primary);font-size:15px;white-space:nowrap">
+                                R ${lineTotal.toFixed(2)}
+                            </div>
+                            <button title="Remove" onclick="removeFromLocalCart(${idx})"
+                                    style="background:none;border:none;cursor:pointer;color:#ef4444;padding:6px">
+                                <svg width="16" height="16" fill="none" stroke="currentColor"
+                                     stroke-width="2" viewBox="0 0 24 24">
+                                    <path d="M10 11v6"/><path d="M14 11v6"/>
+                                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>
+                                    <path d="M3 6h18"/>
+                                    <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                                </svg>
+                            </button>
+                        </div>`;
+                    }).join('');
 
-                                total.textContent = 'R ' + runningTotal.toFixed(2);
-
-                                // NEW — updates badge with 0 when cart is empty too
-                                const badge = document.getElementById('cart-badge');
-                                badge.textContent = items && items.length > 0 ? items.length : '0';
-                            })
-                            .catch(() => {
-                                body.innerHTML = '<div style="padding:24px;color:#dc2626">Failed to load cart. Please refresh.</div>';
-                            });
+                    total.textContent = 'R ' + runningTotal.toFixed(2);
                 }
 
-                // NEW
-                window.removeFromCart = function (orderId) {
-                    const formData = new FormData();
-                    formData.append('orderId', orderId);
-
-                    fetch('/orders/cancel', {
-                        method: 'POST',
-                        credentials: 'same-origin',
-                        headers: {[csrfHeader]: csrfToken},
-                        body: formData
-                    })
-                            .then(r => {
-                                if (r.ok || r.redirected) {
-                                    loadCart(); // reload cart content
-                                    // Update badge after removal
-                                    fetch('/api/buyer/cart', {credentials: 'same-origin'})
-                                            .then(r => r.json())
-                                            .then(items => {
-                                                const count = items ? items.length : 0;
-                                                document.getElementById('cart-badge').textContent = count;
-                                            })
-                                            .catch(() => {
-                                            });
-                                } else {
-                                    alert('Could not remove item. Please try again.');
-                                }
-                            })
-                            .catch(() => alert('Network error. Please try again.'));
-                };
-
-                // NEW
-                window.checkoutCart = function () {
-                    fetch('/api/buyer/cart', {credentials: 'same-origin'})
-                            .then(r => r.json())
-                            .then(items => {
-                                if (!items || items.length === 0) {
-                                    alert('Your cart is empty.');
-                                    return;
-                                }
-                                if (confirm('Confirm checkout for ' + items.length + ' item(s)?\nYour orders will be sent to the farmers for approval.')) {
-                                    document.getElementById('cart-badge').textContent = '0';
-                                    closeCartModal();
-                                    openOrdersModal();
-                                }
-                            });
-                };
-                
                 // ── ORDERS MODAL ───────────────────────────────────────────────────────
                 window.openOrdersModal = function () {
-                    const modal = document.getElementById('modal-orders');
-                    modal.style.display = 'flex';
+                    document.getElementById('modal-orders').style.display = 'flex';
                     document.body.style.overflow = 'hidden';
                     loadOrders();
                 };
@@ -594,11 +574,11 @@
                                     <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px">
                                         ${o.photoUrl
                                             ? `<img src="${o.photoUrl}" alt="${o.cropName}"
-                                                    style="width:56px;height:56px;object-fit:cover;border-radius:8px;
-                                                           border:1px solid var(--border);flex-shrink:0">`
+                                                style="width:56px;height:56px;object-fit:cover;border-radius:8px;
+                                                       border:1px solid var(--border);flex-shrink:0">`
                                             : `<div style="width:56px;height:56px;border-radius:8px;background:var(--muted);
-                                                           display:flex;align-items:center;justify-content:center;
-                                                           font-size:24px;flex-shrink:0">🌱</div>`}
+                                                       display:flex;align-items:center;justify-content:center;
+                                                       font-size:24px;flex-shrink:0">🌱</div>`}
                                         <div style="flex:1;min-width:0">
                                             <div style="font-weight:700;font-size:15px">${o.cropName}</div>
                                             <div style="font-size:12px;color:var(--muted-fg);margin-top:2px">

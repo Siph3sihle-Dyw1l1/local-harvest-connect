@@ -157,7 +157,7 @@
                                                 <div class="farmer-name" th:text="${farmer.fullName != null ? farmer.fullName : 'Farmer Name'}">Farmer Name</div>
                                                 <div class="farmer-sub" th:text="|Registered: ${farmer.registeredDate != null ? #temporals.format(farmer.registeredDate, 'yyyy-MM-dd') : ''}|">Registered: 2026-05-13</div>
                                             </td>
-                                            <td class="td-mono" style="font-size:12.5px" th:text="${farmer.idDocument != null and !#strings.isEmpty(farmer.idDocument) ? farmer.idDocument : '-'}">ID Document</td>
+                                            <td class="td-mono" style="font-size:12.5px" th:text="${farmer.idNumber != null and !#strings.isEmpty(farmer.idNumber) ? farmer.idNumber : '-'}">ID Number</td>
                                             <td th:text="${farmer.province != null and !#strings.isEmpty(farmer.province) ? farmer.province : '-'}">Province</td>
                                             <td>
                                                 <span th:if="${farmer.gpsLocation != null and !#strings.isEmpty(farmer.gpsLocation)}"
@@ -243,7 +243,7 @@
                                                 <div class="farmer-name" th:text="${farmer.fullName != null ? farmer.fullName : 'Farmer Name'}">Farmer Name</div>
                                                 <div class="farmer-sub" th:text="|Registered: ${farmer.registeredDate != null ? #temporals.format(farmer.registeredDate, 'yyyy-MM-dd') : ''}|">Registered: 2026-05-13</div>
                                             </td>
-                                            <td class="td-mono" style="font-size:12.5px" th:text="${farmer.idDocument != null and !#strings.isEmpty(farmer.idDocument) ? farmer.idDocument : '-'}">ID Document</td>
+                                            <td class="td-mono" style="font-size:12.5px" th:text="${farmer.idNumber != null and !#strings.isEmpty(farmer.idNumber) ? farmer.idNumber : '-'}">ID Number</td>
                                             <td th:text="${farmer.province != null and !#strings.isEmpty(farmer.province) ? farmer.province : '-'}">Province</td>
                                             <td>
                                                 <span th:if="${farmer.gpsLocation != null and !#strings.isEmpty(farmer.gpsLocation)}"
