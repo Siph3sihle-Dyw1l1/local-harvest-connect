@@ -1,31 +1,32 @@
-# ==========================================
+
 # Build Stage: Compile the Spring Boot App
-# ==========================================
 FROM maven:3.9.6-eclipse-temurin-21 AS build
 WORKDIR /app
 
-# Copy the pom.xml and source code
+# Copy dependency manifest first for better layer caching
 COPY pom.xml .
-COPY src ./src
+RUN mvn dependency:go-offline -q
 
-# Build the .war file (skipping tests for faster cloud deployment)
+# Copy source code and build the WAR
+COPY src ./src
 RUN mvn clean package -DskipTests
 
-# ==========================================
-# Run Stage: Run the compiled App
-# ==========================================
+# Run Stage: Minimal production image
 FROM eclipse-temurin:21-jre
 WORKDIR /app
 
-# Copy the compiled .war file from the Build Stage
+# Copy the compiled WAR from the build stage
 COPY --from=build /app/target/*.war app.war
 
-# Declare required environment variables (DO NOT PUT REAL KEYS HERE)
+# Required environment variables
+# Supply these at runtime via --env or --env-file
+# DO NOT hard-code real credentials here
 ENV SUPABASE_URL=""
 ENV GROQ_API_KEY=""
+ENV CLOUDINARY_URL=""
 
-# Expose the standard web port
+# Expose Spring Boot's default port
 EXPOSE 8080
 
-# Start the Spring Boot application
+# Start the application
 ENTRYPOINT ["java", "-jar", "app.war"]
