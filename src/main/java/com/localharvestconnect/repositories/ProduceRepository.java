@@ -22,7 +22,7 @@ public interface ProduceRepository extends JpaRepository<Produce, Long> {
      *
      * @return
      */
-    @Query("SELECT p FROM Produce p WHERE p.isActive = true ORDER BY p.listedDate DESC")
+    @Query("SELECT p FROM Produce p WHERE p.isActive = true AND p.farmer.isVerified = true ORDER BY p.listedDate DESC")
     List<Produce> findAllActive();
 
     /**
@@ -49,7 +49,7 @@ public interface ProduceRepository extends JpaRepository<Produce, Long> {
      * @param keyword
      * @return
      */
-    @Query("SELECT p FROM Produce p WHERE p.isActive = true AND LOWER(p.cropName) LIKE LOWER(CONCAT('%', :keyword, '%'))")
+    @Query("SELECT p FROM Produce p WHERE p.isActive = true AND p.farmer.isVerified = true AND LOWER(p.cropName) LIKE LOWER(CONCAT('%', :keyword, '%'))")
     List<Produce> findByCropNameContaining(@Param("keyword") String keyword);
 
     /**
@@ -58,7 +58,7 @@ public interface ProduceRepository extends JpaRepository<Produce, Long> {
      * @param category
      * @return
      */
-    @Query("SELECT p FROM Produce p WHERE p.isActive = true AND p.category = :category ORDER BY p.listedDate DESC")
+    @Query("SELECT p FROM Produce p WHERE p.isActive = true AND p.farmer.isVerified = true AND p.category = :category ORDER BY p.listedDate DESC")
     List<Produce> findByCategory(@Param("category") String category);
 
     /**
@@ -77,7 +77,7 @@ public interface ProduceRepository extends JpaRepository<Produce, Long> {
      * @param max
      * @return
      */
-    @Query("SELECT p FROM Produce p WHERE p.isActive = true AND p.pricePerKg BETWEEN :min AND :max ORDER BY p.pricePerKg ASC")
+    @Query("SELECT p FROM Produce p WHERE p.isActive = true AND p.farmer.isVerified = true AND p.pricePerKg BETWEEN :min AND :max ORDER BY p.pricePerKg ASC")
     List<Produce> findByPriceRange(@Param("min") BigDecimal min, @Param("max") BigDecimal max);
 
     /**
