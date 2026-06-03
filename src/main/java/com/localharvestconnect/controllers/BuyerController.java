@@ -269,9 +269,13 @@ public class BuyerController {
             item.put("farmerName", o.getProduce() != null && o.getProduce().getFarmer() != null
                     ? o.getProduce().getFarmer().getFullName() : "");
             item.put("orderDate", o.getOrderDate() != null ? o.getOrderDate().toString() : "");
+
+            // ADD THIS LINE HERE:
+            item.put("rejectionReason", o.getRejectionReason());
+
             return item;
         }).collect(java.util.stream.Collectors.toList());
-
+        
         return ResponseEntity.ok(result);
     }
 }
