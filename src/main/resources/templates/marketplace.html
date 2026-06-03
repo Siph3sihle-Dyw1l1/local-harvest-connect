@@ -335,35 +335,39 @@
                 };
 
                 // ── CHECKOUT — only NOW do we call the server ──────────────────────────
+                // ── CHECKOUT — STRIPE PAYMENT GATEWAY ──────────────────────────
                 window.checkoutCart = function () {
                     if (localCart.length === 0) {
                         alert('Your cart is empty.');
                         return;
                     }
-                    if (!confirm('Confirm checkout for ' + localCart.length + ' item(s)?\nYour orders will be sent to the farmers for approval.')) {
+
+                    if (!confirm('Proceed to secure payment?')) {
                         return;
                     }
 
-                    const promises = localCart.map(item => {
-                        const formData = new FormData();
-                        formData.append('produceId', item.produceId);
-                        formData.append('qty', item.qty);
-                        return fetch('/orders/place', {
-                            method: 'POST',
-                            credentials: 'same-origin',
-                            headers: {[csrfHeader]: csrfToken},
-                            body: formData
-                        });
-                    });
-
-                    Promise.all(promises)
-                            .then(() => {
-                                localCart = [];
-                                document.getElementById('cart-badge').textContent = '0';
-                                closeCartModal();
-                                openOrdersModal();
+                    // Send the cart data to your Spring Boot payment endpoint
+                    fetch('/api/payments/create-checkout-session', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            [csrfHeader]: csrfToken
+                        },
+                        body: JSON.stringify(localCart)
+                    })
+                            .then(response => {
+                                if (!response.ok)
+                                    throw new Error("Payment initialization failed.");
+                                return response.text();
                             })
-                            .catch(() => alert('Some orders could not be placed. Please try again.'));
+                            .then(stripeUrl => {
+                                // Redirect the buyer directly to Stripe's secure payment page
+                                window.location.href = stripeUrl;
+                            })
+                            .catch(error => {
+                                console.error(error);
+                                alert('Could not initiate payment. Ensure your backend PaymentController is running.');
+                            });
                 };
 
                 // ── STATUS HELPERS ─────────────────────────────────────────────────────
