@@ -66,6 +66,11 @@ public class UserEJB {
                 throw new IllegalArgumentException("ID number must be exactly 13 digits.");
             }
             if (userRepository.existsByIdNumber(idNumber)) {
+                User existing = userRepository.findByIdNumber(idNumber)
+                        .orElseThrow(() -> new IllegalArgumentException("An account with this ID number already exists."));
+                if (!existing.isActive()) {
+                    throw new IllegalArgumentException("This ID number has been deactivated and cannot be used to register again.");
+                }
                 throw new IllegalArgumentException("An account with this ID number already exists.");
             }
             user.setIdNumber(idNumber);

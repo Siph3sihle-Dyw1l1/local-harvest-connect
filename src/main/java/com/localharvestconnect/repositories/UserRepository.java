@@ -26,6 +26,14 @@ public interface UserRepository extends JpaRepository<User, Long> {
     Optional<User> findByUsername(String username);
 
     /**
+     * Find user by SA ID number
+     *
+     * @param idNumber
+     * @return
+     */
+    Optional<User> findByIdNumber(String idNumber);
+
+    /**
      * Find all users by role (ADMIN / FARMER / BUYER)
      *
      * @param role
