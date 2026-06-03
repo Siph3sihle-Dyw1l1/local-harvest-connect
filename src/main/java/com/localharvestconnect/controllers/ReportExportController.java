@@ -46,14 +46,14 @@ public class ReportExportController {
                     if (f == null) {
                         continue;
                     }
-                    csv.append(String.format("%s,%s,%s,%s,%s\\n",
+                    csv.append(String.format("%s,%s,%s,%s,%s\n",
                             nvl(f.getIdDocument()), nvl(f.getFullName()), nvl(f.getEmail()),
                             nvl(f.getProvince()), f.isVerified() ? "Verified" : "Pending"));
                 }
                 break;
 
             case "procurement":
-                csv.append("Order ID,Buyer Name,Produce,Farmer,Qty,Total Price,Status\\n");
+                csv.append("Order ID,Buyer Name,Produce,Farmer,Qty,Total Price,Status\n");
                 List<Order> orders = Objects.requireNonNullElse(
                         reportService.getAllOrders(), Collections.emptyList());
                 for (Order o : orders) {
@@ -63,7 +63,7 @@ public class ReportExportController {
                     Produce produce = o.getProduce();
                     User buyer = o.getBuyer();
                     User farmer = produce != null ? produce.getFarmer() : null;
-                    csv.append(String.format("ORD-%d,%s,%s,%s,%d,R%.2f,%s\\n",
+                    csv.append(String.format("ORD-%d,%s,%s,%s,%d,R%.2f,%s\n",
                             o.getId(), buyer != null ? nvl(buyer.getFullName()) : "",
                             produce != null ? nvl(produce.getCropName()) : "",
                             farmer != null ? nvl(farmer.getFullName()) : "",
@@ -73,7 +73,7 @@ public class ReportExportController {
                 break;
 
             case "supply":
-                csv.append("Produce ID,Crop Name,Category,Farmer,Available Qty,Price/kg\\n");
+                csv.append("Produce ID,Crop Name,Category,Farmer,Available Qty,Price/kg\n");
                 List<Produce> supply = Objects.requireNonNullElse(
                         reportService.getAllActiveListings(), Collections.emptyList());
                 for (Produce p : supply) {
@@ -81,7 +81,7 @@ public class ReportExportController {
                         continue;
                     }
                     User farmer = p.getFarmer();
-                    csv.append(String.format("%d,%s,%s,%s,%d,R%.2f\\n",
+                    csv.append(String.format("%d,%s,%s,%s,%d,R%.2f\n",
                             p.getId(), nvl(p.getCropName()), nvl(p.getCategory()),
                             farmer != null ? nvl(farmer.getFullName()) : "",
                             Objects.requireNonNullElse(p.getQuantityAvailable(), 0), amount(p.getPricePerKg())));
@@ -90,7 +90,7 @@ public class ReportExportController {
 
             case "summary":
                 // For the summary, we can export the top produce list
-                csv.append("Crop Name,Category,Farmer,Available Qty,Price/kg\\n");
+                csv.append("Crop Name,Category,Farmer,Available Qty,Price/kg\n");
                 List<Produce> topProduce = Objects.requireNonNullElse(
                         reportService.getTopProduceByOrders(10), Collections.emptyList());
                 for (Produce p : topProduce) {
@@ -98,7 +98,7 @@ public class ReportExportController {
                         continue;
                     }
                     User farmer = p.getFarmer();
-                    csv.append(String.format("%s,%s,%s,%d,R%.2f\\n",
+                    csv.append(String.format("%s,%s,%s,%d,R%.2f\n",
                             nvl(p.getCropName()), nvl(p.getCategory()),
                             farmer != null ? nvl(farmer.getFullName()) : "",
                             Objects.requireNonNullElse(p.getQuantityAvailable(), 0), amount(p.getPricePerKg())));
