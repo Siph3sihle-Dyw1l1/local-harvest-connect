@@ -40,6 +40,8 @@ public class Order {
     public enum OrderStatus {
         PENDING, APPROVED, REJECTED, FULFILLED
     }
+    @Column(name = "rejection_reason")
+    private String rejectionReason;
 
     // ── Constructors ──────────────────────────────────────────────────────────
     public Order() {
@@ -63,6 +65,14 @@ public class Order {
 
     public void setBuyer(User v) {
         this.buyer = v;
+    }
+
+    public String getRejectionReason() {
+        return rejectionReason;
+    }
+
+    public void setRejectionReason(String rejectionReason) {
+        this.rejectionReason = rejectionReason;
     }
 
     public Produce getProduce() {

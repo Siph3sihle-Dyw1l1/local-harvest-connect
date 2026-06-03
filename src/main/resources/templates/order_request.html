@@ -110,7 +110,7 @@
                                         </td>
                                         <td style="font-weight:600" th:text="${item.produce != null and item.produce.cropName != null ? item.produce.cropName : '-'}"></td>
                                         <td th:text="${item.produce != null and item.produce.farmer != null and item.produce.farmer.fullName != null ? item.produce.farmer.fullName : 'Verified Farmer'}"></td>
-                                        <td class="text-right" th:text="${(item.quantityRequested != null ? item.quantityRequested : 0)} + ' kg'"></td>
+                                        <td class="text-right" th:text="${(item.quantityRequested != null ? item.quantityRequested : 0)} + ' (qty)kg'"></td>
                                         <td class="text-right" style="font-weight:600" th:if="${item.totalPrice != null}"
                                             th:text="'R ' + ${#numbers.formatDecimal(item.totalPrice,1,2)}"></td>
                                         <td class="td-center">

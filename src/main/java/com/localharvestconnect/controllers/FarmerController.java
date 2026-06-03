@@ -274,13 +274,14 @@ public class FarmerController {
      */
     @PostMapping("/orders/reject")
     public String rejectOrder(@RequestParam(required = false) Long orderId,
+            @RequestParam(required = false) String rejectionReason,
             RedirectAttributes redirect) {
         if (orderId == null) {
             redirect.addFlashAttribute("errorMsg", "Invalid order ID.");
             return "redirect:/farmer/orders";
         }
         try {
-            orderService.rejectOrder(orderId);
+            orderService.rejectOrder(orderId, rejectionReason);
             redirect.addFlashAttribute("successMsg", "Order rejected.");
         } catch (IllegalArgumentException | IllegalStateException e) {
             redirect.addFlashAttribute("errorMsg", "Rejection failed: " + e.getMessage());

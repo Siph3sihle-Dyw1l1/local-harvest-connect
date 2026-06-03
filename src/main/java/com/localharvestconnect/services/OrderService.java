@@ -47,8 +47,8 @@ public class OrderService {
      * @param orderId
      * @return
      */
-    public Order rejectOrder(Long orderId) {
-        return orderEJB.rejectOrder(orderId);
+    public Order rejectOrder(Long orderId, String rejectionReason) {
+        return orderEJB.rejectOrder(orderId, rejectionReason);
     }
 
     /**

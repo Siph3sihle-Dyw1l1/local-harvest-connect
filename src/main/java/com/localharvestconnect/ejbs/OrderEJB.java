@@ -14,10 +14,6 @@ import java.util.List;
 
 /**
  * OrderEJB — Enterprise Bean for order placement transactions.
- *
- * The most critical EJB in the system. Placing an order involves multiple DB
- * operations (insert order + decrement stock). @Transactional ensures both
- * operations succeed or both roll back — no partial updates.
  */
 @Component
 @Transactional
@@ -35,15 +31,6 @@ public class OrderEJB {
         this.produceEJB = produceEJB;
     }
 
-    /**
-     * Buyer places an order — INSERT order + UPDATE stock atomically.Mirrors
-     * the buyNow / checkoutCart flow from the frontend.
-     *
-     * @param buyer
-     * @param produceId
-     * @param qty
-     * @return
-     */
     public Order placeOrder(User buyer, Long produceId, Integer qty) {
         Produce produce = produceRepository.findById(produceId)
                 .orElseThrow(() -> new IllegalArgumentException("Produce not found: " + produceId));
@@ -64,13 +51,6 @@ public class OrderEJB {
         return saved;
     }
 
-    /**
-     * Farmer approves an incoming order — UPDATE status = APPROVED.Mirrors
-     * approveOrder() from the frontend.
-     *
-     * @param orderId
-     * @return
-     */
     public Order approveOrder(Long orderId) {
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new IllegalArgumentException("Order not found: " + orderId));
@@ -80,17 +60,20 @@ public class OrderEJB {
     }
 
     /**
-     * Farmer rejects an incoming order — UPDATE status = REJECTED.Stock is
-     * restored since the farmer can't fulfil it.Mirrors rejectFarmerOrder()
-     * from the frontend.
+     * Farmer rejects an incoming order — UPDATE status = REJECTED. Saves the
+     * custom rejection reason. Stock is restored since the farmer can't fulfil
+     * it.
      *
      * @param orderId
+     * @param rejectionReason
      * @return
      */
-    public Order rejectOrder(Long orderId) {
+    public Order rejectOrder(Long orderId, String rejectionReason) {
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new IllegalArgumentException("Order not found: " + orderId));
+
         order.setStatus(Order.OrderStatus.REJECTED);
+        order.setRejectionReason(rejectionReason); // <-- Saves the dynamic reason
         order.setResponseDate(LocalDateTime.now());
 
         // Restore stock — farmer can't fulfil so quantity goes back
@@ -102,12 +85,6 @@ public class OrderEJB {
         return orderRepository.save(order);
     }
 
-    /**
-     * Buyer removes an order from cart (only if still PENDING).Mirrors
-     * removeOrder() from the frontend.
-     *
-     * @param orderId
-     */
     public void cancelOrder(Long orderId) {
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new IllegalArgumentException("Order not found: " + orderId));
@@ -123,45 +100,21 @@ public class OrderEJB {
         orderRepository.delete(order);
     }
 
-    /**
-     * READ — buyer's cart (all PENDING orders)
-     *
-     * @param buyer
-     * @return
-     */
     @Transactional(readOnly = true)
     public List<Order> getBuyerPendingOrders(User buyer) {
         return orderRepository.findByBuyerAndStatus(buyer, Order.OrderStatus.PENDING);
     }
 
-    /**
-     * READ — farmer's incoming orders (all statuses)
-     *
-     * @param farmer
-     * @return
-     */
     @Transactional(readOnly = true)
     public List<Order> getFarmerOrders(User farmer) {
         return orderRepository.findByProduceFarmer(farmer);
     }
 
-    /**
-     * READ — farmer's pending orders count (for badge)
-     *
-     * @param farmer
-     * @return
-     */
     @Transactional(readOnly = true)
     public long countFarmerPending(User farmer) {
         return orderRepository.countPendingByFarmer(farmer);
     }
 
-    /**
-     * Buyer: ALL orders regardless of status (for order history modal)
-     *
-     * @param buyer
-     * @return
-     */
     @Transactional(readOnly = true)
     public List<Order> getAllBuyerOrders(User buyer) {
         return orderRepository.findByBuyer(buyer);
