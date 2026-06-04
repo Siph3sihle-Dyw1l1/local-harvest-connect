@@ -25,8 +25,9 @@ public class MockPaymentController {
     }
 
     /**
-     * Mock checkout — creates pending orders, immediately marks them paid, and
-     * returns the total.No external payment gateway involved.
+     * Mock checkout — creates pending orders and returns the total.Orders stay
+     * as PENDING until the farmer approves them manually.No external payment
+     * gateway involved.
      *
      * @param cartItems
      * @param auth
@@ -47,13 +48,12 @@ public class MockPaymentController {
                 total = total.add(produce.getPricePerKg().multiply(BigDecimal.valueOf(qty)));
             }
 
-            // 2. Create orders and immediately mark as paid (approved)
+            // 2. Create pending orders — farmer must approve each one manually
             List<Long> orderIds = new ArrayList<>();
             for (Map<String, Object> item : cartItems) {
                 Long produceId = Long.valueOf(item.get("produceId").toString());
                 Integer qty = Integer.valueOf(item.get("qty").toString());
                 Order order = orderService.createPendingOrder(produceId, qty, auth.getName());
-                orderService.markOrderPaid(order.getId());
                 orderIds.add(order.getId());
             }
 
@@ -61,10 +61,10 @@ public class MockPaymentController {
             response.put("success", true);
             response.put("total", total.setScale(2, RoundingMode.HALF_UP).toPlainString());
             response.put("orderIds", orderIds);
-            response.put("message", "Payment successful! Your orders have been placed.");
+            response.put("message", "Payment successful! Your orders are awaiting farmer confirmation.");
             return ResponseEntity.ok(response);
 
-        } catch (Exception e) {
+        } catch (NumberFormatException e) {
             return ResponseEntity.badRequest()
                     .body(Map.of("success", false, "error", "Checkout failed: " + e.getMessage()));
         }
