@@ -74,6 +74,11 @@ public class ReportEJB {
 
     /**
      * Report 1: Orders filtered by status and date range
+     *
+     * @param status
+     * @param from
+     * @param to
+     * @return
      */
     public List<Order> getOrdersByStatusAndDate(String status, LocalDateTime from, LocalDateTime to) {
         if (status == null || status.equals("ALL")) {
@@ -89,6 +94,10 @@ public class ReportEJB {
 
     /**
      * Report 2: Produce filtered by category and province
+     *
+     * @param category
+     * @param province
+     * @return
      */
     public List<Produce> getProduceByFilter(String category, String province) {
         List<Produce> all = produceRepository.findAllActive();
@@ -102,6 +111,10 @@ public class ReportEJB {
 
     /**
      * Report 3: Farmers filtered by verified status and province
+     *
+     * @param verifiedOnly
+     * @param province
+     * @return
      */
     public List<User> getFarmerReport(boolean verifiedOnly, String province) {
         List<User> farmers = userRepository.findByRole(User.Role.FARMER);
@@ -114,6 +127,9 @@ public class ReportEJB {
 
     /**
      * Report 4: Most recent N orders for summary
+     *
+     * @param limit
+     * @return
      */
     public List<Order> getRecentOrders(int limit) {
         return orderRepository.findAllOrders().stream().limit(limit).collect(Collectors.toList());
@@ -121,6 +137,9 @@ public class ReportEJB {
 
     /**
      * Report 4: Top N produce by order count
+     *
+     * @param limit
+     * @return
      */
     public List<Produce> getTopProduceByOrders(int limit) {
         Map<Produce, Long> orderCounts = orderRepository.findAllOrders().stream()

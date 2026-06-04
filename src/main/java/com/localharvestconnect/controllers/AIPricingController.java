@@ -7,12 +7,6 @@ import org.springframework.web.bind.annotation.*;
 import java.math.BigDecimal;
 import java.util.Map;
 
-/**
- * AIPricingController — exposes the AI pricing endpoint called via AJAX from
- * the farmer listing form (farmer_listings.jsp).
- *
- * URL: POST /api/ai/price Returns JSON: { "suggestedPrice": 23.50 }
- */
 @RestController
 @RequestMapping("/api/ai")
 public class AIPricingController {
@@ -23,11 +17,7 @@ public class AIPricingController {
         this.aiPricingService = aiPricingService;
     }
 
-    /**
-     * POST /api/ai/price Called via AJAX from farmer_listings.jsp when the
-     * farmer fills in crop name, grade, and weight — mirrors the aiPrice logic
-     * in the HTML.
-     *
+    /*
      * @param cropName
      * @param grade
      * @param weightKg

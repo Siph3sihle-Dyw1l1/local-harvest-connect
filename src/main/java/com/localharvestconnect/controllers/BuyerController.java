@@ -60,7 +60,6 @@ public class BuyerController {
             @RequestParam(required = false) BigDecimal maxPrice,
             Authentication auth, Model model) {
 
-        // ── Page-level validation on filter inputs ─────────────────────────
         if (minPrice != null && minPrice.compareTo(BigDecimal.ZERO) < 0) {
             model.addAttribute("filterError", "Minimum price cannot be negative.");
             minPrice = null;
@@ -134,7 +133,7 @@ public class BuyerController {
             @RequestParam(required = false, defaultValue = "1") Integer qty,
             Authentication auth,
             RedirectAttributes redirect) {
-        // ── Page-level validation ──────────────────────────────────────────
+
         if (produceId == null) {
             redirect.addFlashAttribute("errorMsg", "No product selected. Please choose a product first.");
             return "redirect:/marketplace";
@@ -269,13 +268,11 @@ public class BuyerController {
             item.put("farmerName", o.getProduce() != null && o.getProduce().getFarmer() != null
                     ? o.getProduce().getFarmer().getFullName() : "");
             item.put("orderDate", o.getOrderDate() != null ? o.getOrderDate().toString() : "");
-
-            // ADD THIS LINE HERE:
             item.put("rejectionReason", o.getRejectionReason());
 
             return item;
         }).collect(java.util.stream.Collectors.toList());
-        
+
         return ResponseEntity.ok(result);
     }
 }

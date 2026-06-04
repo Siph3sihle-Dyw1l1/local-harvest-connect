@@ -24,11 +24,7 @@ public class MockPaymentController {
         this.orderService = orderService;
     }
 
-    /**
-     * Mock checkout — creates pending orders and returns the total.Orders stay
-     * as PENDING until the farmer approves them manually.No external payment
-     * gateway involved.
-     *
+    /*
      * @param cartItems
      * @param auth
      * @return

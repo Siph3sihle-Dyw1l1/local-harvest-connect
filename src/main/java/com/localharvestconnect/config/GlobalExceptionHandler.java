@@ -14,11 +14,6 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 /**
  * GlobalExceptionHandler — catches unhandled server-level exceptions.
- *
- * Assessment 4 & 5 requirements: - Exception handling at server level (4 marks)
- * - Handled at lowest possible level — page-level first, server second - Any
- * unhandled exception = -5 marks - Error messages must be descriptive and
- * specific
  */
 @ControllerAdvice
 public class GlobalExceptionHandler {

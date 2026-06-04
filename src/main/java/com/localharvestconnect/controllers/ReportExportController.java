@@ -41,7 +41,7 @@ public class ReportExportController {
             case "farmers":
                 csv.append("Full Name,Email,Province,Verified Status\n");
                 List<User> farmers = Objects.requireNonNullElse(
-                        reportService.getVerifiedFarmers(), Collections.emptyList()); // You can adapt this to fetch all if preferred
+                        reportService.getVerifiedFarmers(), Collections.emptyList());
                 for (User f : farmers) {
                     if (f == null) {
                         continue;

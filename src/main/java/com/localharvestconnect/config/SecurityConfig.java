@@ -22,28 +22,28 @@ public class SecurityConfig {
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
                 .authorizeHttpRequests(auth -> auth
-                // ── Public access ──────────────────────────────────────────
+                // Public access 
                 .requestMatchers(
                         "/", "/login", "/register", "/setup",
                         "/css/**", "/js/**", "/img/**",
                         "/h2-console/**", "/error"
                 ).permitAll()
-                // ── Admin only ─────────────────────────────────────────────
+                //  Admin only 
                 .requestMatchers("/admin", "/admin/", "/admin/**").hasRole("ADMIN")
-                // ── Farmer only ────────────────────────────────────────────
+                // Farmer only 
                 .requestMatchers("/farmer", "/farmer/", "/farmer/**").hasRole("FARMER")
-                // ── Buyer only ─────────────────────────────────────────────
+                // Buyer only 
                 .requestMatchers(
                         "/marketplace/**",
                         "/marketplace",
                         "/orders",
                         "/orders/**"
                 ).hasAnyRole("BUYER", "ADMIN")
-                // ── Dashboard redirect — any authenticated user ─────────────
+                //  Dashboard redirect - any authenticated user 
                 .requestMatchers("/dashboard").authenticated()
                 .requestMatchers("/api/**").authenticated()
                 .requestMatchers("/favicon.ico", "/favicon.svg").permitAll()
-                // ── Everything else requires authentication ────────────────
+                //  Everything else requires authentication 
                 .anyRequest().authenticated()
                 )
                 .formLogin(form -> form

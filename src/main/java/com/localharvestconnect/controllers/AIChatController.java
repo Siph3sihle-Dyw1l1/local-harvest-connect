@@ -12,8 +12,6 @@ import java.util.Collections;
 import java.util.Map;
 
 /**
- * AIChatController — uses Spring AI ChatClient (same approach as SGSA). No
- * manual HTTP, no JSON building, no token size issues.
  *
  * @author S DYWILI
  */
@@ -90,9 +88,7 @@ public class AIChatController {
         }
     }
 
-    // -------------------------------------------------------------------------
     // TREND DETECTION
-    // -------------------------------------------------------------------------
     private boolean isTrendQuery(String message) {
         String lower = message.toLowerCase();
         for (String keyword : TREND_KEYWORDS) {
@@ -103,9 +99,7 @@ public class AIChatController {
         return false;
     }
 
-    // -------------------------------------------------------------------------
     // SYSTEM PROMPT
-    // -------------------------------------------------------------------------
     private String buildSystemPrompt(String page, String fullName,
             String dbContext, boolean isTrend) {
 

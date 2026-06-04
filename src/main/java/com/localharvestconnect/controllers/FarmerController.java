@@ -116,10 +116,10 @@ public class FarmerController {
             @RequestParam(required = false, defaultValue = "Vegetables") String category,
             @RequestParam(required = false, defaultValue = "B") String grade,
             @RequestParam(required = false, defaultValue = "100") Integer weightKg,
-            @RequestParam(value = "quantity", required = false) Integer quantity, // FIX: Mapped to HTML 'quantity'
+            @RequestParam(value = "quantity", required = false) Integer quantity,
             @RequestParam(required = false) BigDecimal price,
             @RequestParam(required = false) String location,
-            @RequestParam(value = "image", required = false) MultipartFile image, // FIX: Mapped to HTML 'image'
+            @RequestParam(value = "image", required = false) MultipartFile image,
             Authentication auth,
             RedirectAttributes redirect) {
         try {
@@ -158,7 +158,7 @@ public class FarmerController {
             @RequestParam(required = false, defaultValue = "Vegetables") String category,
             @RequestParam(required = false, defaultValue = "B") String grade,
             @RequestParam(required = false, defaultValue = "100") Integer weightKg,
-            @RequestParam(value = "quantity", required = false) Integer quantity, // FIX: Mapped to HTML 'quantity'
+            @RequestParam(value = "quantity", required = false) Integer quantity,
             @RequestParam(required = false) BigDecimal price,
             @RequestParam(required = false) String location,
             @RequestParam(value = "image", required = false) MultipartFile image,
@@ -167,7 +167,6 @@ public class FarmerController {
             redirect.addFlashAttribute("errorMsg", "Invalid listing ID.");
             return "redirect:/farmer/listings";
         }
-        // ── Page-level validation ──────────────────────────────────────────────
         if (cropName == null || cropName.isBlank()) {
             redirect.addFlashAttribute("errorMsg", "Crop name is required.");
             return "redirect:/farmer/listings";
@@ -269,6 +268,7 @@ public class FarmerController {
      * POST /farmer/orders/reject
      *
      * @param orderId
+     * @param rejectionReason
      * @param redirect
      * @return
      */

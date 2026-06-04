@@ -12,9 +12,6 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
-/**
- * OrderEJB — Enterprise Bean for order placement transactions.
- */
 @Component
 @Transactional
 public class OrderEJB {
@@ -59,12 +56,7 @@ public class OrderEJB {
         return orderRepository.save(order);
     }
 
-    /**
-     * Farmer rejects an incoming order — UPDATE status = REJECTED. Saves the
-     * custom rejection reason. Stock is restored since the farmer can't fulfil
-     * it.
-     *
-     * @param orderId
+    /*@param orderId
      * @param rejectionReason
      * @return
      */
@@ -73,10 +65,9 @@ public class OrderEJB {
                 .orElseThrow(() -> new IllegalArgumentException("Order not found: " + orderId));
 
         order.setStatus(Order.OrderStatus.REJECTED);
-        order.setRejectionReason(rejectionReason); // <-- Saves the dynamic reason
+        order.setRejectionReason(rejectionReason);
         order.setResponseDate(LocalDateTime.now());
 
-        // Restore stock — farmer can't fulfil so quantity goes back
         Produce p = order.getProduce();
         p.setQuantityAvailable(p.getQuantityAvailable() + order.getQuantityRequested());
         p.setActive(true);

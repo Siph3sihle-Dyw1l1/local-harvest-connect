@@ -20,11 +20,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
-/**
- * ExportController — handles CSV and PDF export for all 4 reports. Assessment 4
- * & 5: each report must be exportable to another format. CSV is fully
- * implemented. PDF uses browser print for simplicity.
- */
 @Controller
 @RequestMapping("/admin/reports")
 public class ExportController {
@@ -88,7 +83,6 @@ public class ExportController {
                 }
             }
         } else {
-            // PDF: redirect back with print flag — browser handles print to PDF
             response.sendRedirect("/admin/reports/procurement?print=true");
         }
     }

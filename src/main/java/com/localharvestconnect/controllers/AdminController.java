@@ -185,14 +185,7 @@ public class AdminController {
         return "redirect:/admin";
     }
 
-    // ══════════════════════════════════════════════════════════════════════
-    // REPORTS — 4 reports, one per member (Assessment 4 requirement)
-    // Each report: multi-table, filterable, default values, exportable
-    // ══════════════════════════════════════════════════════════════════════
-    /**
-     * Report 1 (Member 4): Procurement Log — all orders with buyer + produce
-     * details.Filter: status (default=ALL), date range (default=current month).
-     *
+    /*
      * @param status
      * @param model
      * @param from
@@ -233,10 +226,7 @@ public class AdminController {
         return "report_procurement";
     }
 
-    /**
-     * Report 2 (Member 3): Market Supply Report — active produce with farmer
-     * info.Filter: category (default=ALL), province (default=ALL).
-     *
+    /*
      * @param category
      * @param model
      * @param province
@@ -265,11 +255,7 @@ public class AdminController {
         return "report_supply";
     }
 
-    /**
-     * Report 3 (Member 2): Farmer Performance Report — farmer + their listings
-     * + order counts.Filter: verified status (default=VERIFIED), province
-     * (default=ALL).
-     *
+    /*
      * @param verifiedOnly
      * @param model
      * @param province
@@ -310,10 +296,7 @@ public class AdminController {
         return "report_farmers";
     }
 
-    /**
-     * Report 4 (Member 1): Summary Dashboard — management overview.Counts,
-     * totals, averages across all entities.No filter needed — always current.
-     *
+    /*
      * @param model
      * @return
      */
@@ -348,9 +331,7 @@ public class AdminController {
         return "report_summary";
     }
 
-    /**
-     * GET /admin/reports — main reports landing page
-     *
+    /*
      * @param auth
      * @param model
      * @return

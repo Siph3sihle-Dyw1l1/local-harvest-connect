@@ -10,11 +10,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-/**
- * ReportController — handles report generation requests from admins. GET
- * rendering of reports is handled by AdminController (/admin/reports). This
- * controller handles the POST (save/export) action.
- */
 @Controller
 @RequestMapping("/reports")
 public class ReportController {

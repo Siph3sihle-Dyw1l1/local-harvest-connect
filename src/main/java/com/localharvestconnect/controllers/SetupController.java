@@ -11,12 +11,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 /**
  * SetupController — First-run setup page.
  *
- * When the database has no users at all, the app redirects to /setup so the
- * administrator can create the first admin account. Once any user exists,
- * /setup is permanently disabled.
- *
- * Assessment 4: "New users can be created dynamically" — this covers the
- * initial admin account creation without hardcoded data.
  */
 @Controller
 @RequestMapping("/setup")
