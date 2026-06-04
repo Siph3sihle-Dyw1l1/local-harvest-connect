@@ -346,7 +346,6 @@
                         return;
                     }
 
-                    // Send the cart data to your Spring Boot payment endpoint
                     fetch('/api/payments/create-checkout-session', {
                         method: 'POST',
                         headers: {
@@ -358,15 +357,27 @@
                             .then(response => {
                                 if (!response.ok)
                                     throw new Error("Payment initialization failed.");
-                                return response.text();
+                                return response.json();
                             })
-                            .then(stripeUrl => {
-                                // Redirect the buyer directly to Stripe's secure payment page
-                                window.location.href = stripeUrl;
+                            .then(data => {
+                                // Build a hidden form and POST directly to PayFast
+                                // POST avoids URL encoding/decoding that breaks signature verification
+                                var form = document.createElement('form');
+                                form.method = 'POST';
+                                form.action = data.actionUrl;
+                                Object.entries(data.fields).forEach(function ([key, value]) {
+                                    var input = document.createElement('input');
+                                    input.type = 'hidden';
+                                    input.name = key;
+                                    input.value = value;
+                                    form.appendChild(input);
+                                });
+                                document.body.appendChild(form);
+                                form.submit();
                             })
                             .catch(error => {
                                 console.error(error);
-                                alert('Could not initiate payment. Ensure your backend PaymentController is running.');
+                                alert('Could not initiate payment. Please try again.');
                             });
                 };
 
