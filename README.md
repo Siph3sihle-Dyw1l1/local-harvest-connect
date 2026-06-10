@@ -33,16 +33,10 @@
 - [Features](#features)
 - [Technology Stack](#technology-stack)
 - [Architecture Overview](#architecture-overview)
-- [Getting Started](#getting-started)
-  - [Prerequisites](#prerequisites)
-  - [Environment Variables](#environment-variables)
-  - [Running with Docker](#running-with-docker)
-  - [Running Locally (Maven)](#running-locally-maven)
-- [User Roles](#user-roles)
 - [AI Features](#ai-features)
 - [Reporting & Exports](#reporting--exports)
 - [Project Structure](#project-structure)
-- [Contributing](#contributing)
+
 
 ---
 
