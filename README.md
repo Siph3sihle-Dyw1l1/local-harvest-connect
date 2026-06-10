@@ -149,100 +149,6 @@ DispatcherServlet (Spring MVC)
 
 ---
 
-## Getting Started
-
-### Prerequisites
-
-- [Docker](https://www.docker.com/get-started) installed and running
-- OR: [JDK 21](https://adoptium.net/) and [Maven 3.9+](https://maven.apache.org/download.cgi)
-- A Supabase project with a PostgreSQL connection string
-- A [Groq API key](https://console.groq.com/)
-- A [Cloudinary account](https://cloudinary.com/) with your API URL
-
----
-
-### Environment Variables
-
-The application requires three environment variables at runtime. **Never commit real credentials to source control.**
-
-| Variable | Description | Example Format |
-|---|---|---|
-| `SUPABASE_URL` | Full JDBC PostgreSQL connection string | `jdbc:postgresql://...pooler.supabase.com:5432/postgres?user=...&password=...&sslmode=require` |
-| `GROQ_API_KEY` | Groq API key for LLaMA chat completions | `gsk_...` |
-| `CLOUDINARY_URL` | Cloudinary connection URL | `cloudinary://api_key:api_secret@cloud_name` |
-
-Create a `.env` file (excluded from git) for local use:
-
-```env
-SUPABASE_URL=jdbc:postgresql://your-host.pooler.supabase.com:5432/postgres?user=postgres.yourref&password=yourpassword&sslmode=require
-GROQ_API_KEY=gsk_your_groq_api_key_here
-CLOUDINARY_URL=cloudinary://your_api_key:your_api_secret@your_cloud_name
-```
-
----
-
-### Running with Docker
-
-**1. Build the image:**
-
-```bash
-docker build -t local-harvest-connect:latest .
-```
-
-**2. Run with an env file (recommended):**
-
-```bash
-docker run -p 8080:8080 --env-file .env local-harvest-connect:latest
-```
-
-**Or run with inline environment variables:**
-
-```bash
-docker run -p 8080:8080 \
-  -e SUPABASE_URL="jdbc:postgresql://..." \
-  -e GROQ_API_KEY="gsk_..." \
-  -e CLOUDINARY_URL="cloudinary://..." \
-  local-harvest-connect:latest
-```
-
-**3. Open the app:**
-
-```
-http://localhost:8080
-```
-
----
-
-### Running Locally (Maven)
-
-**1. Set environment variables in your shell or in `src/main/resources/env.properties`:**
-
-```properties
-SUPABASE_URL=jdbc:postgresql://...
-GROQ_API_KEY=gsk_...
-CLOUDINARY_URL=cloudinary://...
-```
-
-**2. Build and run:**
-
-```bash
-mvn clean package -DskipTests
-java -jar target/*.war
-```
-
----
-
-## User Roles
-
-| Role | Registration | Access |
-|---|---|---|
-| **Admin** | Created via first-run setup wizard at `/setup` | Full platform management |
-| **Farmer** | Self-register → Admin must approve | Listings, orders, analytics, AI chat |
-| **Buyer** | Self-register → immediate access | Marketplace, cart, orders, AI chat |
-
-> On first launch with an empty database, the app automatically redirects to `/setup` to create the initial admin account.
-
----
 
 ## AI Features
 
@@ -265,26 +171,7 @@ HarvestBot is the platform's AI chat assistant, powered by **Groq's LLaMA 3.1 8B
 { "reply": "HarvestBot's answer here..." }
 ```
 
----
 
-### 💰 AI Price Suggestions (DeepNetts Neural Network)
-
-A neural network model trained on historical produce pricing data suggests an optimal price per listing.
-
-**Inputs:** crop name, grade (A/B/C), weight (kg), region  
-**Output:** suggested price per kg (ZAR)
-
-**API endpoint:** `POST /api/ai/price`
-
-```
-?cropName=Tomatoes&grade=A&weightKg=50&region=Limpopo
-```
-
-```json
-{ "suggestedPrice": 23.50 }
-```
-
----
 
 ## Reporting & Exports
 
@@ -322,18 +209,6 @@ src/
 Dockerfile
 pom.xml
 ```
-
----
-
-## Contributing
-
-1. Fork the repository
-2. Create a feature branch: `git checkout -b feature/your-feature`
-3. Commit your changes: `git commit -m "Add your feature"`
-4. Push to the branch: `git push origin feature/your-feature`
-5. Open a Pull Request
-
-> Please ensure no real credentials are committed. Always use environment variables or `env.properties` (gitignored) for secrets.
 
 ---
 
