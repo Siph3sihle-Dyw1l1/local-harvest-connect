@@ -19,7 +19,7 @@
 ![Local Harvest Connect Landing Page](./src/main/resources/static/img/landing_page.png )
 </div>
 </a>
-> 🚀 **Live and fully deployed on Render with Docker containerization!** > **Access the platform here:** [https://local-harvest-connect.onrender.com](https://local-harvest-connect.onrender.com)
+
 
 <!-- ============================================================ -->
 <!-- END OF SCREENSHOT SECTION                                     -->
